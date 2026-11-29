@@ -238,7 +238,7 @@ public class DebugDataSeeder : IDebugDataSeeder
             await SeedAnnualFeesAsync(year, activeMembers, membershipIncomeAccount, bankAccount, settings, random, ct);
 
             progress?.Report($"Seeding {year} rehearsals & attendance…");
-            await SeedRehearsalsAsync(year, activeMembers, attendanceProfile, bankAccount, random, ct);
+            await SeedRehearsalsAsync(year, activeMembers, attendanceProfile, bankAccount, membershipIncomeAccount, random, ct);
 
             progress?.Report($"Seeding {year} Eisteddfod…");
             await SeedEisteddfodAsync(year, activeMembers, eisteddfodType, eisteddfodEntryExpense, bankAccount, organisations, ct);
@@ -751,13 +751,16 @@ public class DebugDataSeeder : IDebugDataSeeder
     /// 2025 deposit is reversed (a wrong slip total) and recorded again the next day. The
     /// three most-recently-held 2026 rehearsals use a flat 65% per-member
     /// attendance chance — a recent turnout dip — instead of each member's usual 85–100%
-    /// profile rate.
+    /// profile rate. Each held rehearsal's door takings post as one cash receipt (issue #404);
+    /// every eighth one counted $2 short (posted to Bad Debt) and every thirteenth $1 over
+    /// (posted to <paramref name="takingsOverageAccount"/>), the rest exactly as due.
     /// </summary>
     private async Task SeedRehearsalsAsync(
         int year,
         IReadOnlyList<Member> activeMembers,
         IReadOnlyDictionary<Guid, double> attendanceProfile,
         Account bankAccount,
+        Account takingsOverageAccount,
         Random random,
         CancellationToken ct)
     {
@@ -790,7 +793,7 @@ public class DebugDataSeeder : IDebugDataSeeder
                 })
                 .ToList();
 
-            await _attendanceService.RecordBatchAsync(rehearsal.Id, items, ct);
+            await RecordAttendanceTakingsAsync(rehearsal.Id, items, i, takingsOverageAccount, ct);
 
             if (i % 3 != 2)
                 continue; // banking happens every third rehearsal week
@@ -811,6 +814,27 @@ public class DebugDataSeeder : IDebugDataSeeder
                     "Banking of rehearsal takings and cheques — re-recorded after a wrong slip total", ct);
             }
         }
+    }
+
+    /// <summary>
+    /// Records one rehearsal's attendance, its door takings counted exactly as due except for
+    /// the occasional small shortfall or overage described on <see cref="SeedRehearsalsAsync"/>.
+    /// </summary>
+    private async Task RecordAttendanceTakingsAsync(
+        Guid rehearsalId, IReadOnlyList<AttendanceBatchItem> items, int index, Account overageAccount, CancellationToken ct)
+    {
+        var feesDue = await _attendanceService.GetFeeAmountAsync(ct) * items.Count(item => item.Attended && !item.MarkAsUnpaid);
+
+        AttendanceCashReceipt? receipt = null;
+        if (index % 8 == 4 && feesDue >= 2m)
+            receipt = new AttendanceCashReceipt { AmountReceived = feesDue - 2m, DifferenceAccountId = SystemAccounts.BadDebtId };
+        else if (index % 13 == 6 && feesDue > 0m)
+            receipt = new AttendanceCashReceipt { AmountReceived = feesDue + 1m, DifferenceAccountId = overageAccount.Id };
+
+        if (receipt is null)
+            await _attendanceService.RecordBatchAsync(rehearsalId, items, ct);
+        else
+            await _attendanceService.RecordBatchAsync(rehearsalId, items, receipt, ct);
     }
 
     /// <summary>

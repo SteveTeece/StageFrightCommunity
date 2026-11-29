@@ -44,4 +44,5 @@
   <data name="Enum_ReceivedItemSource_OpeningBalance" xml:space="preserve"><value>期首残高</value><comment>ReceivedItemSource enum — opening balance.</comment></data>
   <data name="Enum_BankingHistoryEntryType_Deposit" xml:space="preserve"><value>預入</value><comment>BankingHistoryEntryType enum — deposit.</comment></data>
   <data name="Enum_BankingHistoryEntryType_Withdrawal" xml:space="preserve"><value>引出</value><comment>BankingHistoryEntryType enum — withdrawal.</comment></data>
+  <data name="Enum_JournalEntryType_AttendanceReceipt" xml:space="preserve"><value>出席料の受領</value><comment>JournalEntryType enum — attendance receipt.</comment></data>
 </root>

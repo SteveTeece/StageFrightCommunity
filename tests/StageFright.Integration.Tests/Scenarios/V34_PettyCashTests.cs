@@ -203,7 +203,7 @@ public sealed class V34_PettyCashTests : IAsyncLifetime
 
     private AttendanceService BuildAttendanceService() =>
         new(new RehearsalRepository(_db), new AttendanceRepository(_db), new MemberRepository(_db), new FeeRepository(_db),
-            new PaymentRepository(_db, Audit()), Gl(), new AccountRepository(_db), new SettingsRepository(_db), Audit(),
+            new PaymentRepository(_db, Audit()), Gl(), new JournalEntryRepository(_db), new AccountRepository(_db), new SettingsRepository(_db), Audit(),
             new UnitOfWork(_db), BuildRehearsalService(), RealLocalizer.Instance);
 
     private ExpensePaymentService BuildExpenseService() =>

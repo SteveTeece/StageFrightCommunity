@@ -116,4 +116,7 @@
   <data name="Validation_Journal_NoUndepositedFunds" xml:space="preserve"><value>未預入資金は一般仕訳では使用できません。</value><comment>Undeposited Funds used in a general journal line.</comment></data>
   <data name="Validation_OpeningBalance_UndepositedFundsNegative" xml:space="preserve"><value>未預入資金の期首残高をマイナスにすることはできません。</value><comment>Negative opening balance on Undeposited Funds.</comment></data>
   <data name="Validation_OpeningBalance_AlreadyPosted" xml:space="preserve"><value>期首残高はすでに計上済みのためロックされています。勘定の残高を調整するには、仕訳を入力してください。</value><comment>Posting opening balances when they have already been posted — they are locked (issue #398).</comment></data>
+  <data name="Validation_Attendance_AmountReceivedNegative" xml:space="preserve"><value>受領額をマイナスにすることはできません。</value><comment>Shown when the cash received for a rehearsal's attendance fees is negative.</comment></data>
+  <data name="Validation_Attendance_DifferenceAccountRequired" xml:space="preserve"><value>支払うべき料金と受け取った現金の差額を計上する勘定科目を選択してください。</value><comment>Shown when the cash received differs from the attendance fees due and no account was chosen for the difference.</comment></data>
+  <data name="Validation_Attendance_DifferenceAccountInvalid" xml:space="preserve"><value>差額は収益または費用の勘定科目に計上する必要があります。</value><comment>Shown when the account chosen for an attendance cash difference is not an income or expense account.</comment></data>
 </root>

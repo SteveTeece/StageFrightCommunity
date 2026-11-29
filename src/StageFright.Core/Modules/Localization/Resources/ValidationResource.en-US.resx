@@ -561,4 +561,7 @@
     <comment>Negative opening balance on Undeposited Funds.</comment>
   </data>
   <data name="Validation_OpeningBalance_AlreadyPosted" xml:space="preserve"><value>Opening balances have already been posted and are locked. To adjust an account's balance, post a journal entry.</value><comment>Posting opening balances when they have already been posted — they are locked (issue #398).</comment></data>
+  <data name="Validation_Attendance_AmountReceivedNegative" xml:space="preserve"><value>The amount received cannot be negative.</value><comment>Shown when the cash received for a rehearsal's attendance fees is negative.</comment></data>
+  <data name="Validation_Attendance_DifferenceAccountRequired" xml:space="preserve"><value>Choose an account for the difference between the fees due and the cash received.</value><comment>Shown when the cash received differs from the attendance fees due and no account was chosen for the difference.</comment></data>
+  <data name="Validation_Attendance_DifferenceAccountInvalid" xml:space="preserve"><value>The difference must be posted to an income or expense account.</value><comment>Shown when the account chosen for an attendance cash difference is not an income or expense account.</comment></data>
 </root>

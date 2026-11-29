@@ -1,10 +1,12 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Components.Web;
 using NSubstitute;
 using StageFright.Core.Contracts;
 using StageFright.Core.Entities;
 using StageFright.Core.Enums;
+using StageFright.Core.Exceptions;
 using StageFright.Core.Modules.Rehearsals;
 using StageFright.UI.Pages.Rehearsals;
 using SettingsEntity = StageFright.Core.Entities.Settings;
@@ -85,7 +87,18 @@ public class AttendanceGridTests : LocalizedTestContext
         // rehearsal's attendance is already recorded).
         _attendanceService.GetPaidStatusByRehearsalAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(new Dictionary<Guid, bool>());
+
+        _attendanceService.GetFeeAmountAsync(Arg.Any<CancellationToken>()).Returns(10m);
+        _attendanceService.GetDifferenceAccountsAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Account>
+            {
+                new() { Id = IncomeAccountId, Name = "Attendance Income", Type = AccountType.Income, AccountNumber = "4000" },
+                new() { Id = ExpenseAccountId, Name = "Sundry Expenses", Type = AccountType.Expense, AccountNumber = "6100" }
+            });
     }
+
+    private static readonly Guid IncomeAccountId = new("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+    private static readonly Guid ExpenseAccountId = new("cccccccc-cccc-cccc-cccc-cccccccccccc");
 
     [Fact]
     public void Renders_AllActiveMembers_InGrid()
@@ -168,12 +181,14 @@ public class AttendanceGridTests : LocalizedTestContext
         var cut = RenderWithId();
         cut.Find("#select-all-attended").Change(true);
 
-        await cut.Find("button.btn-primary").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await cut.Find("#save-attendance").ClickAsync(new MouseEventArgs());
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
 
         await _attendanceService.Received(1).RecordBatchAsync(
             RehearsalId,
             Arg.Is<IReadOnlyList<AttendanceBatchItem>>(items =>
                 items!.Count == 2 && items.All(i => i.Attended)),
+            Arg.Any<AttendanceCashReceipt>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -190,12 +205,15 @@ public class AttendanceGridTests : LocalizedTestContext
     {
         var cut = RenderWithId();
 
-        await cut.Find("button.btn-primary").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await cut.Find("button.btn-primary").ClickAsync(new MouseEventArgs());
 
+        // Nobody ticked as paid: saves straight away with no cash received (issue #404).
         await _attendanceService.Received(1).RecordBatchAsync(
             RehearsalId,
             Arg.Any<IReadOnlyList<AttendanceBatchItem>>(),
+            Arg.Is<AttendanceCashReceipt>(r => r!.AmountReceived == 0m && r.DifferenceAccountId == null),
             Arg.Any<CancellationToken>());
+        Assert.Empty(cut.FindAll("#cash-received-dialog"));
     }
 
     [Fact]
@@ -305,5 +323,197 @@ public class AttendanceGridTests : LocalizedTestContext
         var cut = RenderWithId();
 
         Assert.Empty(cut.FindAll("a.back-button"));
+    }
+
+    // --- Cash received confirmation (issue #404) ---
+
+    private async Task<IRenderedComponent<AttendanceGrid>> OpenCashReceivedDialogAsync()
+    {
+        var cut = RenderWithId();
+        cut.Find("#select-all-attended").Change(true);
+        await cut.Find("#save-attendance").ClickAsync(new MouseEventArgs());
+        return cut;
+    }
+
+    [Fact]
+    public void Should_ShowRunningTotalOfPaidFees_When_MembersMarkedPresent()
+    {
+        var cut = RenderWithId();
+        Assert.Equal("Fees collected: $0.00", cut.Find("#fees-collected-total").TextContent);
+
+        cut.Find("#select-all-attended").Change(true);
+        Assert.Equal("Fees collected: $20.00", cut.Find("#fees-collected-total").TextContent);
+
+        cut.FindAll("input[id^='paid-']")[0].Change(false);
+        Assert.Equal("Fees collected: $10.00", cut.Find("#fees-collected-total").TextContent);
+    }
+
+    [Fact]
+    public void Should_TickPaid_When_MemberMarkedPresent()
+    {
+        var cut = RenderWithId();
+
+        cut.FindAll("input[id^='attended-']")[0].Change(true);
+
+        Assert.True(cut.FindAll("input[id^='paid-']")[0].HasAttribute("checked"));
+    }
+
+    [Fact]
+    public async Task Should_OpenDialogPrefilledWithFeesDue_When_SavingWithPaidFees()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        cut.Find("#cash-received-dialog");
+        Assert.Equal(20m, decimal.Parse(cut.Find("#amount-received").GetAttribute("value")!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Contains("$20.00", cut.Find("#cash-received-dialog .modal-body p").TextContent);
+        await _attendanceService.DidNotReceive().RecordBatchAsync(
+            Arg.Any<Guid>(), Arg.Any<IReadOnlyList<AttendanceBatchItem>>(), Arg.Any<AttendanceCashReceipt>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_SaveTheConfirmedAmount_When_AmountMatchesFeesDue()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        await _attendanceService.Received(1).RecordBatchAsync(
+            RehearsalId, Arg.Any<IReadOnlyList<AttendanceBatchItem>>(),
+            Arg.Is<AttendanceCashReceipt>(r => r!.AmountReceived == 20m && r.DifferenceAccountId == null),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_OfferToCheckTicksOrAccept_When_AmountDiffersFromFeesDue()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        cut.Find("#amount-received").Input("15");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("The cash received is $5.00 less than the fees ticked as paid.", cut.Find("#cash-difference").TextContent);
+        cut.Find("#check-paid-ticks");
+        cut.Find("#accept-amount");
+        await _attendanceService.DidNotReceive().RecordBatchAsync(
+            Arg.Any<Guid>(), Arg.Any<IReadOnlyList<AttendanceBatchItem>>(), Arg.Any<AttendanceCashReceipt>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ShowOverageMessage_When_MoreCashReceivedThanFeesDue()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        cut.Find("#amount-received").Input("22.5");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("The cash received is $2.50 more than the fees ticked as paid.", cut.Find("#cash-difference").TextContent);
+    }
+
+    [Fact]
+    public async Task Should_CloseDialogWithoutSaving_When_CheckPaidTicksChosen()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+        cut.Find("#amount-received").Input("15");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        await cut.Find("#check-paid-ticks").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#cash-received-dialog"));
+        await _attendanceService.DidNotReceive().RecordBatchAsync(
+            Arg.Any<Guid>(), Arg.Any<IReadOnlyList<AttendanceBatchItem>>(), Arg.Any<AttendanceCashReceipt>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_CloseDialogWithoutSaving_When_CancelChosen()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        await cut.Find("#cash-received-cancel").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#cash-received-dialog"));
+    }
+
+    [Fact]
+    public async Task Should_AskForTheDifferenceAccount_When_ActualAmountAccepted()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+        cut.Find("#amount-received").Input("15");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        await cut.Find("#accept-amount").ClickAsync(new MouseEventArgs());
+
+        var options = cut.FindAll("#difference-account option");
+        Assert.Equal(["Choose an account", "4000 Attendance Income", "6100 Sundry Expenses"],
+            options.Select(o => o.TextContent.Trim()));
+        Assert.True(cut.Find("#save-with-difference").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task Should_SaveTheActualAmountWithTheChosenAccount_When_DifferenceAccountSelected()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+        cut.Find("#amount-received").Input("15");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+        await cut.Find("#accept-amount").ClickAsync(new MouseEventArgs());
+
+        cut.Find("#difference-account").Change(ExpenseAccountId.ToString());
+        await cut.Find("#save-with-difference").ClickAsync(new MouseEventArgs());
+
+        await _attendanceService.Received(1).RecordBatchAsync(
+            RehearsalId, Arg.Any<IReadOnlyList<AttendanceBatchItem>>(),
+            Arg.Is<AttendanceCashReceipt>(r => r!.AmountReceived == 15m && r.DifferenceAccountId == ExpenseAccountId),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ShowAmountError_When_AmountReceivedLeftBlank()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        cut.Find("#amount-received").Input("");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("Enter an amount of zero or more.", cut.Find("#amount-received-error").TextContent);
+        await _attendanceService.DidNotReceive().RecordBatchAsync(
+            Arg.Any<Guid>(), Arg.Any<IReadOnlyList<AttendanceBatchItem>>(), Arg.Any<AttendanceCashReceipt>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ShowAmountError_When_AmountReceivedNegative()
+    {
+        var cut = await OpenCashReceivedDialogAsync();
+
+        cut.Find("#amount-received").Input("-3");
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        cut.Find("#amount-received-error");
+    }
+
+    [Fact]
+    public async Task Should_CloseDialogAndShowError_When_ServiceRejectsTheReceipt()
+    {
+        _attendanceService.RecordBatchAsync(
+                Arg.Any<Guid>(), Arg.Any<IReadOnlyList<AttendanceBatchItem>>(), Arg.Any<AttendanceCashReceipt>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new ValidationException("Rejected", "Test", "Test")));
+        var cut = await OpenCashReceivedDialogAsync();
+
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#cash-received-dialog"));
+        Assert.Equal("Rejected", cut.Find(".alert-danger").TextContent);
+    }
+
+    [Fact]
+    public async Task Should_CloseDialogAndShowGenericError_When_SaveFailsUnexpectedly()
+    {
+        _attendanceService.RecordBatchAsync(
+                Arg.Any<Guid>(), Arg.Any<IReadOnlyList<AttendanceBatchItem>>(), Arg.Any<AttendanceCashReceipt>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidOperationException("boom")));
+        var cut = await OpenCashReceivedDialogAsync();
+
+        await cut.Find("#cash-received-confirm").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#cash-received-dialog"));
+        cut.Find(".alert-danger");
     }
 }

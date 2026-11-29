@@ -276,4 +276,5 @@
     <value>Withdrawal</value>
     <comment>BankingHistoryEntryType enum — withdrawal.</comment>
   </data>
+  <data name="Enum_JournalEntryType_AttendanceReceipt" xml:space="preserve"><value>Attendance receipt</value><comment>JournalEntryType enum — attendance receipt.</comment></data>
 </root>

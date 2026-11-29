@@ -27,5 +27,12 @@ public enum JournalEntryType
     BankDepositReversal,
 
     /// <summary>Cash withdrawn from a bank account into Petty Cash.</summary>
-    CashWithdrawal
+    CashWithdrawal,
+
+    /// <summary>
+    /// A rehearsal's attendance fees collected at the door, posted as one cash receipt into
+    /// Petty Cash (issue #404). Any difference between the fees due and the cash counted is
+    /// posted to an income or expense account the user chose.
+    /// </summary>
+    AttendanceReceipt
 }

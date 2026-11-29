@@ -44,4 +44,5 @@
   <data name="Enum_ReceivedItemSource_OpeningBalance" xml:space="preserve"><value>Solde d'ouverture</value><comment>ReceivedItemSource enum — opening balance.</comment></data>
   <data name="Enum_BankingHistoryEntryType_Deposit" xml:space="preserve"><value>Dépôt</value><comment>BankingHistoryEntryType enum — deposit.</comment></data>
   <data name="Enum_BankingHistoryEntryType_Withdrawal" xml:space="preserve"><value>Retrait</value><comment>BankingHistoryEntryType enum — withdrawal.</comment></data>
+  <data name="Enum_JournalEntryType_AttendanceReceipt" xml:space="preserve"><value>Encaissement des présences</value><comment>JournalEntryType enum — attendance receipt.</comment></data>
 </root>

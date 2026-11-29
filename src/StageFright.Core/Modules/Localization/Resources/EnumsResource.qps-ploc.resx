@@ -43,4 +43,5 @@
   <data name="Enum_ReceivedItemSource_OpeningBalance" xml:space="preserve"><value>⟦Ópéñíñg báláñçé—⟧</value><comment>ReceivedItemSource enum — opening balance.</comment></data>
   <data name="Enum_BankingHistoryEntryType_Deposit" xml:space="preserve"><value>⟦Dépósít—⟧</value><comment>BankingHistoryEntryType enum — deposit.</comment></data>
   <data name="Enum_BankingHistoryEntryType_Withdrawal" xml:space="preserve"><value>⟦Wíthdráwál—⟧</value><comment>BankingHistoryEntryType enum — withdrawal.</comment></data>
+  <data name="Enum_JournalEntryType_AttendanceReceipt" xml:space="preserve"><value>⟦Áttéñdáñçé réçéípt—⟧</value><comment>JournalEntryType enum — attendance receipt.</comment></data>
 </root>

@@ -21,6 +21,7 @@ public class AttendanceServiceAuditTests : TestBase
     private readonly IFeeRepository _feeRepo = Substitute.For<IFeeRepository>();
     private readonly IPaymentRepository _paymentRepo = Substitute.For<IPaymentRepository>();
     private readonly IGLRepository _glRepo = Substitute.For<IGLRepository>();
+    private readonly IJournalEntryRepository _journalRepo = Substitute.For<IJournalEntryRepository>();
     private readonly IAccountRepository _accountRepo = Substitute.For<IAccountRepository>();
     private readonly ISettingsRepository _settingsRepo = Substitute.For<ISettingsRepository>();
     private readonly IAuditTrailService _audit = Substitute.For<IAuditTrailService>();
@@ -76,11 +77,12 @@ public class AttendanceServiceAuditTests : TestBase
         _attendanceRepo.ExistsAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(false);
         _feeRepo.AddAsync(Arg.Any<Fee>(), Arg.Any<CancellationToken>()).Returns(ci => ci.ArgAt<Fee>(0));
         _paymentRepo.AddAsync(Arg.Any<Payment>(), Arg.Any<CancellationToken>()).Returns(ci => ci.ArgAt<Payment>(0));
+        _journalRepo.AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>()).Returns(ci => ci.ArgAt<JournalEntry>(0));
     }
 
     private AttendanceService CreateService() =>
         new(_rehearsalRepo, _attendanceRepo, _memberRepo, _feeRepo, _paymentRepo,
-            _glRepo, _accountRepo, _settingsRepo, _audit, _unitOfWork, _rehearsalService, RealLocalizer.Instance);
+            _glRepo, _journalRepo, _accountRepo, _settingsRepo, _audit, _unitOfWork, _rehearsalService, RealLocalizer.Instance);
 
     [Fact]
     public async Task Should_WriteAuditEntryForTheFeeAccrual_When_AttendanceAccruesAFee()
@@ -140,8 +142,12 @@ public class AttendanceServiceAuditTests : TestBase
 
         await _unitOfWork.Received(1).ExecuteInTransactionAsync(
             Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>());
-        await _audit.Received(2).LogAsync(
+        // Fee accrual, member payment and the rehearsal's single cash receipt (issue #404).
+        await _audit.Received(3).LogAsync(
             Arg.Any<string>(), Arg.Any<Guid>(), AuditAction.Create,
+            Arg.Any<string?>(), Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _audit.Received(1).LogAsync(
+            nameof(JournalEntry), Arg.Any<Guid>(), AuditAction.Create,
             Arg.Any<string?>(), Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 }
