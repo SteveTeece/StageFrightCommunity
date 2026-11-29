@@ -88,6 +88,11 @@ public partial class AttendanceGrid
         }
     }
 
+    // Issue #402: the shared Back button shows only while this screen is read-only (rehearsal
+    // not found, already recorded, or future-dated); in entry mode the form's own Cancel is
+    // the way out, as on every other add/edit screen.
+    private bool ShowBackButton => !_loading && (_rehearsal is null || _alreadyRecorded || _isFutureDate);
+
     private bool AllAttended => _rows.Count > 0 && _rows.All(r => r.Attended);
 
     private void ToggleSelectAll(bool value)

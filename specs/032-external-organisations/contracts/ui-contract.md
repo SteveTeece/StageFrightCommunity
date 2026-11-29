@@ -21,7 +21,7 @@ The spec has no Verbatim Constraints section. The user-visible English (en-AU) s
 
 Every new `.razor` has a paired `.razor.cs`, with no `@code` block.
 
-The spec's "detail screen" is these three tabs, joined by the shared `OrganisationTabs` strip (§3.3). Each tab is its own page, so each user story owns its own file: US1 the Details tab, US2 the Contacts tab, US3 the History tab. Each tab loads the organisation itself through `IExternalOrganisationService.GetByIdAsync`. Each works for active and archived organisations, and each shows `L["Organisations_Detail_NotFound"]` for an unknown id, not an exception. Each renders the organisation's name as its `h1`, plus the `L["Organisations_Detail_ArchivedBadge"]` badge when archived, above the strip.
+The spec's "detail screen" is these three tabs, joined by the shared `OrganisationTabs` strip (§3.3). Each tab is its own page, so each user story owns its own file: US1 the Details tab, US2 the Contacts tab, US3 the History tab. Each tab loads the organisation itself through `IExternalOrganisationService.GetByIdAsync`. Each works for active and archived organisations, and each shows `L["Organisations_Detail_NotFound"]` for an unknown id, not an exception. Each renders the organisation's name as its `h1`, plus the `L["Organisations_Detail_ArchivedBadge"]` badge when archived, above the strip. Above the `h1`, as the first element in every state (loading, not found, error, loaded), each tab renders the shared `BackButton` (`StageFright.UI/Shared/`) linking to `/organisations` with `L["Organisations_Detail_BackButton"]` (issue #402). `OrganisationForm` (add/edit, §3.2) has no back button; its Cancel is the way out.
 
 ## 2. Navigation
 
@@ -85,6 +85,7 @@ The link matching `Active` gets the `active` class and `aria-current="page"`. Th
 
 | Element | Contract |
 |---|---|
+| `BackButton` | First element, every state: `/organisations`, `L["Organisations_Detail_BackButton"]` (issue #402). |
 | `OrganisationTabs` | `Active="details"`. |
 | Details card | Shows address (line breaks preserved) and email. |
 | `#editOrganisationButton` | Opens `/organisations/{Id}/edit`. Shown only while active. |
@@ -96,6 +97,7 @@ The link matching `Active` gets the `active` class and `aria-current="page"`. Th
 
 | Element | Contract |
 |---|---|
+| `BackButton` | First element, every state: `/organisations`, `L["Organisations_Detail_BackButton"]` (issue #402). |
 | `OrganisationTabs` | `Active="contacts"`. |
 | Contacts grid | `RadzenDataGrid<ExternalOrganisationContact>` over the organisation's `Contacts`, Members-grid attributes, `PageSize="15"`. Columns: Name, Role, Phone, Mobile, Email (`Organisations_Contacts_Col*`). Empty state: `L["Organisations_Contacts_Empty"]`. |
 | `#addContactButton` | Opens an empty `ContactEditor`. Shown only while the organisation is active. |
@@ -129,6 +131,7 @@ The page loads the organisation through `IExternalOrganisationService.GetByIdAsy
 
 | Element | Contract |
 |---|---|
+| `BackButton` | First element, every state: `/organisations`, `L["Organisations_Detail_BackButton"]` (issue #402). |
 | `OrganisationTabs` | `Active="history"`. |
 | History grid | `RadzenDataGrid<OrganisationHistoryEntry>`, Members-grid attributes, `PageSize="15"`. Columns: Date, Description, Account, Amount, with Amount in a `<Template>` calling `MoneyFormatter.Format(...)` (FR-013). Rows arrive newest first. Empty state: `L["Organisations_History_Empty"]`. |
 | `#totalPaid` | Label `L["Organisations_History_TotalPaid"]` ("Total paid"), value `MoneyFormatter.Format(history.TotalPaid)`. |
@@ -385,7 +388,7 @@ All keys are added to the neutral `.resx` (en-AU) and translated into `de-DE`, `
 | List | `Organisations_List_PageTitle`, `Organisations_List_Heading` ("Organisations"), `Organisations_List_AddButton` ("Add organisation"), `Organisations_List_SearchPlaceholder`, `Organisations_List_SearchAriaLabel`, `Organisations_List_ShowArchivedLabel` ("Show archived"), `Organisations_List_ArchivedBadge`, `Organisations_List_ColName`, `Organisations_List_ColEmail`, `Organisations_List_ColContacts`, `Organisations_List_Empty`, `Organisations_List_NoMatch`, `Organisations_List_LoadingText` |
 | Form | `Organisations_Form_PageTitleNew`, `Organisations_Form_PageTitleEdit`, `Organisations_Form_NameLabel`, `Organisations_Form_AddressLabel`, `Organisations_Form_EmailLabel`, `Organisations_Form_EmailHelp`, `Organisations_Form_SaveButton`, `Organisations_Form_CancelButton` |
 | Tabs | `Organisations_Tabs_AriaLabel`, `Organisations_Tabs_Details`, `Organisations_Tabs_Contacts`, `Organisations_Tabs_History` |
-| Detail | `Organisations_Detail_PageTitle`, `Organisations_Detail_NotFound`, `Organisations_Detail_EditButton`, `Organisations_Detail_ArchiveButton`, `Organisations_Detail_RestoreButton`, `Organisations_Detail_ArchivedBadge`, `Organisations_Detail_AddressLabel`, `Organisations_Detail_EmailLabel` |
+| Detail | `Organisations_Detail_PageTitle`, `Organisations_Detail_NotFound`, `Organisations_Detail_BackButton`, `Organisations_Detail_EditButton`, `Organisations_Detail_ArchiveButton`, `Organisations_Detail_RestoreButton`, `Organisations_Detail_ArchivedBadge`, `Organisations_Detail_AddressLabel`, `Organisations_Detail_EmailLabel` |
 | Contacts | `Organisations_Contacts_PageTitle`, `Organisations_Contacts_Heading`, `Organisations_Contacts_AddButton`, `Organisations_Contacts_ColName`, `Organisations_Contacts_ColRole`, `Organisations_Contacts_ColPhone`, `Organisations_Contacts_ColMobile`, `Organisations_Contacts_ColEmail`, `Organisations_Contacts_EditButton`, `Organisations_Contacts_RemoveButton`, `Organisations_Contacts_SaveButton`, `Organisations_Contacts_CancelButton`, `Organisations_Contacts_Empty` |
 | History | `Organisations_History_PageTitle`, `Organisations_History_Heading`, `Organisations_History_ColDate`, `Organisations_History_ColDescription`, `Organisations_History_ColAccount`, `Organisations_History_ColAmount`, `Organisations_History_TotalPaid` ("Total paid"), `Organisations_History_TotalReceived` ("Total received"), `Organisations_History_Empty` |
 | Shared | `Organisations_Error_Unexpected` |

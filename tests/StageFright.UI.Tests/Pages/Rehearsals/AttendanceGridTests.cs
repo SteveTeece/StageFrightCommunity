@@ -257,4 +257,53 @@ public class AttendanceGridTests : LocalizedTestContext
         Status = MemberStatus.Active, ActivateDate = DateTime.UtcNow.Date,
         JoinDate = DateTime.UtcNow, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
     };
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackLink_When_RehearsalAlreadyRecorded()
+    {
+        _rehearsalService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Rehearsal> { LockedRehearsal });
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/rehearsals", back.GetAttribute("href"));
+        Assert.Equal("Back to Rehearsals", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackLink_When_RehearsalDateInFuture()
+    {
+        _rehearsalService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Rehearsal> { FutureRehearsal });
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/rehearsals", back.GetAttribute("href"));
+        Assert.Equal("Back to Rehearsals", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackLink_When_RehearsalNotFound()
+    {
+        _rehearsalService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Rehearsal> {});
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/rehearsals", back.GetAttribute("href"));
+        Assert.Equal("Back to Rehearsals", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_HideBackLink_When_InEntryMode()
+    {
+        var cut = RenderWithId();
+
+        Assert.Empty(cut.FindAll("a.back-button"));
+    }
 }

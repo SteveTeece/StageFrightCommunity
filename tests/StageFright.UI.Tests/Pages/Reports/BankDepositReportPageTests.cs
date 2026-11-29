@@ -60,7 +60,7 @@ public class BankDepositReportPageTests : LocalizedTestContext
         Assert.Equal(MoneyFormatter.Format(90m), cut.Find("#depositTotal").TextContent);
         Assert.Contains("Alice Smith", cut.Markup);
         Assert.Empty(cut.FindAll("#reverseDeposit"));
-        Assert.Equal("/reports/bank-deposits", cut.Find("#backToDeposits").GetAttribute("href"));
+        Assert.Equal("/reports/bank-deposits", Assert.Single(cut.FindAll("a.back-button")).GetAttribute("href"));
         Assert.NotNull(cut.Find("#printDeposit"));
     }
 
@@ -107,5 +107,19 @@ public class BankDepositReportPageTests : LocalizedTestContext
         Assert.NotNull(cut.Find("[role=alert]"));
         Assert.Empty(cut.FindAll("#depositNotFound"));
         Assert.Empty(cut.FindAll("#printDeposit"));
+    }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackToBankDepositsLink_When_DepositMissing()
+    {
+        _banking.GetDepositAsync(DepositId, Arg.Any<CancellationToken>()).Returns((DepositDetail?)null);
+
+        var cut = RenderPage();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/reports/bank-deposits", back.GetAttribute("href"));
+        Assert.Equal("Back to Bank Deposits", back.TextContent.Trim());
     }
 }

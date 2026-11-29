@@ -215,6 +215,10 @@
     <value>Organisation not found.</value>
     <comment>Shown when the requested organisation id does not exist.</comment>
   </data>
+  <data name="Organisations_Detail_BackButton" xml:space="preserve">
+    <value>Back to Organisations</value>
+    <comment>Link at the top of the organisation view (Details, Contacts and History tabs) back to the Organisations list.</comment>
+  </data>
   <data name="Organisations_Detail_EditButton" xml:space="preserve">
     <value>Edit</value>
     <comment>Button that opens the edit form for an active organisation.</comment>

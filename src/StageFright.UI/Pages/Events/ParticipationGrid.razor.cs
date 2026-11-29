@@ -34,6 +34,11 @@ public partial class ParticipationGrid
     private List<Member> _members = new();
     private List<ParticipationRow> _rows = new();
 
+    // Issue #402: the shared Back button shows only while this screen is read-only (event
+    // not found, already recorded, or future-dated); in entry mode the form's own Cancel is
+    // the way out, as on every other add/edit screen.
+    private bool ShowBackButton => !_loading && (_event is null || _alreadyRecorded || _isFutureDate);
+
     private string SubtitleText() =>
         Loc.Get<EventsResource>("Events_Participation_Subtitle",
             _event!.Date.ToString("dddd, d MMMM yyyy"), _event.EventType?.Name ?? L["Events_Detail_PageTitleFallback"].Value);

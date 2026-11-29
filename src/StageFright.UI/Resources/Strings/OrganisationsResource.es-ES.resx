@@ -31,6 +31,7 @@
   <data name="Organisations_Tabs_History" xml:space="preserve"><value>Historial</value><comment>Tab label — organisation financial history.</comment></data>
   <data name="Organisations_Detail_PageTitle" xml:space="preserve"><value>Organización</value><comment>Browser tab title for an organisation's Details tab.</comment></data>
   <data name="Organisations_Detail_NotFound" xml:space="preserve"><value>No se encontró la organización.</value><comment>Shown when the requested organisation id does not exist.</comment></data>
+  <data name="Organisations_Detail_BackButton" xml:space="preserve"><value>Volver a organizaciones</value><comment>Link at the top of the organisation view (Details, Contacts and History tabs) back to the Organisations list.</comment></data>
   <data name="Organisations_Detail_EditButton" xml:space="preserve"><value>Editar</value><comment>Button that opens the edit form for an active organisation.</comment></data>
   <data name="Organisations_Detail_ArchiveButton" xml:space="preserve"><value>Archivar</value><comment>Button that archives (soft-deletes) an organisation.</comment></data>
   <data name="Organisations_Detail_RestoreButton" xml:space="preserve"><value>Restaurar</value><comment>Button that restores an archived organisation.</comment></data>

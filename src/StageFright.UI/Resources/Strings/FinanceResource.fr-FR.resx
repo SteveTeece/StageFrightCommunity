@@ -216,7 +216,7 @@
   <data name="Finance_Reconciliation_NoTransactions" xml:space="preserve"><value>Aucune transaction sur ce compte jusqu'à la date du relevé.</value><comment>Shown when there are no transactions to reconcile.</comment></data>
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>Finaliser</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>Supprimer le brouillon</value><comment>Button that deletes the draft reconciliation.</comment></data>
-  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Retour</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Retour aux rapprochements</value><comment>Link at the top of the reconciliation workspace back to the reconciliation list.</comment></data>
   <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>Rapprochement finalisé</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
   <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>Voulez-vous imprimer le rapport de rapprochement maintenant ? Vous pouvez le réimprimer à tout moment depuis cet écran.</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
   <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>Imprimer le rapport</value><comment>Popup button that prints the reconciliation report.</comment></data>

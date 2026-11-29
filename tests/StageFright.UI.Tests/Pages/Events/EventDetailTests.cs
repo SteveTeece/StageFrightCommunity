@@ -122,4 +122,30 @@ public class EventDetailTests : LocalizedTestContext
         Assert.Contains("Unable to print", cut.Markup);
         _eventAttendanceSheetPdfRenderer.DidNotReceive().Render(Arg.Any<EventAttendanceSheetData>(), Arg.Any<string>());
     }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowOneBackToEventsLink_When_EventLoaded()
+    {
+        _eventService.GetByIdWithDetailsAsync(EventId, Arg.Any<CancellationToken>()).Returns(AnEvent());
+
+        var cut = Render<EventDetail>(p => p.Add(x => x.Id, EventId));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToEventsLink_When_EventNotFound()
+    {
+        _eventService.GetByIdWithDetailsAsync(EventId, Arg.Any<CancellationToken>()).Returns((Event?)null);
+
+        var cut = Render<EventDetail>(p => p.Add(x => x.Id, EventId));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
 }

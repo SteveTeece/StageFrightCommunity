@@ -188,4 +188,26 @@ public class OrganisationDetailTests : LocalizedTestContext
         Assert.Equal(L["Organisations_Error_Unexpected"].Value, cut.Find("#organisationDetailError").TextContent.Trim());
         cut.Find("#archiveOrganisationButton");
     }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_OrganisationLoaded()
+    {
+        var cut = RenderDetail();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_IdIsUnknown()
+    {
+        var cut = Render<OrganisationDetail>(p => p.Add(d => d.Id, Guid.NewGuid()));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
 }

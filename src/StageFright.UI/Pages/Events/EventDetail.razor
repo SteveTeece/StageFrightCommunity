@@ -2,6 +2,8 @@
 
 <PageTitle>@PageTitleText()</PageTitle>
 
+<BackButton Href="/events" Text="@L["Events_Detail_BackButton"].Value" />
+
 @if (_loading)
 {
     <p role="status" aria-live="polite">@Shared["Shared_Common_Loading"]</p>
@@ -9,7 +11,6 @@
 else if (!string.IsNullOrEmpty(_errorMessage))
 {
     <div class="alert alert-warning py-1 mb-2 small">@_errorMessage</div>
-    <a href="/events" class="btn btn-outline-secondary btn-sm mt-2">@L["Events_Detail_BackButton"]</a>
 }
 else if (_event is not null)
 {
@@ -21,7 +22,6 @@ else if (_event is not null)
                     aria-label="@L["Events_Detail_PrintSheetAriaLabel"]">
                 @L["Events_Detail_PrintSheetButton"]
             </button>
-            <a href="/events" class="btn btn-outline-secondary btn-sm">@L["Events_Detail_BackButton"]</a>
         </div>
     </div>
 

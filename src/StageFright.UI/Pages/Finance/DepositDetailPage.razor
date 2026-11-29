@@ -4,6 +4,8 @@
 <PageTitle>@L["Finance_Banking_DepositDetailTitle"]</PageTitle>
 
 <div class="deposit-detail-page container-fluid py-2">
+    <BackButton Href="/finance/banking" Text="@L["Finance_Banking_BackToBanking"].Value" />
+
     <h4 class="mb-2">@L["Finance_Banking_DepositDetailTitle"]</h4>
 
     @if (_loading)
@@ -59,9 +61,5 @@
                 <p class="text-muted small" id="cannotReverseReason">@_detail.CannotReverseReason</p>
             }
         }
-
-        <div>
-            <a href="/finance/banking" class="btn btn-outline-secondary btn-sm" id="backToBanking">@L["Finance_Banking_BackToBanking"]</a>
-        </div>
     }
 </div>

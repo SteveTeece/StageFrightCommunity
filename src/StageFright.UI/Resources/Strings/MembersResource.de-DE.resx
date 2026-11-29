@@ -23,6 +23,7 @@
   <data name="Members_Detail_PageTitle" xml:space="preserve"><value>{MemberName} — StageFright Community</value><comment>Browser tab title for a member's detail page. {MemberName} = the member's full name, or the fallback below.</comment></data>
   <data name="Members_Detail_PageTitleFallback" xml:space="preserve"><value>Mitglied</value><comment>Used in the detail page title before the member has loaded.</comment></data>
   <data name="Members_Detail_NotFound" xml:space="preserve"><value>Mitglied nicht gefunden.</value><comment>Shown when the requested member id does not exist.</comment></data>
+  <data name="Members_Detail_BackButton" xml:space="preserve"><value>Zurück zu den Mitgliedern</value><comment>Link at the top of the member detail page back to the Members list.</comment></data>
   <data name="Members_Detail_InactivateButton" xml:space="preserve"><value>Deaktivieren</value><comment>Button that sets an active member to inactive.</comment></data>
   <data name="Members_Detail_ActivateButton" xml:space="preserve"><value>Aktivieren</value><comment>Button that sets an inactive member back to active.</comment></data>
   <data name="Members_Detail_ArchiveButton" xml:space="preserve"><value>Archivieren</value><comment>Button that archives (soft-deletes) a member.</comment></data>
