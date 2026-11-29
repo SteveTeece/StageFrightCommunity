@@ -217,6 +217,10 @@
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>確定</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>下書きを削除</value><comment>Button that deletes the draft reconciliation.</comment></data>
   <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>戻る</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>照合を確定しました</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>照合レポートを今すぐ印刷しますか？ この画面からいつでも再印刷できます。</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>レポートを印刷</value><comment>Popup button that prints the reconciliation report.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptSkipButton" xml:space="preserve"><value>後で</value><comment>Popup button that closes it without printing.</comment></data>
   <data name="Finance_Reconciliation_WorkspaceLoadError" xml:space="preserve"><value>照合の読み込みに失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ToggleError" xml:space="preserve"><value>消込状態の更新に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_FinaliseError" xml:space="preserve"><value>確定に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>

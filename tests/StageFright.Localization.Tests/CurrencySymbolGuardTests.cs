@@ -75,7 +75,7 @@ public class CurrencySymbolGuardTests
     [
         "AccountRegisterReportProvider.cs",
         "BalanceSheetReportProvider.cs",
-        "BankReconciliationReportProvider.cs",
+        "BankReconciliationReportBuilder.cs",
         "ChartOfAccountsReportProvider.cs",
         "GeneralLedgerReportProvider.cs",
         "IncomeStatementReportProvider.cs",

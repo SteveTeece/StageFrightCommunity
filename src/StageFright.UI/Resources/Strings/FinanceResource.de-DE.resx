@@ -217,6 +217,10 @@
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>Abschließen</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>Entwurf löschen</value><comment>Button that deletes the draft reconciliation.</comment></data>
   <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Zurück</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>Abstimmung abgeschlossen</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>Möchten Sie den Abstimmungsbericht jetzt drucken? Sie können ihn jederzeit erneut über diese Seite drucken.</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>Bericht drucken</value><comment>Popup button that prints the reconciliation report.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptSkipButton" xml:space="preserve"><value>Nicht jetzt</value><comment>Popup button that closes it without printing.</comment></data>
   <data name="Finance_Reconciliation_WorkspaceLoadError" xml:space="preserve"><value>Abstimmung konnte nicht geladen werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ToggleError" xml:space="preserve"><value>Der Ausgleichsstatus konnte nicht aktualisiert werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_FinaliseError" xml:space="preserve"><value>Abschluss nicht möglich: {Detail}</value><comment>{Detail} = error detail.</comment></data>

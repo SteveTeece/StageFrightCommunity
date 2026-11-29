@@ -380,13 +380,6 @@
   <data name="Reports_BankReconciliation_Name" xml:space="preserve">
     <value>Bank Reconciliation</value>
   </data>
-  <data name="Reports_BankReconciliation_SubTitle" xml:space="preserve">
-    <value>Most recent reconciliation per account, generated {Date}</value>
-    <comment>{Date} generation date formatted 'd MMMM yyyy'.</comment>
-  </data>
-  <data name="Reports_BankReconciliation_SubTitleNone" xml:space="preserve">
-    <value>No reconciliations have been recorded.</value>
-  </data>
   <data name="Reports_BankReconciliation_DepositColumn" xml:space="preserve">
     <value>Deposit</value>
   </data>

@@ -34,7 +34,7 @@ Providers that MUST set it (FR-012), from the shared key `Reports_Common_BasisOf
 * `TaxSummaryReportProvider`
 * `AccountRegisterReportProvider`
 * `GeneralLedgerReportProvider`
-* `BankReconciliationReportProvider`
+* `BankReconciliationReportBuilder` (was `BankReconciliationReportProvider`; no longer a menu report)
 * `MemberAccountSummaryReportProvider`
 
 `MemberListReportProvider` and `CommitteeReportProvider` leave it null.
@@ -81,8 +81,12 @@ integrity fault; the surfaced amount is the diagnostic (research.md, Decision 5)
 
 ## Bank Reconciliation — conventional adjusted-balance layout (FR-013…015)
 
-`src/StageFright.Reports/Providers/BankReconciliationReportProvider.cs` — `BuildAccountSectionsAsync`
-is rewritten. For each bank/cash account's most recent reconciliation, at its statement date:
+`src/StageFright.Reports/Providers/BankReconciliationReportBuilder.cs` (`IBankReconciliationReportBuilder.BuildAsync(reconciliationId)`).
+Spec 028 introduced this layout in `BankReconciliationReportProvider`, which reported each account's
+most recent reconciliation from the Reports menu. That provider was later removed: the report is now
+printed for one reconciliation, including a past one, from its reconciliation screen
+(`ReconciliationWorkspace`), and finalising a draft offers to print it. For that reconciliation, at
+its statement date:
 
 ```
 Balance per bank statement                         <StatementClosingBalance>
@@ -95,8 +99,8 @@ Balance per general ledger                          <GetAccountBalanceAsync(acco
 Reconciled (adjusted bank balance less …)           <MoneyFormatter.Format(residual) — 0.00 when tied>
 ```
 
-One `ReportSection` per account, headed by the existing `Reports_BankReconciliation_AccountHeader`
-line (which already carries the account, statement date and status). The four columns
+One `ReportSection`; the report subtitle is the `Reports_BankReconciliation_AccountHeader` line
+(account, statement date and status). The four columns
 (Date / Description / Deposit / Payment) are kept; the summary lines are emphasized label/amount
 rows with the amount in the Payment column (the outstanding-deposit subtotal uses the Deposit
 column). All amounts route through `MoneyFormatter.Format`.
@@ -110,10 +114,11 @@ Contract:
 * The `Reconciled` line shows the residual `adjusted bank balance − balance per general ledger`
   (`0.00` on a reconciled statement); a zero residual between the two explicitly shown balances is
   the demonstration of agreement. The `Balance per general ledger` label carries no date
-  placeholder — the "as at the statement date" context is on the section header.
-* Outstanding items come from `IGLRepository.GetUnreconciledByAccountAsync(accountId, statementDate)`;
-  the ledger balance from `IGLRepository.GetAccountBalanceAsync(accountId, statementDate)` (both
-  already exist).
+  placeholder — the "as at the statement date" context is on the subtitle.
+* Outstanding items are those as at the statement date: `IGLRepository.GetUnreconciledByAccountAsync(accountId, statementDate)`
+  plus the transactions, dated on or before the statement date, that a later reconciliation of the
+  same account cleared. So a past reconciliation reprints the figures it was finalised with. The
+  ledger balance comes from `IGLRepository.GetAccountBalanceAsync(accountId, statementDate)`.
 * With no outstanding items, the report still shows both balances and proves agreement (Edge Cases).
 * FR-015 (finalisation still requires the reconciliation to balance; a finalised reconciliation stays
   immutable) is already enforced in `BankReconciliationService` — covered by added tests, no

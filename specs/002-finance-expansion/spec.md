@@ -45,7 +45,8 @@ As a treasurer, I reconcile each bank account to its statement by ticking off tr
 **Acceptance scenarios**:
 1. **Given** a bank account with unreconciled transactions, **When** I start a reconciliation, **Then** opening balance snapshots the previous finalised rec's closing balance (else 0) and unreconciled transactions are listed.
 2. **Given** a draft with |difference| > 0.005, **When** I try to finalise, **Then** it is blocked; at ≤ 0.005 finalise succeeds and the rec becomes immutable (ReconciliationException on mutation).
-3. **Given** a finalised reconciliation, **When** I run the Bank Reconciliation report, **Then** it shows cleared payments/deposits, unpresented items ≤ statement date, and a $0.00 difference footer.
+3. **Given** any reconciliation, including a past one, **When** I press Print on its reconciliation screen, **Then** the Bank Reconciliation report for that reconciliation opens as a PDF, with its figures as at its statement date: items a later reconciliation cleared still show as outstanding, and the difference is $0.00. The report is not on the Reports menu.
+4. **Given** a balanced draft, **When** I finalise it, **Then** a popup asks whether to print the reconciliation report now; *Print report* opens it, *Not now* closes the popup without printing.
 
 ### User Story 4 — GST & BAS (Priority: P4)
 

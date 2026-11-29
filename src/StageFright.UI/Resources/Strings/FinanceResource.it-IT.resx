@@ -217,6 +217,10 @@
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>Finalizza</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>Elimina bozza</value><comment>Button that deletes the draft reconciliation.</comment></data>
   <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Indietro</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>Riconciliazione finalizzata</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>Vuoi stampare ora il report di riconciliazione? Puoi stamparlo di nuovo in qualsiasi momento da questa schermata.</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>Stampa report</value><comment>Popup button that prints the reconciliation report.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptSkipButton" xml:space="preserve"><value>Non ora</value><comment>Popup button that closes it without printing.</comment></data>
   <data name="Finance_Reconciliation_WorkspaceLoadError" xml:space="preserve"><value>Impossibile caricare la riconciliazione: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ToggleError" xml:space="preserve"><value>Impossibile aggiornare lo stato di compensazione: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_FinaliseError" xml:space="preserve"><value>Impossibile finalizzare: {Detail}</value><comment>{Detail} = error detail.</comment></data>

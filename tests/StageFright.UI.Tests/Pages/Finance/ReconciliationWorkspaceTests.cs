@@ -1,12 +1,17 @@
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using StageFright.Core.Contracts;
 using StageFright.Core.Entities;
 using StageFright.Core.Enums;
 using StageFright.Core.Exceptions;
 using StageFright.Core.Localization;
 using StageFright.Core.Modules.Finance;
+using StageFright.Reports.Models;
+using StageFright.Reports.Providers;
+using StageFright.Reports.Rendering;
 using StageFright.UI.Pages.Finance;
 
 namespace StageFright.UI.Tests.Pages.Finance;
@@ -19,6 +24,10 @@ namespace StageFright.UI.Tests.Pages.Finance;
 public class ReconciliationWorkspaceTests : LocalizedTestContext
 {
     private readonly IBankReconciliationService _service = Substitute.For<IBankReconciliationService>();
+    private readonly IBankReconciliationReportBuilder _builder = Substitute.For<IBankReconciliationReportBuilder>();
+    private readonly IPdfReportRenderer _pdf = Substitute.For<IPdfReportRenderer>();
+    private readonly ISettingsService _settings = Substitute.For<ISettingsService>();
+    private readonly ReportData _report = new() { Title = "Bank Reconciliation" };
 
     private static readonly Guid ReconciliationId = Guid.NewGuid();
     private static readonly Guid AccountId = Guid.NewGuid();
@@ -27,6 +36,13 @@ public class ReconciliationWorkspaceTests : LocalizedTestContext
     public ReconciliationWorkspaceTests()
     {
         Services.AddSingleton(_service);
+        Services.AddSingleton(_builder);
+        Services.AddSingleton(_pdf);
+        Services.AddSingleton(_settings);
+        _builder.BuildAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(_report);
+        _settings.GetAsync(Arg.Any<CancellationToken>()).Returns(new StageFright.Core.Entities.Settings { OrganizationName = "StageFright Players" });
+        // Rendering always fails in tests, so no PDF viewer is ever launched.
+        _pdf.Render(Arg.Any<ReportData>(), Arg.Any<string>()).Throws(new InvalidOperationException("no pdf in tests"));
     }
 
     // --- Rendering ---
@@ -98,6 +114,118 @@ public class ReconciliationWorkspaceTests : LocalizedTestContext
         cut.Find("#finalise-button").Click();
 
         _service.Received(1).FinaliseAsync(ReconciliationId, Arg.Any<CancellationToken>());
+    }
+
+    // --- Printing ---
+
+    [Fact]
+    public void Should_ShowPrintButton_When_DraftLoads()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 100m));
+
+        var cut = RenderWorkspace();
+
+        Assert.NotNull(cut.Find("#print-reconciliation-button"));
+        Assert.Empty(cut.FindAll("#print-prompt"));
+    }
+
+    [Fact]
+    public void Should_ShowPrintButton_When_ReconciliationIsFinalised()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m, status: ReconciliationStatus.Finalised));
+
+        var cut = RenderWorkspace();
+
+        Assert.NotNull(cut.Find("#print-reconciliation-button"));
+    }
+
+    [Fact]
+    public async Task Should_BuildThisReconciliationsReportAndRender_When_PrintClicked()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m, status: ReconciliationStatus.Finalised));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#print-reconciliation-button").ClickAsync(new MouseEventArgs());
+
+        await _builder.Received(1).BuildAsync(ReconciliationId, Arg.Any<CancellationToken>());
+        _pdf.Received(1).Render(_report, "StageFright Players");
+    }
+
+    [Fact]
+    public async Task Should_ShowPdfError_When_PrintFails()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m, status: ReconciliationStatus.Finalised));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#print-reconciliation-button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("Unable to generate PDF. Please try again.", cut.Find(".alert-danger").TextContent);
+    }
+
+    [Fact]
+    public async Task Should_OfferToPrint_When_FinaliseSucceeds()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#finalise-button").ClickAsync(new MouseEventArgs());
+
+        Assert.Contains("Reconciliation finalised", cut.Find("#print-prompt-title").TextContent);
+        await _builder.DidNotReceive().BuildAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_NotOfferToPrint_When_FinaliseIsRejected()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m));
+        _service.FinaliseAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns<Task>(_ => throw new ReconciliationException("Not balanced.", nameof(BankReconciliation), "test"));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#finalise-button").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#print-prompt"));
+        Assert.Contains("Not balanced.", cut.Find(".alert-danger").TextContent);
+    }
+
+    [Fact]
+    public async Task Should_PrintAndClosePrompt_When_PromptPrintClicked()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#finalise-button").ClickAsync(new MouseEventArgs());
+        await cut.Find("#print-prompt-print").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#print-prompt"));
+        await _builder.Received(1).BuildAsync(ReconciliationId, Arg.Any<CancellationToken>());
+        _pdf.Received(1).Render(_report, "StageFright Players");
+    }
+
+    [Fact]
+    public async Task Should_ClosePromptWithoutPrinting_When_PromptSkipClicked()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#finalise-button").ClickAsync(new MouseEventArgs());
+        await cut.Find("#print-prompt-skip").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#print-prompt"));
+        await _builder.DidNotReceive().BuildAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ClosePromptWithoutPrinting_When_PromptCloseButtonClicked()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m));
+
+        var cut = RenderWorkspace();
+        await cut.Find("#finalise-button").ClickAsync(new MouseEventArgs());
+        await cut.Find("#print-prompt .btn-close").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(cut.FindAll("#print-prompt"));
+        await _builder.DidNotReceive().BuildAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
     }
 
     // --- Ticks ---
