@@ -191,10 +191,6 @@
     <value>An account named '{AccountName}' already exists.</value>
     <comment>Shown when the entered account name matches an existing one. {AccountName} = the entered name.</comment>
   </data>
-  <data name="Shared_OpeningBalances_AlreadyPostedWarning" xml:space="preserve">
-    <value>Opening balances have already been posted. Posting again will add to the existing balances rather than replace them.</value>
-    <comment>Warning shown above the opening-balances entry table when balances already exist.</comment>
-  </data>
   <data name="Shared_OpeningBalances_Instruction" xml:space="preserve">
     <value>Enter each account's balance as at {AsAtDate}. Leave accounts you don't need at zero. Any difference is posted to Opening Balance Equity automatically.</value>
     <comment>Instruction above the opening-balances entry table. {AsAtDate} = the as-at date, long form.</comment>
@@ -367,4 +363,6 @@
   <data name="Shared_App_NotFoundReturnLink" xml:space="preserve"><value>Return to dashboard</value><comment>Hyperlink caption on the "page not found" screen — navigates to the dashboard.</comment></data>
   <data name="Shared_StartupWarning_AuditPurgeFailed" xml:space="preserve"><value>The startup cleanup of expired audit-trail entries did not complete. Your records are intact; the cleanup will be retried the next time the app starts.</value><comment>Non-fatal dashboard banner shown when the startup audit-trail purge failed (spec 028, FR-025).</comment></data>
   <data name="Shared_StartupWarning_DismissLabel" xml:space="preserve"><value>Dismiss</value><comment>Button that hides the non-fatal startup-warning banner for the current session.</comment></data>
+  <data name="Shared_Error_UnexpectedDetail" xml:space="preserve"><value>an unexpected error occurred. The details have been logged.</value><comment>{Detail} text of a load or save error when the failure is not a StageFright exception; the exception itself is logged and its text is never shown.</comment></data>
+  <data name="Shared_Validation_AccountNameTooLong" xml:space="preserve"><value>Account name must be 100 characters or fewer.</value><comment>Add-account form validation: account name over 100 characters.</comment></data>
 </root>

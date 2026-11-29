@@ -94,13 +94,20 @@ public class ParticipationGridTests : LocalizedTestContext
     }
 
     [Fact]
-    public void DoesNotRender_FeeColumns()
+    public void Should_ShowNoFeeColumns_When_Rendered()
     {
         var cut = RenderWithId();
 
-        Assert.DoesNotContain("Fee", cut.Markup, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("Unpaid", cut.Markup, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("Mark as", cut.Markup, StringComparison.OrdinalIgnoreCase);
+        // Only text a user sees or hears: random hex ids in the markup can contain "fee".
+        var visible = string.Join(" ", cut.Nodes.Select(n => n.TextContent)
+            .Concat(cut.FindAll("[aria-label],[title],[placeholder]")
+                .SelectMany(e => new[] { e.GetAttribute("aria-label"), e.GetAttribute("title"), e.GetAttribute("placeholder") }))
+            .Where(s => !string.IsNullOrEmpty(s)));
+
+        Assert.Contains("Participated", visible); // the scan reads the real columns
+        Assert.DoesNotContain("Fee", visible, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Unpaid", visible, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Mark as", visible, StringComparison.OrdinalIgnoreCase);
     }
 
     // --- Select All ---
@@ -241,4 +248,53 @@ public class ParticipationGridTests : LocalizedTestContext
         Status = MemberStatus.Active, ActivateDate = DateTime.UtcNow.Date,
         JoinDate = DateTime.UtcNow, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
     };
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackLink_When_EventAlreadyRecorded()
+    {
+        _eventService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Event> { LockedEvent });
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackLink_When_EventDateInFuture()
+    {
+        _eventService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Event> { FutureEvent });
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackLink_When_EventNotFound()
+    {
+        _eventService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Event> {});
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_HideBackLink_When_InEntryMode()
+    {
+        var cut = RenderWithId();
+
+        Assert.Empty(cut.FindAll("a.back-button"));
+    }
 }

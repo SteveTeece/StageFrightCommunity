@@ -26,7 +26,7 @@ user-facing string lives and how the pieces fit.
 
 ## 2. Where the resource files live
 
-Text is grouped into a dozen **area** files (not one file per screen). Each area has a marker
+Text is grouped into fourteen **area** files (not one file per screen). Each area has a marker
 class `<Name>Resource.cs` and, beside it, the neutral `<Name>Resource.resx` plus any
 `<Name>Resource.<culture>.resx` translations.
 
@@ -35,6 +35,7 @@ class `<Name>Resource.cs` and, beside it, the neutral `<Name>Resource.resx` plus
 | `SharedResource` | `src/StageFright.UI/Resources/Strings/` | Cross-cutting words used everywhere — Save, Cancel, Close, Yes, No, "Loading…", "Actions", "Status". |
 | `DashboardResource` | `src/StageFright.UI/Resources/Strings/` | The Dashboard page and every dashboard tile caption. |
 | `MembersResource` | `src/StageFright.UI/Resources/Strings/` | All Members screens and components. |
+| `OrganisationsResource` | `src/StageFright.UI/Resources/Strings/` | The external-organisations register: list, detail, contacts and financial-history screens (spec 032). |
 | `RehearsalsResource` | `src/StageFright.UI/Resources/Strings/` | All Rehearsals screens and the attendance grid. |
 | `EventsResource` | `src/StageFright.UI/Resources/Strings/` | Events and AGM screens. |
 | `FinanceResource` | `src/StageFright.UI/Resources/Strings/` | All Finance screens. |
@@ -43,6 +44,7 @@ class `<Name>Resource.cs` and, beside it, the neutral `<Name>Resource.resx` plus
 | `NavigationResource` | `src/StageFright.Core/Modules/Localization/Resources/` | Navigation-bar item titles and short labels, and the app shell chrome. |
 | `ValidationResource` | `src/StageFright.Core/Modules/Localization/Resources/` | User-facing validation and domain-error message text. |
 | `EnumsResource` | `src/StageFright.Core/Modules/Localization/Resources/` | The display text of every user-facing enumeration value (see §4.4). Shared so a status reads the same on a screen and in a printed report. |
+| `SystemAccountsResource` | `src/StageFright.Core/Modules/Localization/Resources/` | The names of the built-in system accounts (Petty Cash, Undeposited Funds, Member Receivable, Tax Collected, Tax Receivable, Opening Balance Equity, Accumulated Surplus, Bad Debt Expense). The app renames those accounts whenever a language is applied, so screens, reports and exports all show the translated names. |
 | `ReportsResource` | `src/StageFright.Reports/Resources/` | PDF/CSV report titles, column headers, section labels, subtotal/total labels and fixed annotations. |
 
 Each owning project sets `<NeutralLanguage>en-AU</NeutralLanguage>` in its `.csproj`, which is
@@ -66,7 +68,7 @@ language catalog and startup resolution live in `src/StageFright.Core/Modules/Lo
    `de-DE` (German). Region-specific is preferred when the number/date formatting differs.
 2. For **every** neutral `.resx` in the table above, make a copy in the **same folder** named
    `<Marker>.<culture>.resx`. For French that is `SharedResource.fr-FR.resx`,
-   `MembersResource.fr-FR.resx`, … `ReportsResource.fr-FR.resx` — twelve files.
+   `MembersResource.fr-FR.resx`, … `ReportsResource.fr-FR.resx` — fourteen files.
 3. In each copy, translate the **`<value>`** of every `<data name="…">` entry. Do **not** change
    the `name`, and keep the `<comment>` (it documents the placeholders — see §4.2).
 4. Rebuild the solution (`dotnet build`). The build compiles each `.resx` into a satellite
@@ -157,7 +159,6 @@ identity and are never touched.
 | The currency symbol / code. | Money is always Australian dollars: `"$"` / `"AUD"` is **fixed** in every language. Only the decimal separator, digit grouping and symbol placement follow the region — handled by `MoneyFormatter`, not a resource string (**FR-015 / FR-016**). Never introduce a `.resx` entry for a currency symbol. |
 | Enum storage tokens, report-filter option **values**, routes (`/members`), CSS classes, format tokens (`"N2"`, `"dd/MM/yyyy"`), `data-*` attributes, resource keys themselves. | Culture-invariant identities, not display text. |
 | Decorative / empty accessibility attributes — `alt=""`, content inside `aria-hidden`. | They carry no translatable text (**FR-001**). |
-| DataAnnotations `[Required(ErrorMessage = "…")]` / `ValidationResult` strings. | See §7 — a small, documented, permanent carve-out. |
 
 ---
 
@@ -176,16 +177,19 @@ neutral files change, re-run the script.
 
 ---
 
-## 7. Known carve-out — validation attribute messages
+## 7. Validation attribute messages
 
-Twelve validation messages are declared as .NET **DataAnnotations attribute arguments**
-(`[Required(ErrorMessage = "Organisation name is required.")]` and similar, in a handful of
-Setup/Settings/Reconciliation form models). An attribute argument must be a compile-time
-constant, so it cannot call the runtime resource lookup that every other string uses, and the
-strongly-typed-`.resx`-designer alternative was rejected during design (it bypasses the
-missing-key logging — research Decision 1). These messages therefore stay Australian English in
-every language. This is a deliberate, final decision, not an oversight; the residual-literal
-guard (`Us2LocalizationGuardTests`) explicitly exempts them and nothing else.
+A form model's DataAnnotations messages are ordinary resource keys like every other string. An
+attribute argument must be a compile-time constant, so the attribute names a property instead:
+`[Required(ErrorMessageResourceType = typeof(FormValidationMessages), ErrorMessageResourceName = nameof(FormValidationMessages.Setup_Validation_OrgNameRequired))]`.
+`FormValidationMessages` (`StageFright.UI/Shared/`) has one static property per message, named
+after its key, which reads the area's `.resx` in the current UI culture when the form validates.
+To add a message, add the key to the area's neutral file and every shipped culture, then add the
+matching property. Translate these keys like any others; there is no exception for them.
+
+These lookups go through `ResourceManager`, not `IStringLocalizer`, so a missing neutral key is not
+logged at run time. `FormValidationMessagesTests` covers that instead: it fails if any property's
+key is missing.
 
 ---
 
@@ -201,7 +205,9 @@ guard (`Us2LocalizationGuardTests`) explicitly exempts them and nothing else.
   `.ToString()` — **enum coverage / no raw enum display**;
 * a user-facing literal remains anywhere on the app surface (all of `StageFright.UI` plus every
   user-facing exception message in `StageFright.Core`) — **residual-literal scan**, repo-wide
-  since T060, with the §7 carve-out the only exception;
+  since T060, including DataAnnotations `ErrorMessage` / `ValidationResult` literals (§7);
+* a catch-all UI error handler shows the exception's own text instead of `ErrorDetail.For`, or
+  shows an error without logging what it caught — **no raw exception text** (`UiErrorTextGuardTests`);
 * a money amount is formatted with `"C"` / `{0:C}` / `FormatString="{0:C}"` — **no culture
   currency symbol**; use `MoneyFormatter`;
 * a deliberately-omitted `qps-ploc` key does not fall back to `en-AU` with a logged `Warning` —

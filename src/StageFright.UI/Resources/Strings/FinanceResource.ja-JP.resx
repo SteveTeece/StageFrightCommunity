@@ -44,7 +44,6 @@
   <data name="Finance_Common_AmountPositiveError" xml:space="preserve"><value>金額は0より大きい値である必要があります。</value><comment>Validation error when a Finance amount is zero or negative.</comment></data>
   <data name="Finance_RecordIncome_NoAccountsHtml" xml:space="preserve"><value>収益勘定が設定されていません。収入を記録する前に、&lt;a href="/finance/accounts"&gt;勘定科目一覧&lt;/a&gt;で収益勘定を追加してください。</value><comment>Warning (contains a link to the Chart of Accounts) shown when no income accounts exist.</comment></data>
   <data name="Finance_RecordIncome_AccountLabel" xml:space="preserve"><value>勘定</value><comment>Record Income — account field label.</comment></data>
-  <data name="Finance_RecordIncome_DepositToLabel" xml:space="preserve"><value>入金先</value><comment>Record Income — deposit-account field label.</comment></data>
   <data name="Finance_RecordIncome_DescriptionPlaceholder" xml:space="preserve"><value>例: クリスマス福引、年次募金…</value><comment>Record Income — description placeholder.</comment></data>
   <data name="Finance_RecordIncome_SubmitButton" xml:space="preserve"><value>収入を記録</value><comment>Record Income — submit button.</comment></data>
   <data name="Finance_RecordIncome_AccountRequiredError" xml:space="preserve"><value>勘定を選択してください。</value><comment>Record Income — validation error when no account is chosen.</comment></data>
@@ -100,18 +99,6 @@
   <data name="Finance_AnnualFees_SuccessMessage_One" xml:space="preserve"><value>{Count} 名の会員に年会費を適用しました。</value><comment>{Count} = 1.</comment></data>
   <data name="Finance_AnnualFees_SuccessMessage_Other" xml:space="preserve"><value>{Count} 名の会員に年会費を適用しました。</value><comment>{Count} = number of members charged.</comment></data>
   <data name="Finance_AnnualFees_ApplyError" xml:space="preserve"><value>年会費の適用に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_BankDeposit_PageTitle" xml:space="preserve"><value>銀行預入を記録</value><comment>Browser tab title — Record Bank Deposit page.</comment></data>
-  <data name="Finance_BankDeposit_Heading" xml:space="preserve"><value>銀行預入を記録</value><comment>Record Bank Deposit page heading.</comment></data>
-  <data name="Finance_BankDeposit_NoAccountsHtml" xml:space="preserve"><value>銀行預入には、手元現金以外の銀行勘定が少なくとも1つ必要です。まず &lt;a href="/finance/accounts"&gt;勘定科目一覧&lt;/a&gt;で銀行勘定を追加してください。</value><comment>Warning (contains a link to the Chart of Accounts) shown when no destination bank account exists.</comment></data>
-  <data name="Finance_BankDeposit_FromLabel" xml:space="preserve"><value>出金元</value><comment>Record Bank Deposit — source account label.</comment></data>
-  <data name="Finance_BankDeposit_FromValue" xml:space="preserve"><value>手元現金</value><comment>Record Bank Deposit — fixed source account shown as a disabled field.</comment></data>
-  <data name="Finance_BankDeposit_ToLabel" xml:space="preserve"><value>入金先</value><comment>Record Bank Deposit — destination account label.</comment></data>
-  <data name="Finance_BankDeposit_DescriptionPlaceholder" xml:space="preserve"><value>例: リハーサル出席料の入金…</value><comment>Record Bank Deposit — description placeholder.</comment></data>
-  <data name="Finance_BankDeposit_SubmitButton" xml:space="preserve"><value>預入を記録</value><comment>Record Bank Deposit — submit button.</comment></data>
-  <data name="Finance_BankDeposit_LoadError" xml:space="preserve"><value>勘定の読み込みに失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_BankDeposit_ToAccountRequiredError" xml:space="preserve"><value>入金先の勘定を選択してください。</value><comment>Validation error when no destination account is chosen.</comment></data>
-  <data name="Finance_BankDeposit_SuccessMessage" xml:space="preserve"><value>{Amount} の預入を記録しました。</value><comment>{Amount} = deposit amount formatted as AUD.</comment></data>
-  <data name="Finance_BankDeposit_RecordError" xml:space="preserve"><value>預入の記録に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Coa_PageTitle" xml:space="preserve"><value>勘定科目一覧</value><comment>Browser tab title — Chart of Accounts page.</comment></data>
   <data name="Finance_Coa_Heading" xml:space="preserve"><value>勘定科目一覧</value><comment>Chart of Accounts page heading.</comment></data>
   <data name="Finance_Coa_LoadingText" xml:space="preserve"><value>勘定を読み込み中…</value><comment>Status text while accounts load.</comment></data>
@@ -188,16 +175,7 @@
   <data name="Finance_Journal_PostError" xml:space="preserve"><value>仕訳の計上に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_OpeningBalances_PageTitle" xml:space="preserve"><value>期首残高</value><comment>Browser tab title — Opening Balances wizard.</comment></data>
   <data name="Finance_OpeningBalances_Heading" xml:space="preserve"><value>期首残高</value><comment>Opening Balances wizard heading.</comment></data>
-  <data name="Finance_OpeningBalances_StepOf" xml:space="preserve"><value>ステップ {Step} / 2</value><comment>Wizard progress. {Step} = current step number.</comment></data>
-  <data name="Finance_OpeningBalances_Step1Heading" xml:space="preserve"><value>ステップ 1 — 基準日</value><comment>Opening Balances wizard — step 1 heading.</comment></data>
-  <data name="Finance_OpeningBalances_Step1Intro" xml:space="preserve"><value>期首残高が適用される日付を選択します。通常は会計年度の初日です。</value><comment>Opening Balances wizard — step 1 explanation.</comment></data>
-  <data name="Finance_OpeningBalances_AsAtLabel" xml:space="preserve"><value>基準日</value><comment>Opening Balances wizard — as-at date field label.</comment></data>
-  <data name="Finance_OpeningBalances_NextButton" xml:space="preserve"><value>次へ</value><comment>Opening Balances wizard — advance to step 2.</comment></data>
-  <data name="Finance_OpeningBalances_Step2Heading" xml:space="preserve"><value>ステップ 2 — 残高を入力</value><comment>Opening Balances wizard — step 2 heading.</comment></data>
-  <data name="Finance_OpeningBalances_BackButton" xml:space="preserve"><value>戻る</value><comment>Opening Balances wizard — return to step 1.</comment></data>
   <data name="Finance_OpeningBalances_LoadError" xml:space="preserve"><value>勘定の読み込みに失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_OpeningBalances_SuccessMessage" xml:space="preserve"><value>{Date} 時点の期首残高を計上しました。</value><comment>{Date} = as-at date, long format.</comment></data>
-  <data name="Finance_OpeningBalances_PostError" xml:space="preserve"><value>期首残高の計上に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ListPageTitle" xml:space="preserve"><value>銀行照合</value><comment>Browser tab title — Bank Reconciliation list.</comment></data>
   <data name="Finance_Reconciliation_ListHeading" xml:space="preserve"><value>銀行照合</value><comment>Bank Reconciliation list heading.</comment></data>
   <data name="Finance_Reconciliation_NoAccountsHtml" xml:space="preserve"><value>銀行または現金の勘定がまだありません。まず &lt;a href="/finance/accounts"&gt;勘定科目一覧&lt;/a&gt;ページで作成してください。</value><comment>Warning (contains a link to the Chart of Accounts) shown when no bank/cash account exists.</comment></data>
@@ -238,9 +216,76 @@
   <data name="Finance_Reconciliation_NoTransactions" xml:space="preserve"><value>明細日までのこの勘定の取引はありません。</value><comment>Shown when there are no transactions to reconcile.</comment></data>
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>確定</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>下書きを削除</value><comment>Button that deletes the draft reconciliation.</comment></data>
-  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>戻る</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>銀行照合一覧に戻る</value><comment>Link at the top of the reconciliation workspace back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>照合を確定しました</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>照合レポートを今すぐ印刷しますか？ この画面からいつでも再印刷できます。</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>レポートを印刷</value><comment>Popup button that prints the reconciliation report.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptSkipButton" xml:space="preserve"><value>後で</value><comment>Popup button that closes it without printing.</comment></data>
   <data name="Finance_Reconciliation_WorkspaceLoadError" xml:space="preserve"><value>照合の読み込みに失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ToggleError" xml:space="preserve"><value>消込状態の更新に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_FinaliseError" xml:space="preserve"><value>確定に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_DeleteError" xml:space="preserve"><value>下書きの削除に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
+  <data name="Finance_Organisation_Label" xml:space="preserve"><value>団体</value><comment>Record Expense / Record Income — label on the optional external organisation picker.</comment></data>
+  <data name="Finance_Organisation_None" xml:space="preserve"><value>— なし —</value><comment>First option in the organisation picker; leaves the entry unlinked.</comment></data>
+  <data name="Finance_Banking_PageTitle" xml:space="preserve"><value>銀行業務</value><comment>Banking page title and heading.</comment></data>
+  <data name="Finance_Banking_UndepositedTotal" xml:space="preserve"><value>未預入資金</value><comment>Banking summary card: total of items awaiting deposit.</comment></data>
+  <data name="Finance_Banking_PettyCashBalance" xml:space="preserve"><value>小口現金</value><comment>Banking summary card: Petty Cash balance.</comment></data>
+  <data name="Finance_Banking_CashAvailable" xml:space="preserve"><value>利用可能な現金</value><comment>Banking summary card: cash available to deposit.</comment></data>
+  <data name="Finance_Banking_AwaitingHeading" xml:space="preserve"><value>預入待ち</value><comment>Heading of the grid of items awaiting deposit.</comment></data>
+  <data name="Finance_Banking_NothingAwaiting" xml:space="preserve"><value>預入待ちの小切手やその他の項目はありません。</value><comment>Empty text of the awaiting-deposit grid.</comment></data>
+  <data name="Finance_Banking_HistoryHeading" xml:space="preserve"><value>預入と引出</value><comment>Heading of the deposits and withdrawals history grid.</comment></data>
+  <data name="Finance_Banking_NoHistory" xml:space="preserve"><value>預入や引出は記録されていません。</value><comment>Empty text of the history grid.</comment></data>
+  <data name="Finance_Banking_RecordDeposit" xml:space="preserve"><value>預入を記録</value><comment>Banking page button: record a deposit.</comment></data>
+  <data name="Finance_Banking_RecordWithdrawal" xml:space="preserve"><value>現金の引出を記録</value><comment>Banking page button: record a cash withdrawal.</comment></data>
+  <data name="Finance_Banking_RecordExpense" xml:space="preserve"><value>支出を記録</value><comment>Banking page button: record an expense already paid from a bank account or petty cash, such as a bank fee (issue #400).</comment></data>
+  <data name="Finance_Banking_Col_Received" xml:space="preserve"><value>受領日</value><comment>Grid column: date received.</comment></data>
+  <data name="Finance_Banking_Col_Payer" xml:space="preserve"><value>支払者</value><comment>Grid column: payer.</comment></data>
+  <data name="Finance_Banking_Col_Reference" xml:space="preserve"><value>参照</value><comment>Grid column: cheque reference.</comment></data>
+  <data name="Finance_Banking_Col_Amount" xml:space="preserve"><value>金額</value><comment>Grid column: amount.</comment></data>
+  <data name="Finance_Banking_Col_Date" xml:space="preserve"><value>日付</value><comment>Grid column: date.</comment></data>
+  <data name="Finance_Banking_Col_Type" xml:space="preserve"><value>種類</value><comment>Grid column: deposit or withdrawal.</comment></data>
+  <data name="Finance_Banking_Col_BankAccount" xml:space="preserve"><value>銀行勘定</value><comment>Grid column: bank account.</comment></data>
+  <data name="Finance_Banking_Col_Total" xml:space="preserve"><value>合計</value><comment>Grid column: total.</comment></data>
+  <data name="Finance_Banking_Col_Status" xml:space="preserve"><value>ステータス</value><comment>Grid column: recorded or reversed.</comment></data>
+  <data name="Finance_Banking_Status_Recorded" xml:space="preserve"><value>記録済み</value><comment>Deposit status: recorded.</comment></data>
+  <data name="Finance_Banking_Status_Reversed" xml:space="preserve"><value>取消済み</value><comment>Deposit status: reversed.</comment></data>
+  <data name="Finance_Banking_NoBankAccountHtml" xml:space="preserve"><value>小口現金以外の銀行勘定が必要です。まず &lt;a href="/finance/accounts"&gt;勘定科目一覧&lt;/a&gt;で追加してください。</value><comment>Notice (contains a link to the Chart of Accounts) shown when no bank account other than Petty Cash exists.</comment></data>
+  <data name="Finance_Banking_DepositTitle" xml:space="preserve"><value>銀行預入を記録</value><comment>Record deposit page title.</comment></data>
+  <data name="Finance_Banking_ItemsHeading" xml:space="preserve"><value>小切手およびその他の項目</value><comment>Record deposit: heading of the item picker.</comment></data>
+  <data name="Finance_Banking_CashAmountLabel" xml:space="preserve"><value>現金額</value><comment>Record deposit: cash amount field label.</comment></data>
+  <data name="Finance_Banking_CashAvailableHelp" xml:space="preserve"><value>利用可能な現金: {CashAvailable}</value><comment>Record deposit: help text. {CashAvailable} = formatted amount.</comment></data>
+  <data name="Finance_Banking_TotalCash" xml:space="preserve"><value>現金</value><comment>Record deposit totals panel: cash.</comment></data>
+  <data name="Finance_Banking_TotalCheques" xml:space="preserve"><value>小切手</value><comment>Record deposit totals panel: cheques.</comment></data>
+  <data name="Finance_Banking_TotalDeposit" xml:space="preserve"><value>預入合計</value><comment>Record deposit totals panel: deposit total.</comment></data>
+  <data name="Finance_Banking_DepositDetailTitle" xml:space="preserve"><value>銀行預入</value><comment>Deposit detail page title.</comment></data>
+  <data name="Finance_Banking_DepositNotFound" xml:space="preserve"><value>その預入が見つかりませんでした。</value><comment>Deposit detail: unknown deposit id.</comment></data>
+  <data name="Finance_Banking_ReverseButton" xml:space="preserve"><value>預入を取り消す</value><comment>Deposit detail: reverse button.</comment></data>
+  <data name="Finance_Banking_ReverseConfirm" xml:space="preserve"><value>この預入を取り消しますか？小切手は預入待ちに戻り、現金は小口現金に戻ります。</value><comment>Deposit detail: reversal confirmation.</comment></data>
+  <data name="Finance_Banking_ReversedOn" xml:space="preserve"><value>{Date} に取り消し</value><comment>Deposit detail: reversal date. {Date} = formatted date.</comment></data>
+  <data name="Finance_Banking_LegacyDepositNote" xml:space="preserve"><value>小切手の追跡機能が追加される前に記録されたため、ここでは取り消せません。</value><comment>Deposit detail: note for deposits recorded before this feature.</comment></data>
+  <data name="Finance_Banking_WithdrawalTitle" xml:space="preserve"><value>現金の引出を記録</value><comment>Record cash withdrawal page title.</comment></data>
+  <data name="Finance_Banking_PurposeLabel" xml:space="preserve"><value>目的</value><comment>Cash withdrawal: optional purpose field label.</comment></data>
+  <data name="Finance_Banking_WithdrawalDefaultDescription" xml:space="preserve"><value>現金引出</value><comment>Journal description used when a withdrawal has no purpose.</comment></data>
+  <data name="Finance_Banking_DepositSaved" xml:space="preserve"><value>預入を記録しました。</value><comment>Success message after recording a deposit.</comment></data>
+  <data name="Finance_Banking_WithdrawalSaved" xml:space="preserve"><value>引出を記録しました。</value><comment>Success message after recording a withdrawal.</comment></data>
+  <data name="Finance_Banking_DepositReversed" xml:space="preserve"><value>預入を取り消しました。</value><comment>Success message after reversing a deposit.</comment></data>
+  <data name="Finance_Banking_OpeningBalancePayer" xml:space="preserve"><value>期首残高</value><comment>Payer shown for the opening-balance item awaiting deposit.</comment></data>
+  <data name="Finance_Payment_BankAccountLabel" xml:space="preserve"><value>銀行勘定</value><comment>Record payment: bank account field label.</comment></data>
+  <data name="Finance_Payment_ReferenceLabel" xml:space="preserve"><value>小切手の参照</value><comment>Record payment: cheque reference field label.</comment></data>
+  <data name="Finance_RecordIncome_PaymentMethodLabel" xml:space="preserve"><value>支払方法</value><comment>Record income: payment method field label.</comment></data>
+  <data name="Finance_Banking_LoadError" xml:space="preserve"><value>銀行情報の読み込みに失敗しました: {Detail}</value><comment>Banking page load failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_SelectAllAriaLabel" xml:space="preserve"><value>入金待ちの項目をすべて選択</value><comment>aria-label for the select-all checkbox on the deposit item grid.</comment></data>
+  <data name="Finance_Banking_SelectRowAriaLabel" xml:space="preserve"><value>{Date} に受領した {Payer} の項目を選択</value><comment>aria-label for a deposit item checkbox. {Payer} = payer, {Date} = received date.</comment></data>
+  <data name="Finance_Banking_DepositSaveError" xml:space="preserve"><value>入金の記録に失敗しました: {Detail}</value><comment>Deposit page save failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_WithdrawalSaveError" xml:space="preserve"><value>引出の記録に失敗しました: {Detail}</value><comment>Cash withdrawal page save failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_ReverseConfirmButton" xml:space="preserve"><value>はい、取り消します</value><comment>Deposit detail: second-step button that confirms the reversal.</comment></data>
+  <data name="Finance_Banking_BackToBanking" xml:space="preserve"><value>銀行業務に戻る</value><comment>Deposit, deposit detail, cash withdrawal and banking expense pages: link back to the Banking page.</comment></data>
+  <data name="Finance_Banking_ReverseError" xml:space="preserve"><value>預入の取り消しに失敗しました: {Detail}</value><comment>Deposit detail reversal failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_UnexpectedErrorDetail" xml:space="preserve"><value>予期しないエラーが発生しました。詳細はログに記録されました。</value><comment>{Detail} text for Finance_Banking_LoadError / Finance_Banking_DepositSaveError when the failure is not a StageFright exception; the exception itself is logged.</comment></data>
+  <data name="Finance_Validation_ReconciliationNotesTooLong" xml:space="preserve"><value>メモは500文字以内で入力してください。</value><comment>Start-reconciliation form validation: notes over 500 characters.</comment></data>
+  <data name="Finance_OpeningBalances_RecordedIntro" xml:space="preserve"><value>これらの期首残高は{Date}時点で計上済みのためロックされています。勘定の残高を調整するには、仕訳を入力してください。</value><comment>Opening Balances page once balances are posted — read-only view. {Date} = as-at date, long format.</comment></data>
+  <data name="Finance_OpeningBalances_JournalLink" xml:space="preserve"><value>仕訳を入力</value><comment>Opening Balances page — link to the Journal Entry page, the way to adjust a locked opening balance.</comment></data>
+  <data name="Finance_OpeningBalances_NoneRecordedIntro" xml:space="preserve"><value>期首残高が記録されていないため、すべての勘定はゼロから開始されています。期首残高を訂正するには、仕訳を入力してください。</value><comment>Opening Balances page when a dataset never recorded opening balances (pre issue #398) — every account opened at zero.</comment></data>
+  <data name="Finance_Banking_NoDeposits" xml:space="preserve"><value>預入は記録されていません。</value><comment>Bank Deposits report: shown when no deposit has been recorded.</comment></data>
+  <data name="Finance_Banking_BackToDepositsReport" xml:space="preserve"><value>銀行預入一覧に戻る</value><comment>Bank deposit report page: link back to the Bank Deposits report.</comment></data>
 </root>

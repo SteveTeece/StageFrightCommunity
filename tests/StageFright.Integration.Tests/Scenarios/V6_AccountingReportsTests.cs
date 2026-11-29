@@ -87,7 +87,7 @@ public sealed class V6_AccountingReportsTests : IAsyncLifetime
         var sut = BuildIncomeStatementProvider();
         var result = await sut.GenerateAsync(CurrentYearCustomPeriodFilters(), TestContext.Current.CancellationToken);
 
-        Assert.Equal("Statement of Income & Expenditure", result.Title);
+        Assert.Equal("Profit & Loss", result.Title);
         Assert.Contains(result.Sections, s => s.Heading == "Income");
         Assert.Contains(result.Sections, s => s.Heading == "Expenses");
     }

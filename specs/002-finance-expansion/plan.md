@@ -107,7 +107,7 @@ Phase 1: CoA foundation ──┬── Phase 2: workflows ──┬── Phase
 | Expense payment (`ExpensePaymentService`) | DR Expense / CR Bank (chosen account) |
 | Transfer (`AccountTransferService`; from≠to, both IsBankAccount) | DR To / CR From |
 | General journal (`GeneralJournalService`; N lines) | user lines verbatim; Member Receivable 1200 blocked in v1 (protects per-member balance integrity) |
-| Opening balances (`OpeningBalanceService`) | one line per account at its normal side; plug residual to 3100 Opening Balance Equity; excludes 1200 + GST accounts; warn if an OpeningBalance journal already exists |
+| Opening balances (`OpeningBalanceService`) | one line per account at its normal side; plug residual to 3100 Opening Balance Equity; excludes 1200 + GST accounts; ~~warn if an OpeningBalance journal already exists~~ refuse if one already exists — opening balances are recorded once, at setup (zero when none entered), and locked; the Finance page is read-only (issue #398) |
 
 `IncomeEntryService.RecordIncomeAsync` gains `DepositAccountId` (defaults 1100). `IGLRepository.AddBalancedSetAsync` + `IJournalEntryRepository`.
 
@@ -121,9 +121,9 @@ Phase 1: CoA foundation ──┬── Phase 2: workflows ──┬── Phase
 
 **Repo/service:** `IBankReconciliationRepository` (create draft w/ chained OpeningBalance, lines add/remove draft-only, cleared-IDs lookup, finalise, soft-delete draft); `GLRepository.GetUnreconciledByAccountAsync`; `BankReconciliationService` — start (IsBankAccount, date > last finalised, one draft per account), toggle-clear, live Difference, finalise gated |diff| ≤ 0.005, finalised recs immutable/undeletable. `AccountService.ArchiveAsync` additionally blocks bank accounts with draft recs.
 
-**UI:** `ReconciliationListPage` `/finance/reconciliation` (account picker, history grid, new/resume draft); `ReconciliationWorkspace` `/finance/reconciliation/{Id:guid}` — summary cards (statement / cleared / difference), RadzenDataGrid with persistent checkbox ticks, Finalise + Delete-draft.
+**UI:** `ReconciliationListPage` `/finance/reconciliation` (account picker, history grid, new/resume draft); `ReconciliationWorkspace` `/finance/reconciliation/{Id:guid}` — summary cards (statement / cleared / difference), RadzenDataGrid with persistent checkbox ticks, Finalise + Delete-draft, and Print. Finalising opens a popup that offers to print the report straight away.
 
-**Report:** `BankReconciliationReportProvider` (`bank-reconciliation`, Finance, order 50): account/statement header, cleared payments, cleared deposits, unpresented items ≤ statement date, difference $0.00 footer.
+**Report:** `BankReconciliationReportBuilder` (`IBankReconciliationReportBuilder`), printed only from `ReconciliationWorkspace` and not on the Reports menu: account/statement header, outstanding deposits and payments as at the statement date (including items a later reconciliation cleared), and a $0.00 difference line.
 
 ### Phase 4 — GST + BAS (parallel with Phase 3)
 

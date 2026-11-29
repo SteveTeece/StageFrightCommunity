@@ -360,4 +360,16 @@
     <value>Attendance %</value>
     <comment>Attendance-trend chart legend label for the monthly average attendance-rate line.</comment>
   </data>
+  <data name="Rehearsals_Attendance_RunningTotal" xml:space="preserve"><value>Fees collected: {Amount}</value><comment>Running total under the attendance grid of the fees ticked as paid. {Amount} is a formatted money value.</comment></data>
+  <data name="Rehearsals_Attendance_ConfirmTitle" xml:space="preserve"><value>Confirm cash received</value><comment>Title of the dialog that confirms the cash received when saving attendance.</comment></data>
+  <data name="Rehearsals_Attendance_ConfirmBody" xml:space="preserve"><value>The fees checked as paid come to {Amount}. Confirm this is the cash received, or enter the amount actually received.</value><comment>Body of the cash-received dialog. {Amount} is the formatted total of the fees ticked as paid.</comment></data>
+  <data name="Rehearsals_Attendance_AmountReceivedLabel" xml:space="preserve"><value>Amount received</value><comment>Label of the amount-received field in the cash-received dialog.</comment></data>
+  <data name="Rehearsals_Attendance_AmountReceivedInvalid" xml:space="preserve"><value>Enter an amount of zero or more.</value><comment>Error shown when the amount received is blank or negative.</comment></data>
+  <data name="Rehearsals_Attendance_ConfirmButton" xml:space="preserve"><value>Confirm</value><comment>Button in the cash-received dialog that confirms the amount received.</comment></data>
+  <data name="Rehearsals_Attendance_ShortfallMessage" xml:space="preserve"><value>The cash received is {Amount} less than the fees checked as paid.</value><comment>Cash-received dialog message when less cash was received than the fees ticked as paid. {Amount} is the formatted shortfall.</comment></data>
+  <data name="Rehearsals_Attendance_OverageMessage" xml:space="preserve"><value>The cash received is {Amount} more than the fees checked as paid.</value><comment>Cash-received dialog message when more cash was received than the fees ticked as paid. {Amount} is the formatted overage.</comment></data>
+  <data name="Rehearsals_Attendance_CheckPaidTicksButton" xml:space="preserve"><value>Check the paid checkmarks</value><comment>Cash-received dialog button that closes the dialog so the user can check the Paid ticks.</comment></data>
+  <data name="Rehearsals_Attendance_AcceptAmountButton" xml:space="preserve"><value>Accept the actual amount</value><comment>Cash-received dialog button that accepts the amount actually received despite the difference.</comment></data>
+  <data name="Rehearsals_Attendance_DifferenceAccountLabel" xml:space="preserve"><value>Post the difference to</value><comment>Label of the account list in the cash-received dialog that receives the difference.</comment></data>
+  <data name="Rehearsals_Attendance_DifferenceAccountPlaceholder" xml:space="preserve"><value>Choose an account</value><comment>Empty first option of the difference-account list.</comment></data>
 </root>

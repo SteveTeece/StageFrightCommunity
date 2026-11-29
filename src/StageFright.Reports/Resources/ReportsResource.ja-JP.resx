@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>空席</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>一般委員</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>現在</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>収支計算書</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>損益計算書</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>期間</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>開始（カスタム期間）</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>終了（カスタム期間）</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>前期</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>収益合計</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>費用合計</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>剰余</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>（不足）</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>当期純利益</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>（当期純損失）</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>試算表</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>合計</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>総勘定元帳の貸借検証に失敗しました: 借方合計（{Debits}）が貸方合計（{Credits}）と一致しません。差額はすべて誤りです。元帳の貸借が一致していない間は試算表を作成できません。</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>
@@ -81,8 +81,6 @@
   <data name="Reports_BalanceSheet_TotalLiabilitiesPlusEquity" xml:space="preserve"><value>負債・資本合計</value></data>
   <data name="Reports_BalanceSheet_OutOfBalance" xml:space="preserve"><value>貸借不一致額</value><comment>Label on the explicit out-of-balance line appended when total assets do not equal total liabilities plus equity (FR-010). The adjacent cell shows the signed difference.</comment></data>
   <data name="Reports_BankReconciliation_Name" xml:space="preserve"><value>銀行照合</value></data>
-  <data name="Reports_BankReconciliation_SubTitle" xml:space="preserve"><value>勘定ごとの最新の照合、{Date} 作成</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
-  <data name="Reports_BankReconciliation_SubTitleNone" xml:space="preserve"><value>照合は記録されていません。</value></data>
   <data name="Reports_BankReconciliation_DepositColumn" xml:space="preserve"><value>入金</value></data>
   <data name="Reports_BankReconciliation_PaymentColumn" xml:space="preserve"><value>出金</value></data>
   <data name="Reports_BankReconciliation_AccountHeader" xml:space="preserve"><value>{Account}（{Number}） — {StatementDate} までの明細 [{Status}]</value><comment>{Account} account name, {Number} account number, {StatementDate} formatted 'd MMMM yyyy', {Status} localised reconciliation status.</comment></data>
@@ -144,4 +142,20 @@
   <data name="Reports_EventSheet_ParticipatedColumn" xml:space="preserve"><value>参加</value></data>
   <data name="Reports_AgmSheet_Title" xml:space="preserve"><value>総会出席報告</value></data>
   <data name="Reports_AgmSheet_AttendedColumn" xml:space="preserve"><value>出席</value></data>
+  <data name="Reports_BankDeposits_Name" xml:space="preserve"><value>銀行預入</value></data>
+  <data name="Reports_BankDeposits_SubTitle" xml:space="preserve"><value>すべての預入（新しい順）、{Date} 作成</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
+  <data name="Reports_BankDeposits_SubTitleNone" xml:space="preserve"><value>預入は記録されていません。</value></data>
+  <data name="Reports_BankDeposits_BankAccountColumn" xml:space="preserve"><value>銀行勘定</value></data>
+  <data name="Reports_BankDeposits_StatusColumn" xml:space="preserve"><value>ステータス</value></data>
+  <data name="Reports_BankDeposits_TotalColumn" xml:space="preserve"><value>預入合計</value></data>
+  <data name="Reports_BankDeposits_Status_Recorded" xml:space="preserve"><value>記録済み</value></data>
+  <data name="Reports_BankDeposits_Status_Reversed" xml:space="preserve"><value>取消済み</value></data>
+  <data name="Reports_BankDeposit_Title" xml:space="preserve"><value>銀行預入</value></data>
+  <data name="Reports_BankDeposit_SubTitle" xml:space="preserve"><value>{Description} — {Date} に {BankAccount} へ預入（{Status}）</value><comment>{Description} deposit description (user data), {Date} deposit date formatted 'd MMMM yyyy', {BankAccount} bank account name (user data), {Status} Recorded/Reversed.</comment></data>
+  <data name="Reports_BankDeposit_ReceivedColumn" xml:space="preserve"><value>受領日</value></data>
+  <data name="Reports_BankDeposit_PayerColumn" xml:space="preserve"><value>支払者</value></data>
+  <data name="Reports_BankDeposit_ReferenceColumn" xml:space="preserve"><value>参照</value></data>
+  <data name="Reports_BankDeposit_CashRow" xml:space="preserve"><value>現金</value></data>
+  <data name="Reports_BankDeposit_Total" xml:space="preserve"><value>預入合計</value></data>
+  <data name="Reports_BankDeposit_OpeningBalancePayer" xml:space="preserve"><value>期首残高</value></data>
 </root>

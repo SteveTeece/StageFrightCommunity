@@ -10,12 +10,13 @@ using StageFright.Reports.Resources;
 namespace StageFright.Reports.Providers;
 
 /// <summary>
-/// Generates the Statement of Income &amp; Expenditure. Period is chosen via an FY preset
+/// Generates the Profit &amp; Loss report (formerly titled "Statement of Income &amp; Expenditure";
+/// the id stays <c>income-statement</c>). Period is chosen via an FY preset
 /// (This FY / Last FY / Custom) aligned to Settings.FinancialYearStartMonth, with an
 /// optional prior-year comparison column (the chosen period shifted back one year).
 /// Income section: one row per income account with subtotal.
 /// Expenses section: one row per expense account with subtotal.
-/// Grand total: Surplus (positive) or (Deficit) (negative).
+/// Grand total: Net Profit (positive) or (Net Loss) (negative).
 /// </summary>
 public class IncomeStatementReportProvider : IReportProvider
 {

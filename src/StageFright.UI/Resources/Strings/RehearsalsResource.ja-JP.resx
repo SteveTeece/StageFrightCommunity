@@ -65,4 +65,16 @@
   <data name="Rehearsals_TrendTile_Title" xml:space="preserve"><value>出席の推移</value><comment>Dashboard tile heading for the six-month attendance-trend chart.</comment></data>
   <data name="Rehearsals_TrendTile_Empty" xml:space="preserve"><value>過去6か月に記録された出席はありません</value><comment>Attendance-trend tile message shown when there is no data to chart.</comment></data>
   <data name="Rehearsals_TrendTile_Series" xml:space="preserve"><value>出席率 %</value><comment>Attendance-trend chart legend label for the monthly average attendance-rate line.</comment></data>
+  <data name="Rehearsals_Attendance_RunningTotal" xml:space="preserve"><value>集金した料金: {Amount}</value><comment>Running total under the attendance grid of the fees ticked as paid. {Amount} is a formatted money value.</comment></data>
+  <data name="Rehearsals_Attendance_ConfirmTitle" xml:space="preserve"><value>受け取った現金の確認</value><comment>Title of the dialog that confirms the cash received when saving attendance.</comment></data>
+  <data name="Rehearsals_Attendance_ConfirmBody" xml:space="preserve"><value>支払済みにチェックした料金の合計は {Amount} です。これが受け取った現金であることを確認するか、実際に受け取った金額を入力してください。</value><comment>Body of the cash-received dialog. {Amount} is the formatted total of the fees ticked as paid.</comment></data>
+  <data name="Rehearsals_Attendance_AmountReceivedLabel" xml:space="preserve"><value>受領額</value><comment>Label of the amount-received field in the cash-received dialog.</comment></data>
+  <data name="Rehearsals_Attendance_AmountReceivedInvalid" xml:space="preserve"><value>0 以上の金額を入力してください。</value><comment>Error shown when the amount received is blank or negative.</comment></data>
+  <data name="Rehearsals_Attendance_ConfirmButton" xml:space="preserve"><value>確認</value><comment>Button in the cash-received dialog that confirms the amount received.</comment></data>
+  <data name="Rehearsals_Attendance_ShortfallMessage" xml:space="preserve"><value>受け取った現金は、支払済みにチェックした料金より {Amount} 少なくなっています。</value><comment>Cash-received dialog message when less cash was received than the fees ticked as paid. {Amount} is the formatted shortfall.</comment></data>
+  <data name="Rehearsals_Attendance_OverageMessage" xml:space="preserve"><value>受け取った現金は、支払済みにチェックした料金より {Amount} 多くなっています。</value><comment>Cash-received dialog message when more cash was received than the fees ticked as paid. {Amount} is the formatted overage.</comment></data>
+  <data name="Rehearsals_Attendance_CheckPaidTicksButton" xml:space="preserve"><value>支払済みのチェックを確認する</value><comment>Cash-received dialog button that closes the dialog so the user can check the Paid ticks.</comment></data>
+  <data name="Rehearsals_Attendance_AcceptAmountButton" xml:space="preserve"><value>実際の金額で確定する</value><comment>Cash-received dialog button that accepts the amount actually received despite the difference.</comment></data>
+  <data name="Rehearsals_Attendance_DifferenceAccountLabel" xml:space="preserve"><value>差額の計上先</value><comment>Label of the account list in the cash-received dialog that receives the difference.</comment></data>
+  <data name="Rehearsals_Attendance_DifferenceAccountPlaceholder" xml:space="preserve"><value>勘定科目を選択</value><comment>Empty first option of the difference-account list.</comment></data>
 </root>

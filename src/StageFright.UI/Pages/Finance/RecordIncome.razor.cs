@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using StageFright.Core.Contracts;
 using StageFright.Core.Entities;
 using StageFright.Core.Enums;
@@ -8,6 +9,7 @@ using StageFright.Core.Localization;
 using StageFright.Core.Modules.Finance;
 using StageFright.Core.Modules.Localization.Resources;
 using StageFright.UI.Resources.Strings;
+using StageFright.UI.Shared;
 
 namespace StageFright.UI.Pages.Finance;
 
@@ -17,14 +19,17 @@ public partial class RecordIncome : ComponentBase
     [Inject] private IAccountService AccountService { get; set; } = null!;
     [Inject] private ISettingsService SettingsService { get; set; } = null!;
     [Inject] private NavigationManager Nav { get; set; } = null!;
+    [Inject] private IExternalOrganisationService OrganisationService { get; set; } = null!;
     [Inject] private IStringLocalizer<FinanceResource> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedResource> Shared { get; set; } = null!;
     [Inject] private ILocalizer Loc { get; set; } = null!;
+    [Inject] private ILogger<RecordIncome> Logger { get; set; } = null!;
 
     private readonly RecordIncomeModel _form = new();
     private readonly Dictionary<string, string> _errors = new();
     private IReadOnlyList<Account> _accounts = [];
     private IReadOnlyList<Account> _bankAccounts = [];
+    private IReadOnlyList<ExternalOrganisation> _organisations = [];
     private bool _loading = true;
     private bool _saving;
     private bool _isTaxApplicable;
@@ -33,6 +38,10 @@ public partial class RecordIncome : ComponentBase
     private TaxEntryMode _taxEntryMode = TaxEntryMode.Inclusive;
     private string? _successMessage;
     private string? _errorMessage;
+
+    // Card and electronic transfer go straight to a chosen bank account; cheque and other wait in Undeposited Funds.
+    private bool NeedsBankAccount => _form.PaymentMethod is PaymentMethod.Card or PaymentMethod.ElectronicTransfer;
+    private bool HasReference => _form.PaymentMethod is PaymentMethod.Check or PaymentMethod.Other;
 
     // The Amount field is entered gross under Inclusive mode and net under Exclusive mode (issue #354).
     private string AmountLabel =>
@@ -63,8 +72,11 @@ public partial class RecordIncome : ComponentBase
             if (_accounts.Count == 1)
                 _form.AccountId = _accounts[0].Id;
 
-            _bankAccounts = await AccountService.GetBankAccountsAsync();
-            _form.DepositAccountId = SystemAccounts.CashId;
+            var bankAccounts = await AccountService.GetBankAccountsAsync();
+            _bankAccounts = bankAccounts.Where(a => a.Id != SystemAccounts.CashId).ToList();
+            if (_bankAccounts.Count == 1)
+                _form.BankAccountId = _bankAccounts[0].Id;
+            _organisations = await OrganisationService.GetActiveAsync();
 
             var settings = await SettingsService.GetAsync();
             _isTaxApplicable = settings?.IsTaxApplicable ?? false;
@@ -74,7 +86,8 @@ public partial class RecordIncome : ComponentBase
         }
         catch (Exception ex)
         {
-            _errorMessage = Loc.Get<FinanceResource>("Finance_RecordIncome_LoadAccountsError", ex.Message);
+            Logger.LogError(ex, "Unexpected error in {Operation}", "RecordIncome.OnInitializedAsync");
+            _errorMessage = Loc.Get<FinanceResource>("Finance_RecordIncome_LoadAccountsError", ErrorDetail.For(ex, Loc));
         }
         finally
         {
@@ -99,6 +112,12 @@ public partial class RecordIncome : ComponentBase
             return;
         }
 
+        if (NeedsBankAccount && _form.BankAccountId == Guid.Empty)
+        {
+            _errors["BankAccountId"] = Loc.Get<ValidationResource>("Validation_Receipt_BankAccountRequired");
+            return;
+        }
+
         _saving = true;
         try
         {
@@ -107,9 +126,12 @@ public partial class RecordIncome : ComponentBase
                 Date = _form.Date,
                 Amount = _form.Amount,
                 AccountId = _form.AccountId,
-                DepositAccountId = _form.DepositAccountId == Guid.Empty ? null : _form.DepositAccountId,
+                PaymentMethod = _form.PaymentMethod,
+                BankAccountId = NeedsBankAccount ? _form.BankAccountId : null,
+                Reference = HasReference && !string.IsNullOrWhiteSpace(_form.Reference) ? _form.Reference.Trim() : null,
                 TaxCode = _isTaxApplicable ? _form.TaxCode : null,
-                Description = string.IsNullOrWhiteSpace(_form.Description) ? null : _form.Description.Trim()
+                Description = string.IsNullOrWhiteSpace(_form.Description) ? null : _form.Description.Trim(),
+                ExternalOrganisationId = _form.ExternalOrganisationId
             };
 
             await IncomeEntryService.RecordIncomeAsync(request);
@@ -122,7 +144,8 @@ public partial class RecordIncome : ComponentBase
         }
         catch (Exception ex)
         {
-            _errorMessage = Loc.Get<FinanceResource>("Finance_RecordIncome_RecordError", ex.Message);
+            Logger.LogError(ex, "Unexpected error in {Operation}", "RecordIncome.SaveAsync");
+            _errorMessage = Loc.Get<FinanceResource>("Finance_RecordIncome_RecordError", ErrorDetail.For(ex, Loc));
         }
         finally
         {
@@ -135,7 +158,9 @@ public partial class RecordIncome : ComponentBase
         _successMessage = null;
         _errorMessage = null;
         _form.Amount = 0m;
+        _form.Reference = null;
         _form.TaxCode = null;
+        _form.ExternalOrganisationId = null;
         _form.Description = null;
         _form.Date = DateTime.Today;
     }

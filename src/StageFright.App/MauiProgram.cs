@@ -10,6 +10,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Serilog;
 using Serilog.Events;
+using StageFright.Core;
 using StageFright.App.Seeding;
 using StageFright.Core.Contracts;
 using StageFright.Core.Localization;
@@ -20,6 +21,7 @@ using StageFright.Core.Modules.Dashboard;
 using StageFright.Core.Modules.Finance;
 using StageFright.Core.Modules.Events;
 using StageFright.Core.Modules.Members;
+using StageFright.Core.Modules.Organisations;
 using StageFright.Core.Modules.Rehearsals;
 using StageFright.Core.Modules.Settings;
 using StageFright.Data;
@@ -159,7 +161,13 @@ public static class MauiProgram
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IGLRepository, GLRepository>();
         services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
+        // Spec 032 US3: ExpensePaymentService / IncomeEntryService validate the optional organisation link.
+        services.AddScoped<IExternalOrganisationRepository, ExternalOrganisationRepository>();
+        services.AddScoped<IExternalOrganisationContactRepository, ExternalOrganisationContactRepository>();
         services.AddScoped<IBankReconciliationRepository, BankReconciliationRepository>();
+        // Spec 033: received items awaiting deposit and the deposits that bank them.
+        services.AddScoped<IReceivedItemRepository, ReceivedItemRepository>();
+        services.AddScoped<IBankDepositRepository, BankDepositRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<ISettingsRepository, SettingsRepository>();
         services.AddScoped<IAuditTrailRepository, AuditTrailRepository>();
@@ -240,7 +248,15 @@ public static class MauiProgram
 
         // Finance expansion — posting engine + money-out workflows (spec 002 US2)
         services.AddScoped<IExpensePaymentService, ExpensePaymentService>();
-        services.AddScoped<IBankDepositService, BankDepositService>();
+        // Spec 032: the finance organisation pickers, the History tab and the DEBUG seeder's
+        // organisations and contacts. The Organisations menu provider is registered with the
+        // other menu providers below.
+        services.AddScoped<ExternalOrganisationValidationService>();
+        services.AddScoped<IExternalOrganisationService, ExternalOrganisationService>();
+        services.AddScoped<IExternalOrganisationContactService, ExternalOrganisationContactService>();
+        services.AddScoped<IOrganisationHistoryService, OrganisationHistoryService>();
+        // Spec 033: deposits, cash withdrawals, reversals and the Banking history.
+        services.AddScoped<IBankingService, BankingService>();
         services.AddScoped<IGeneralJournalService, GeneralJournalService>();
         services.AddScoped<IOpeningBalanceService, OpeningBalanceService>();
 
@@ -250,6 +266,7 @@ public static class MauiProgram
         // Account management module (Phase 7)
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAccountBalanceService, AccountBalanceService>();
+        services.AddScoped<ISystemAccountNameService, SystemAccountNameService>();
 
         // Dashboard service (Phase 8)
         services.AddScoped<IDashboardService, DashboardService>();
@@ -257,6 +274,7 @@ public static class MauiProgram
         // Menu and dashboard providers
         services.AddSingleton<IMenuItemProvider, DashboardMenuItemProvider>();
         services.AddSingleton<IMenuItemProvider, MemberMenuItemProvider>();
+        services.AddSingleton<IMenuItemProvider, OrganisationsMenuItemProvider>();
         services.AddSingleton<IMenuItemProvider, RehearsalMenuItemProvider>();
         services.AddSingleton<IMenuItemProvider, EventsMenuItemProvider>();
         services.AddSingleton<IMenuItemProvider, FinanceMenuItemProvider>();
@@ -284,7 +302,9 @@ public static class MauiProgram
         services.AddScoped<IReportProvider, MemberAccountSummaryReportProvider>();
         services.AddScoped<IReportProvider, MemberListReportProvider>();
         services.AddScoped<IReportProvider, CommitteeReportProvider>();
-        services.AddScoped<IReportProvider, BankReconciliationReportProvider>();
+        services.AddScoped<IBankReconciliationReportBuilder, BankReconciliationReportBuilder>();
+        services.AddScoped<IReportProvider, BankDepositsReportProvider>();
+        services.AddScoped<IBankDepositReportBuilder, BankDepositReportBuilder>();
         services.AddScoped<IReportProvider, TaxSummaryReportProvider>();
         services.AddScoped<IReportProvider, BalanceSheetReportProvider>();
         services.AddScoped<IReportProvider, GeneralLedgerReportProvider>();
@@ -340,7 +360,7 @@ public static class MauiProgram
         try
         {
             var languageProvider = scope.ServiceProvider.GetRequiredService<ILanguageProvider>();
-            var culture = languageProvider.ResolveStartupCultureAsync().GetAwaiter().GetResult();
+            var culture = BlockingRunner.Run(() => languageProvider.ResolveStartupCultureAsync());
             CultureInfo.DefaultThreadCurrentCulture = culture;
             CultureInfo.DefaultThreadCurrentUICulture = culture;
             Log.Information("Display culture resolved to {Culture}", culture.Name);
@@ -350,13 +370,19 @@ public static class MauiProgram
             Log.Error(ex, "Failed to resolve/apply the display culture; continuing on the default culture");
         }
 
+        // Name the built-in system accounts in the display language just applied (issue #394).
+        // Also re-applies them after a restore, whose backup may come from another language.
+        // The service never throws; a failure leaves the names as they were.
+        var systemAccountNames = scope.ServiceProvider.GetRequiredService<ISystemAccountNameService>();
+        BlockingRunner.Run(() => systemAccountNames.ApplyAsync());
+
         // Configure money formatting for the organisation's currency (spec 028, FR-003), mirroring
         // the culture application above — set once here, before the BlazorWebView renders. Any
         // failure leaves MoneyFormatter on its AUD default and startup continues.
         try
         {
             var settingsService = scope.ServiceProvider.GetRequiredService<ISettingsService>();
-            var settings = settingsService.GetAsync().GetAwaiter().GetResult();
+            var settings = BlockingRunner.Run(() => settingsService.GetAsync());
             MoneyFormatter.Configure(CurrencyCatalog.Get(settings?.CurrencyCode ?? "AUD"));
             Log.Information("Money formatting configured for {Currency}", settings?.CurrencyCode ?? "AUD");
         }
@@ -367,7 +393,7 @@ public static class MauiProgram
 
         // Run plugin migrations
         var migrationRunner = scope.ServiceProvider.GetRequiredService<PluginMigrationRunner>();
-        migrationRunner.RunAsync().GetAwaiter().GetResult();
+        BlockingRunner.Run(() => migrationRunner.RunAsync());
 
         // Audit trail startup purge (FR-022): startup always continues, but a failure is now both
         // logged AND surfaced into the startup-diagnostic state as a non-fatal warning so it is
@@ -379,10 +405,10 @@ public static class MauiProgram
         {
             var auditService = scope.ServiceProvider.GetRequiredService<IAuditTrailService>();
             var settingsService = scope.ServiceProvider.GetRequiredService<ISettingsService>();
-            var settings = settingsService.GetAsync().GetAwaiter().GetResult();
+            var settings = BlockingRunner.Run(() => settingsService.GetAsync());
             var retentionYears = settings?.AuditRetentionYears ?? 5;
 
-            auditService.PurgeOlderThanAsync(DateTime.UtcNow.AddYears(-retentionYears)).GetAwaiter().GetResult();
+            BlockingRunner.Run(() => auditService.PurgeOlderThanAsync(DateTime.UtcNow.AddYears(-retentionYears)));
             Log.Information("Audit trail startup purge complete (retention: {RetentionYears} year(s))", retentionYears);
         }
         catch (Exception ex)

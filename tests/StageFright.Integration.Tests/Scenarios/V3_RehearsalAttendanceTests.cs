@@ -117,18 +117,22 @@ public sealed class V3_RehearsalAttendanceTests : IAsyncLifetime
         Assert.Equal(10m, fee.Amount);
         Assert.Equal(rehearsal.Id, fee.RehearsalId);
 
-        // GL pairs: accrual + payment = 4 transactions
+        // Member's GL lines: accrual pair + the receivable credit of the cash receipt
         var transactions = await _db.Transactions.Where(t => t.MemberId == member.Id).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(4, transactions.Count);
+        Assert.Equal(3, transactions.Count);
 
         // Accrual debit: MemberReceivable
         Assert.Contains(transactions, t => t.DebitAmount == 10m && t.AccountId == MemberReceivableAccountId);
         // Accrual credit: Income account
         Assert.Contains(transactions, t => t.CreditAmount == 10m && t.GLAccount == "1000");
-        // Payment debit: Cash
-        Assert.Contains(transactions, t => t.DebitAmount == 10m && t.AccountId == CashAccountId);
-        // Payment credit: MemberReceivable
-        Assert.Contains(transactions, t => t.CreditAmount == 10m && t.AccountId == MemberReceivableAccountId);
+        // Cash receipt credit: MemberReceivable
+        Assert.Contains(transactions, t => t.CreditAmount == 10m && t.AccountId == MemberReceivableAccountId && t.JournalEntryId != null);
+        // Cash receipt debit: Petty Cash, on the rehearsal's one receipt journal (issue #404)
+        var cash = await _db.Transactions.SingleAsync(t => t.AccountId == CashAccountId, TestContext.Current.CancellationToken);
+        Assert.Equal(10m, cash.DebitAmount);
+        Assert.Null(cash.MemberId);
+        Assert.Equal(JournalEntryType.AttendanceReceipt,
+            (await _db.JournalEntries.SingleAsync(j => j.Id == cash.JournalEntryId, TestContext.Current.CancellationToken)).Type);
 
         // Payment record auto-created
         var payment = await _db.Payments.FirstOrDefaultAsync(p => p.MemberId == member.Id, cancellationToken: TestContext.Current.CancellationToken);
@@ -136,6 +140,60 @@ public sealed class V3_RehearsalAttendanceTests : IAsyncLifetime
         Assert.Equal(PaymentMethod.Cash, payment!.PaymentMethod);
         Assert.Equal(PaymentType.Attendance, payment.PaymentType);
         Assert.Equal(10m, payment.Amount);
+    }
+
+    // --- Single cash receipt with a confirmed amount (issue #404) ---
+
+    [Fact]
+    public async Task Should_PostOneBalancedCashReceipt_When_LessCashReceivedThanFeesDue_Integration()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var alice = await AddActiveMember("Alice");
+        var bob = await AddActiveMember("Bob");
+        var rehearsal = await ScheduleRehearsal();
+        var shortfallAccount = await _db.Accounts.SingleAsync(a => a.Id == SystemAccounts.BadDebtId, ct);
+
+        await BuildAttendanceService().RecordBatchAsync(rehearsal.Id, new[]
+        {
+            new AttendanceBatchItem { MemberId = alice.Id, Attended = true },
+            new AttendanceBatchItem { MemberId = bob.Id, Attended = true }
+        }, new AttendanceCashReceipt { AmountReceived = 15m, DifferenceAccountId = shortfallAccount.Id }, ct);
+
+        var journal = await _db.JournalEntries.SingleAsync(ct);
+        Assert.Equal(JournalEntryType.AttendanceReceipt, journal.Type);
+        var lines = await _db.Transactions.Where(t => t.JournalEntryId == journal.Id).ToListAsync(ct);
+        Assert.Equal(lines.Sum(t => t.DebitAmount), lines.Sum(t => t.CreditAmount));
+        Assert.Equal(15m, lines.Single(t => t.AccountId == CashAccountId).DebitAmount);
+        Assert.Equal(5m, lines.Single(t => t.AccountId == SystemAccounts.BadDebtId).DebitAmount);
+        Assert.Equal(2, lines.Count(t => t.AccountId == MemberReceivableAccountId && t.CreditAmount == 10m));
+
+        // Both members are fully paid; each keeps a Payment of their own fee.
+        var glRepo = new GLRepository(_db, new ClosedPeriodGuard(new SettingsRepository(_db)));
+        Assert.Equal(0m, await glRepo.GetMemberBalanceAsync(alice.Id, ct));
+        Assert.Equal(0m, await glRepo.GetMemberBalanceAsync(bob.Id, ct));
+        Assert.Equal(2, await _db.Payments.CountAsync(p => p.Amount == 10m, ct));
+        Assert.Equal(15m, await glRepo.GetAccountBalanceAsync(CashAccountId, DateTime.MaxValue, ct));
+    }
+
+    [Fact]
+    public async Task Should_RollBackTheWholeBatch_When_DifferenceHasNoAccount_Integration()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var member = await AddActiveMember("Carol");
+        var rehearsal = await ScheduleRehearsal();
+
+        await Assert.ThrowsAsync<StageFright.Core.Exceptions.ValidationException>(() =>
+            BuildAttendanceService().RecordBatchAsync(rehearsal.Id, new[]
+            {
+                new AttendanceBatchItem { MemberId = member.Id, Attended = true }
+            }, new AttendanceCashReceipt { AmountReceived = 8m }, ct));
+
+        _db.ChangeTracker.Clear();
+        Assert.Empty(await _db.Fees.ToListAsync(ct));
+        Assert.Empty(await _db.Payments.ToListAsync(ct));
+        Assert.Empty(await _db.Transactions.ToListAsync(ct));
+        Assert.Empty(await _db.AttendanceRecords.ToListAsync(ct));
+        Assert.Null((await _db.Rehearsals.SingleAsync(r => r.Id == rehearsal.Id, ct)).StoredAttendanceRate);
     }
 
     // --- Mark as unpaid ---
@@ -397,7 +455,7 @@ public sealed class V3_RehearsalAttendanceTests : IAsyncLifetime
         var glRepo = new GLRepository(_db, new ClosedPeriodGuard(new SettingsRepository(_db)));
         var memberRepo = new MemberRepository(_db);
         var unitOfWork = new UnitOfWork(_db);
-        return new PaymentService(feeRepo, paymentRepo, glRepo, memberRepo, BuildAuditService(), unitOfWork, RealLocalizer.Instance);
+        return new PaymentService(feeRepo, paymentRepo, glRepo, memberRepo, new AccountRepository(_db), new ReceivedItemRepository(_db), BuildAuditService(), unitOfWork, RealLocalizer.Instance);
     }
 
     private AuditTrailService BuildAuditService()
@@ -440,12 +498,13 @@ public sealed class V3_RehearsalAttendanceTests : IAsyncLifetime
         var auditSvc = new AuditTrailService(auditRepo, NullLogger<AuditTrailService>.Instance);
         var paymentRepo = new PaymentRepository(_db, auditSvc);
         var glRepo = new GLRepository(_db, new ClosedPeriodGuard(new SettingsRepository(_db)));
+        var journalRepo = new JournalEntryRepository(_db);
         var accountRepo = new AccountRepository(_db);
         var settingsRepo = new SettingsRepository(_db);
         var unitOfWork = new UnitOfWork(_db);
         var rehearsalSvc = BuildRehearsalService();
         return new AttendanceService(rehearsalRepo, attendanceRepo, memberRepo, feeRepo, paymentRepo,
-            glRepo, accountRepo, settingsRepo, auditSvc, unitOfWork, rehearsalSvc, RealLocalizer.Instance);
+            glRepo, journalRepo, accountRepo, settingsRepo, auditSvc, unitOfWork, rehearsalSvc, RealLocalizer.Instance);
     }
 
     private async Task<Member> AddActiveMember(string name)

@@ -56,7 +56,7 @@ Each scenario maps to a user story (spec §3) and has a corresponding automated 
 
 1. Schedule a rehearsal (date/time/notes).
 2. Record attendance via the batch grid (Member | Attended ☐ | Paid ☐) → Save.
-3. **Expect**: attendance + fee records created atomically; fees default PAID (GL pairs: Debit MemberReceivable/Credit Income + Debit Cash/Credit MemberReceivable); "Mark as unpaid" members have receivable-only GL; `StoredAttendanceRate` frozen on the rehearsal; dashboard Rehearsals tile shows the rate; attendance is immutable (no edit/clear UI exists).
+3. **Expect**: attendance + fee records created atomically; fees default PAID (GL: Debit MemberReceivable/Credit Income per member, then one `AttendanceReceipt` cash receipt per rehearsal: Debit Petty Cash for the confirmed amount received / Credit MemberReceivable per paid fee, plus any difference on the chosen account — issue #404); "Mark as unpaid" members have receivable-only GL; `StoredAttendanceRate` frozen on the rehearsal; dashboard Rehearsals tile shows the rate; attendance is immutable (no edit/clear UI exists).
 
 ### V4 — Annual fee application (US4)
 

@@ -44,7 +44,6 @@
   <data name="Finance_Common_AmountPositiveError" xml:space="preserve"><value>Der Betrag muss größer als null sein.</value><comment>Validation error when a Finance amount is zero or negative.</comment></data>
   <data name="Finance_RecordIncome_NoAccountsHtml" xml:space="preserve"><value>Es sind keine Ertragskonten konfiguriert. Bitte fügen Sie im &lt;a href="/finance/accounts"&gt;Kontenplan&lt;/a&gt; ein Ertragskonto hinzu, bevor Sie Einnahmen erfassen.</value><comment>Warning (contains a link to the Chart of Accounts) shown when no income accounts exist.</comment></data>
   <data name="Finance_RecordIncome_AccountLabel" xml:space="preserve"><value>Konto</value><comment>Record Income — account field label.</comment></data>
-  <data name="Finance_RecordIncome_DepositToLabel" xml:space="preserve"><value>Einzahlen auf</value><comment>Record Income — deposit-account field label.</comment></data>
   <data name="Finance_RecordIncome_DescriptionPlaceholder" xml:space="preserve"><value>z. B. Weihnachtstombola, Jahres-Spendenaktion…</value><comment>Record Income — description placeholder.</comment></data>
   <data name="Finance_RecordIncome_SubmitButton" xml:space="preserve"><value>Einnahme erfassen</value><comment>Record Income — submit button.</comment></data>
   <data name="Finance_RecordIncome_AccountRequiredError" xml:space="preserve"><value>Bitte wählen Sie ein Konto aus.</value><comment>Record Income — validation error when no account is chosen.</comment></data>
@@ -100,18 +99,6 @@
   <data name="Finance_AnnualFees_SuccessMessage_One" xml:space="preserve"><value>Jahresbeiträge erfolgreich auf {Count} Mitglied angewendet.</value><comment>{Count} = 1.</comment></data>
   <data name="Finance_AnnualFees_SuccessMessage_Other" xml:space="preserve"><value>Jahresbeiträge erfolgreich auf {Count} Mitglieder angewendet.</value><comment>{Count} = number of members charged.</comment></data>
   <data name="Finance_AnnualFees_ApplyError" xml:space="preserve"><value>Jahresbeiträge konnten nicht angewendet werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_BankDeposit_PageTitle" xml:space="preserve"><value>Bankeinzahlung erfassen</value><comment>Browser tab title — Record Bank Deposit page.</comment></data>
-  <data name="Finance_BankDeposit_Heading" xml:space="preserve"><value>Bankeinzahlung erfassen</value><comment>Record Bank Deposit page heading.</comment></data>
-  <data name="Finance_BankDeposit_NoAccountsHtml" xml:space="preserve"><value>Für Bankeinzahlungen wird mindestens ein Bankkonto außer dem Kassenbestand benötigt. Bitte fügen Sie zuerst im &lt;a href="/finance/accounts"&gt;Kontenplan&lt;/a&gt; ein Bankkonto hinzu.</value><comment>Warning (contains a link to the Chart of Accounts) shown when no destination bank account exists.</comment></data>
-  <data name="Finance_BankDeposit_FromLabel" xml:space="preserve"><value>Von</value><comment>Record Bank Deposit — source account label.</comment></data>
-  <data name="Finance_BankDeposit_FromValue" xml:space="preserve"><value>Kassenbestand</value><comment>Record Bank Deposit — fixed source account shown as a disabled field.</comment></data>
-  <data name="Finance_BankDeposit_ToLabel" xml:space="preserve"><value>An</value><comment>Record Bank Deposit — destination account label.</comment></data>
-  <data name="Finance_BankDeposit_DescriptionPlaceholder" xml:space="preserve"><value>z. B. Einzahlung der Probenteilnahmegebühren…</value><comment>Record Bank Deposit — description placeholder.</comment></data>
-  <data name="Finance_BankDeposit_SubmitButton" xml:space="preserve"><value>Einzahlung erfassen</value><comment>Record Bank Deposit — submit button.</comment></data>
-  <data name="Finance_BankDeposit_LoadError" xml:space="preserve"><value>Konten konnten nicht geladen werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_BankDeposit_ToAccountRequiredError" xml:space="preserve"><value>Bitte wählen Sie das Zielkonto aus.</value><comment>Validation error when no destination account is chosen.</comment></data>
-  <data name="Finance_BankDeposit_SuccessMessage" xml:space="preserve"><value>Einzahlung von {Amount} erfolgreich erfasst.</value><comment>{Amount} = deposit amount formatted as AUD.</comment></data>
-  <data name="Finance_BankDeposit_RecordError" xml:space="preserve"><value>Einzahlung konnte nicht erfasst werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Coa_PageTitle" xml:space="preserve"><value>Kontenplan</value><comment>Browser tab title — Chart of Accounts page.</comment></data>
   <data name="Finance_Coa_Heading" xml:space="preserve"><value>Kontenplan</value><comment>Chart of Accounts page heading.</comment></data>
   <data name="Finance_Coa_LoadingText" xml:space="preserve"><value>Konten werden geladen…</value><comment>Status text while accounts load.</comment></data>
@@ -188,16 +175,7 @@
   <data name="Finance_Journal_PostError" xml:space="preserve"><value>Journal konnte nicht gebucht werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_OpeningBalances_PageTitle" xml:space="preserve"><value>Eröffnungssalden</value><comment>Browser tab title — Opening Balances wizard.</comment></data>
   <data name="Finance_OpeningBalances_Heading" xml:space="preserve"><value>Eröffnungssalden</value><comment>Opening Balances wizard heading.</comment></data>
-  <data name="Finance_OpeningBalances_StepOf" xml:space="preserve"><value>Schritt {Step} von 2</value><comment>Wizard progress. {Step} = current step number.</comment></data>
-  <data name="Finance_OpeningBalances_Step1Heading" xml:space="preserve"><value>Schritt 1 — Stichtag</value><comment>Opening Balances wizard — step 1 heading.</comment></data>
-  <data name="Finance_OpeningBalances_Step1Intro" xml:space="preserve"><value>Wählen Sie das Datum, ab dem die Eröffnungssalden gelten — normalerweise der erste Tag Ihres Geschäftsjahres.</value><comment>Opening Balances wizard — step 1 explanation.</comment></data>
-  <data name="Finance_OpeningBalances_AsAtLabel" xml:space="preserve"><value>Stichtag</value><comment>Opening Balances wizard — as-at date field label.</comment></data>
-  <data name="Finance_OpeningBalances_NextButton" xml:space="preserve"><value>Weiter</value><comment>Opening Balances wizard — advance to step 2.</comment></data>
-  <data name="Finance_OpeningBalances_Step2Heading" xml:space="preserve"><value>Schritt 2 — Salden eingeben</value><comment>Opening Balances wizard — step 2 heading.</comment></data>
-  <data name="Finance_OpeningBalances_BackButton" xml:space="preserve"><value>Zurück</value><comment>Opening Balances wizard — return to step 1.</comment></data>
   <data name="Finance_OpeningBalances_LoadError" xml:space="preserve"><value>Konten konnten nicht geladen werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_OpeningBalances_SuccessMessage" xml:space="preserve"><value>Eröffnungssalden zum {Date} erfolgreich gebucht.</value><comment>{Date} = as-at date, long format.</comment></data>
-  <data name="Finance_OpeningBalances_PostError" xml:space="preserve"><value>Eröffnungssalden konnten nicht gebucht werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ListPageTitle" xml:space="preserve"><value>Bankabstimmung</value><comment>Browser tab title — Bank Reconciliation list.</comment></data>
   <data name="Finance_Reconciliation_ListHeading" xml:space="preserve"><value>Bankabstimmung</value><comment>Bank Reconciliation list heading.</comment></data>
   <data name="Finance_Reconciliation_NoAccountsHtml" xml:space="preserve"><value>Es sind noch keine Bank- oder Kassenkonten vorhanden. Erstellen Sie zuerst eines auf der Seite &lt;a href="/finance/accounts"&gt;Kontenplan&lt;/a&gt;.</value><comment>Warning (contains a link to the Chart of Accounts) shown when no bank/cash account exists.</comment></data>
@@ -238,9 +216,76 @@
   <data name="Finance_Reconciliation_NoTransactions" xml:space="preserve"><value>Keine Transaktionen auf diesem Konto bis zum Auszugsdatum.</value><comment>Shown when there are no transactions to reconcile.</comment></data>
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>Abschließen</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>Entwurf löschen</value><comment>Button that deletes the draft reconciliation.</comment></data>
-  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Zurück</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Zurück zu den Bankabstimmungen</value><comment>Link at the top of the reconciliation workspace back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>Abstimmung abgeschlossen</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>Möchten Sie den Abstimmungsbericht jetzt drucken? Sie können ihn jederzeit erneut über diese Seite drucken.</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>Bericht drucken</value><comment>Popup button that prints the reconciliation report.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptSkipButton" xml:space="preserve"><value>Nicht jetzt</value><comment>Popup button that closes it without printing.</comment></data>
   <data name="Finance_Reconciliation_WorkspaceLoadError" xml:space="preserve"><value>Abstimmung konnte nicht geladen werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ToggleError" xml:space="preserve"><value>Der Ausgleichsstatus konnte nicht aktualisiert werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_FinaliseError" xml:space="preserve"><value>Abschluss nicht möglich: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_DeleteError" xml:space="preserve"><value>Entwurf konnte nicht gelöscht werden: {Detail}</value><comment>{Detail} = error detail.</comment></data>
+  <data name="Finance_Organisation_Label" xml:space="preserve"><value>Organisation</value><comment>Record Expense / Record Income — label on the optional external organisation picker.</comment></data>
+  <data name="Finance_Organisation_None" xml:space="preserve"><value>— Keine —</value><comment>First option in the organisation picker; leaves the entry unlinked.</comment></data>
+  <data name="Finance_Banking_PageTitle" xml:space="preserve"><value>Bankgeschäfte</value><comment>Banking page title and heading.</comment></data>
+  <data name="Finance_Banking_UndepositedTotal" xml:space="preserve"><value>Nicht eingezahlte Gelder</value><comment>Banking summary card: total of items awaiting deposit.</comment></data>
+  <data name="Finance_Banking_PettyCashBalance" xml:space="preserve"><value>Handkasse</value><comment>Banking summary card: Petty Cash balance.</comment></data>
+  <data name="Finance_Banking_CashAvailable" xml:space="preserve"><value>Verfügbares Bargeld</value><comment>Banking summary card: cash available to deposit.</comment></data>
+  <data name="Finance_Banking_AwaitingHeading" xml:space="preserve"><value>Zur Einzahlung ausstehend</value><comment>Heading of the grid of items awaiting deposit.</comment></data>
+  <data name="Finance_Banking_NothingAwaiting" xml:space="preserve"><value>Es warten keine Schecks oder anderen Posten auf Einzahlung.</value><comment>Empty text of the awaiting-deposit grid.</comment></data>
+  <data name="Finance_Banking_HistoryHeading" xml:space="preserve"><value>Einzahlungen und Abhebungen</value><comment>Heading of the deposits and withdrawals history grid.</comment></data>
+  <data name="Finance_Banking_NoHistory" xml:space="preserve"><value>Es wurden keine Einzahlungen oder Abhebungen erfasst.</value><comment>Empty text of the history grid.</comment></data>
+  <data name="Finance_Banking_RecordDeposit" xml:space="preserve"><value>Einzahlung erfassen</value><comment>Banking page button: record a deposit.</comment></data>
+  <data name="Finance_Banking_RecordWithdrawal" xml:space="preserve"><value>Bargeldabhebung erfassen</value><comment>Banking page button: record a cash withdrawal.</comment></data>
+  <data name="Finance_Banking_RecordExpense" xml:space="preserve"><value>Ausgabe erfassen</value><comment>Banking page button: record an expense already paid from a bank account or petty cash, such as a bank fee (issue #400).</comment></data>
+  <data name="Finance_Banking_Col_Received" xml:space="preserve"><value>Erhalten</value><comment>Grid column: date received.</comment></data>
+  <data name="Finance_Banking_Col_Payer" xml:space="preserve"><value>Zahler</value><comment>Grid column: payer.</comment></data>
+  <data name="Finance_Banking_Col_Reference" xml:space="preserve"><value>Referenz</value><comment>Grid column: cheque reference.</comment></data>
+  <data name="Finance_Banking_Col_Amount" xml:space="preserve"><value>Betrag</value><comment>Grid column: amount.</comment></data>
+  <data name="Finance_Banking_Col_Date" xml:space="preserve"><value>Datum</value><comment>Grid column: date.</comment></data>
+  <data name="Finance_Banking_Col_Type" xml:space="preserve"><value>Typ</value><comment>Grid column: deposit or withdrawal.</comment></data>
+  <data name="Finance_Banking_Col_BankAccount" xml:space="preserve"><value>Bankkonto</value><comment>Grid column: bank account.</comment></data>
+  <data name="Finance_Banking_Col_Total" xml:space="preserve"><value>Summe</value><comment>Grid column: total.</comment></data>
+  <data name="Finance_Banking_Col_Status" xml:space="preserve"><value>Status</value><comment>Grid column: recorded or reversed.</comment></data>
+  <data name="Finance_Banking_Status_Recorded" xml:space="preserve"><value>Erfasst</value><comment>Deposit status: recorded.</comment></data>
+  <data name="Finance_Banking_Status_Reversed" xml:space="preserve"><value>Storniert</value><comment>Deposit status: reversed.</comment></data>
+  <data name="Finance_Banking_NoBankAccountHtml" xml:space="preserve"><value>Dafür wird ein anderes Bankkonto als die Handkasse benötigt. Fügen Sie zuerst im &lt;a href="/finance/accounts"&gt;Kontenplan&lt;/a&gt; eines hinzu.</value><comment>Notice (contains a link to the Chart of Accounts) shown when no bank account other than Petty Cash exists.</comment></data>
+  <data name="Finance_Banking_DepositTitle" xml:space="preserve"><value>Bankeinzahlung erfassen</value><comment>Record deposit page title.</comment></data>
+  <data name="Finance_Banking_ItemsHeading" xml:space="preserve"><value>Schecks und andere Posten</value><comment>Record deposit: heading of the item picker.</comment></data>
+  <data name="Finance_Banking_CashAmountLabel" xml:space="preserve"><value>Bargeldbetrag</value><comment>Record deposit: cash amount field label.</comment></data>
+  <data name="Finance_Banking_CashAvailableHelp" xml:space="preserve"><value>Verfügbares Bargeld: {CashAvailable}</value><comment>Record deposit: help text. {CashAvailable} = formatted amount.</comment></data>
+  <data name="Finance_Banking_TotalCash" xml:space="preserve"><value>Bargeld</value><comment>Record deposit totals panel: cash.</comment></data>
+  <data name="Finance_Banking_TotalCheques" xml:space="preserve"><value>Schecks</value><comment>Record deposit totals panel: cheques.</comment></data>
+  <data name="Finance_Banking_TotalDeposit" xml:space="preserve"><value>Einzahlungssumme</value><comment>Record deposit totals panel: deposit total.</comment></data>
+  <data name="Finance_Banking_DepositDetailTitle" xml:space="preserve"><value>Bankeinzahlung</value><comment>Deposit detail page title.</comment></data>
+  <data name="Finance_Banking_DepositNotFound" xml:space="preserve"><value>Diese Einzahlung wurde nicht gefunden.</value><comment>Deposit detail: unknown deposit id.</comment></data>
+  <data name="Finance_Banking_ReverseButton" xml:space="preserve"><value>Einzahlung stornieren</value><comment>Deposit detail: reverse button.</comment></data>
+  <data name="Finance_Banking_ReverseConfirm" xml:space="preserve"><value>Diese Einzahlung stornieren? Die Schecks warten wieder auf Einzahlung und das Bargeld geht zurück in die Handkasse.</value><comment>Deposit detail: reversal confirmation.</comment></data>
+  <data name="Finance_Banking_ReversedOn" xml:space="preserve"><value>Storniert am {Date}</value><comment>Deposit detail: reversal date. {Date} = formatted date.</comment></data>
+  <data name="Finance_Banking_LegacyDepositNote" xml:space="preserve"><value>Vor der Einführung der Scheckverfolgung erfasst; kann hier nicht storniert werden.</value><comment>Deposit detail: note for deposits recorded before this feature.</comment></data>
+  <data name="Finance_Banking_WithdrawalTitle" xml:space="preserve"><value>Bargeldabhebung erfassen</value><comment>Record cash withdrawal page title.</comment></data>
+  <data name="Finance_Banking_PurposeLabel" xml:space="preserve"><value>Zweck</value><comment>Cash withdrawal: optional purpose field label.</comment></data>
+  <data name="Finance_Banking_WithdrawalDefaultDescription" xml:space="preserve"><value>Bargeldabhebung</value><comment>Journal description used when a withdrawal has no purpose.</comment></data>
+  <data name="Finance_Banking_DepositSaved" xml:space="preserve"><value>Einzahlung erfasst.</value><comment>Success message after recording a deposit.</comment></data>
+  <data name="Finance_Banking_WithdrawalSaved" xml:space="preserve"><value>Abhebung erfasst.</value><comment>Success message after recording a withdrawal.</comment></data>
+  <data name="Finance_Banking_DepositReversed" xml:space="preserve"><value>Einzahlung storniert.</value><comment>Success message after reversing a deposit.</comment></data>
+  <data name="Finance_Banking_OpeningBalancePayer" xml:space="preserve"><value>Eröffnungssaldo</value><comment>Payer shown for the opening-balance item awaiting deposit.</comment></data>
+  <data name="Finance_Payment_BankAccountLabel" xml:space="preserve"><value>Bankkonto</value><comment>Record payment: bank account field label.</comment></data>
+  <data name="Finance_Payment_ReferenceLabel" xml:space="preserve"><value>Scheckreferenz</value><comment>Record payment: cheque reference field label.</comment></data>
+  <data name="Finance_RecordIncome_PaymentMethodLabel" xml:space="preserve"><value>Zahlungsart</value><comment>Record income: payment method field label.</comment></data>
+  <data name="Finance_Banking_LoadError" xml:space="preserve"><value>Bankdaten konnten nicht geladen werden: {Detail}</value><comment>Banking page load failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_SelectAllAriaLabel" xml:space="preserve"><value>Alle Posten zur Einzahlung auswählen</value><comment>aria-label for the select-all checkbox on the deposit item grid.</comment></data>
+  <data name="Finance_Banking_SelectRowAriaLabel" xml:space="preserve"><value>Posten von {Payer} vom {Date} auswählen</value><comment>aria-label for a deposit item checkbox. {Payer} = payer, {Date} = received date.</comment></data>
+  <data name="Finance_Banking_DepositSaveError" xml:space="preserve"><value>Einzahlung konnte nicht erfasst werden: {Detail}</value><comment>Deposit page save failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_WithdrawalSaveError" xml:space="preserve"><value>Abhebung konnte nicht erfasst werden: {Detail}</value><comment>Cash withdrawal page save failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_ReverseConfirmButton" xml:space="preserve"><value>Ja, stornieren</value><comment>Deposit detail: second-step button that confirms the reversal.</comment></data>
+  <data name="Finance_Banking_BackToBanking" xml:space="preserve"><value>Zurück zu Bankgeschäfte</value><comment>Deposit, deposit detail, cash withdrawal and banking expense pages: link back to the Banking page.</comment></data>
+  <data name="Finance_Banking_ReverseError" xml:space="preserve"><value>Einzahlung konnte nicht storniert werden: {Detail}</value><comment>Deposit detail reversal failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_UnexpectedErrorDetail" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten. Die Details wurden protokolliert.</value><comment>{Detail} text for Finance_Banking_LoadError / Finance_Banking_DepositSaveError when the failure is not a StageFright exception; the exception itself is logged.</comment></data>
+  <data name="Finance_Validation_ReconciliationNotesTooLong" xml:space="preserve"><value>Notizen dürfen höchstens 500 Zeichen lang sein.</value><comment>Start-reconciliation form validation: notes over 500 characters.</comment></data>
+  <data name="Finance_OpeningBalances_RecordedIntro" xml:space="preserve"><value>Diese Eröffnungssalden wurden zum {Date} gebucht und sind gesperrt. Um den Saldo eines Kontos anzupassen, erfassen Sie eine Journalbuchung.</value><comment>Opening Balances page once balances are posted — read-only view. {Date} = as-at date, long format.</comment></data>
+  <data name="Finance_OpeningBalances_JournalLink" xml:space="preserve"><value>Journalbuchung erfassen</value><comment>Opening Balances page — link to the Journal Entry page, the way to adjust a locked opening balance.</comment></data>
+  <data name="Finance_OpeningBalances_NoneRecordedIntro" xml:space="preserve"><value>Es wurden keine Eröffnungssalden erfasst, daher wurde jedes Konto mit null eröffnet. Um einen Eröffnungssaldo zu korrigieren, erfassen Sie eine Journalbuchung.</value><comment>Opening Balances page when a dataset never recorded opening balances (pre issue #398) — every account opened at zero.</comment></data>
+  <data name="Finance_Banking_NoDeposits" xml:space="preserve"><value>Es wurden keine Einzahlungen erfasst.</value><comment>Bank Deposits report: shown when no deposit has been recorded.</comment></data>
+  <data name="Finance_Banking_BackToDepositsReport" xml:space="preserve"><value>Zurück zu Bankeinzahlungen</value><comment>Bank deposit report page: link back to the Bank Deposits report.</comment></data>
 </root>

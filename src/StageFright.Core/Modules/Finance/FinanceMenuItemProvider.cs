@@ -9,7 +9,7 @@ namespace StageFright.Core.Modules.Finance;
 /// (Outstanding / Record Income / Record Expense / Apply Annual Fees — recording a member
 /// payment happens inline on the Outstanding tab); the expanded accounting surfaces are
 /// sub-items.
-/// DisplayOrder=4 places Finance after Events (3) and before Reports (5).
+/// DisplayOrder=5 places Finance after Events (4) and before Reports (6).
 /// </summary>
 public class FinanceMenuItemProvider : IMenuItemProvider
 {
@@ -21,7 +21,7 @@ public class FinanceMenuItemProvider : IMenuItemProvider
     }
 
     public string ModuleName => "Finance";
-    public int DisplayOrder => 4;
+    public int DisplayOrder => 5;
 
     public IReadOnlyList<MenuItem> GetMenuItems() =>
     [
@@ -35,7 +35,7 @@ public class FinanceMenuItemProvider : IMenuItemProvider
             [
                 new MenuItem { Title = _localizer["Nav_Finance_Overview"], Route = "/finance", DisplayOrder = 0 },
                 new MenuItem { Title = _localizer["Nav_Finance_ChartOfAccounts"], Route = "/finance/accounts", DisplayOrder = 1 },
-                new MenuItem { Title = _localizer["Nav_Finance_RecordBankDeposit"], Route = "/finance/bank-deposit", DisplayOrder = 3 },
+                new MenuItem { Title = _localizer["Nav_Finance_Banking"], Route = "/finance/banking", DisplayOrder = 3 },
                 new MenuItem { Title = _localizer["Nav_Finance_JournalEntries"], Route = "/finance/journal", DisplayOrder = 4 },
                 new MenuItem { Title = _localizer["Nav_Finance_Reconciliation"], Route = "/finance/reconciliation", DisplayOrder = 5 },
                 new MenuItem { Title = _localizer["Nav_Finance_OpeningBalances"], Route = "/finance/opening-balances", DisplayOrder = 6 }

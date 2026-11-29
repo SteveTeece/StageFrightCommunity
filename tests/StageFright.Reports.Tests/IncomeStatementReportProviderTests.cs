@@ -10,9 +10,9 @@ using StageFright.Reports.Providers;
 namespace StageFright.Reports.Tests;
 
 /// <summary>
-/// Tests for IncomeStatementReportProvider ("Statement of Income & Expenditure"):
+/// Tests for IncomeStatementReportProvider ("Profit & Loss"):
 /// - Income / Expense sections with subtotal
-/// - Surplus / (Deficit) grand total
+/// - Net Profit / (Net Loss) grand total
 /// - FY presets (This FY / Last FY / Custom) resolve to the expected range
 /// - Prior-year comparison column, only rendered when requested
 /// - Empty sections handled without throwing
@@ -41,7 +41,7 @@ public class IncomeStatementReportProviderTests
     [Fact]
     public void ReportName_IsStatementOfIncomeAndExpenditure()
     {
-        Assert.Equal("Statement of Income & Expenditure", _sut.ReportName);
+        Assert.Equal("Profit & Loss", _sut.ReportName);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class IncomeStatementReportProviderTests
     }
 
     [Fact]
-    public async Task GenerateAsync_GrandTotal_IsSurplus_WhenIncomeExceedsExpense()
+    public async Task GenerateAsync_GrandTotal_IsNetProfit_WhenIncomeExceedsExpense()
     {
         var incId = Guid.NewGuid();
         var expId = Guid.NewGuid();
@@ -122,12 +122,12 @@ public class IncomeStatementReportProviderTests
 
         var result = await _sut.GenerateAsync(PeriodFilters("This FY"), TestContext.Current.CancellationToken);
 
-        Assert.Equal("Surplus", result.GrandTotal!.Cells[0]);
+        Assert.Equal("Net Profit", result.GrandTotal!.Cells[0]);
         Assert.Equal(MoneyFormatter.Format(200m), result.GrandTotal.Cells[1]);
     }
 
     [Fact]
-    public async Task GenerateAsync_GrandTotal_IsDeficit_WhenExpenseExceedsIncome()
+    public async Task GenerateAsync_GrandTotal_IsNetLoss_WhenExpenseExceedsIncome()
     {
         var incId = Guid.NewGuid();
         var expId = Guid.NewGuid();
@@ -138,7 +138,7 @@ public class IncomeStatementReportProviderTests
 
         var result = await _sut.GenerateAsync(PeriodFilters("This FY"), TestContext.Current.CancellationToken);
 
-        Assert.Equal("(Deficit)", result.GrandTotal!.Cells[0]);
+        Assert.Equal("(Net Loss)", result.GrandTotal!.Cells[0]);
         Assert.Equal(MoneyFormatter.Format(-150m), result.GrandTotal.Cells[1]);
     }
 
@@ -148,7 +148,7 @@ public class IncomeStatementReportProviderTests
         var result = await _sut.GenerateAsync(PeriodFilters("This FY"), TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);
-        Assert.Equal("Statement of Income & Expenditure", result.Title);
+        Assert.Equal("Profit & Loss", result.Title);
     }
 
     [Fact]

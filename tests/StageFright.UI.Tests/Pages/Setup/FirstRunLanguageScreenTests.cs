@@ -84,6 +84,20 @@ public class FirstRunLanguageScreenTests : LocalizedTestContext
     }
 
     [Fact]
+    public async Task Should_ApplySystemAccountNames_When_LanguageConfirmed()
+    {
+        using var _ = new CultureRestorer();
+        var systemAccountNames = Substitute.For<ISystemAccountNameService>();
+        Services.AddSingleton(systemAccountNames);
+        var cut = RenderScreen();
+        cut.Find("#languageSelect").Change("fr-FR");
+
+        await cut.Find("#btn-confirm-language").ClickAsync(new MouseEventArgs());
+
+        await systemAccountNames.Received(1).ApplyAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public void Confirm_SwitchesTheRunningSessionCulture()
     {
         using var _ = new CultureRestorer();
@@ -157,7 +171,9 @@ public class FirstRunLanguageScreenTests : LocalizedTestContext
                 && r.FinancialYearStartDay >= 1 && r.FinancialYearStartDay <= 28
                 && r.MembershipRenewalMonth >= 1 && r.MembershipRenewalMonth <= 12
                 && r.AuditRetentionYears >= 1 && r.AuditRetentionYears <= 7
-                && !r.IsTaxApplicable),
+                && !r.IsTaxApplicable
+                // The seeder posts the sample opening balances itself (issue #398's lock would refuse a second set).
+                && r.OpeningBalancesFromSampleData),
             Arg.Any<CancellationToken>());
     }
 

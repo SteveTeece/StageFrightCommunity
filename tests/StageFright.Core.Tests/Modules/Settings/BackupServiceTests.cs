@@ -17,6 +17,8 @@ namespace StageFright.Core.Tests.Backup;
 /// </summary>
 public class BackupServiceTests : TestBase
 {
+    private readonly TempRecoveryCopyStore _recovery = new();
+
     private readonly IBackupRepository _backupRepo = Substitute.For<IBackupRepository>();
     private readonly IUnitOfWork _uow = Substitute.For<IUnitOfWork>();
     private readonly IAuditTrailService _audit = Substitute.For<IAuditTrailService>();
@@ -24,12 +26,16 @@ public class BackupServiceTests : TestBase
 
     private BackupService CreateService() =>
         new(_backupRepo, _uow, _audit, NullLogger<BackupService>.Instance, RealLocalizer.Instance,
-            new TempRecoveryCopyStore(), _picker);
+            _recovery, _picker);
 
     /// <summary>Writes the pre-restore recovery copy into the system temp directory for the test.</summary>
     private sealed class TempRecoveryCopyStore : IRecoveryCopyStore
     {
-        public string GetRecoveryDirectory() => Path.GetTempPath();
+        // Its own folder, so parallel test runs never see or delete each other's recovery copies.
+        private readonly string _directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), "StageFright-Tests", Guid.NewGuid().ToString("N"))).FullName;
+
+        public string GetRecoveryDirectory() => _directory;
     }
 
     /// <summary>
@@ -308,7 +314,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -343,7 +349,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -438,7 +444,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -473,7 +479,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -599,7 +605,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -642,7 +648,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -675,7 +681,7 @@ public class BackupServiceTests : TestBase
     // --- .sfbak drift fix (spec 030): finance record types, tax fields, expanded settings ---
 
     [Fact]
-    public async Task ExportAsync_WritesSchemaVersion120()
+    public async Task Should_WriteCurrentSchemaVersion_When_Exported()
     {
         _backupRepo.GetFullSnapshotAsync(Arg.Any<CancellationToken>()).Returns(BuildMinimalSnapshot());
         var svc = CreateService();
@@ -685,12 +691,337 @@ public class BackupServiceTests : TestBase
         {
             await svc.ExportAsync(path, Ct);
             var manifest = await svc.GetManifestAsync(path, Ct);
-            Assert.Equal("1.2.0", manifest.SchemaVersion);
+            Assert.Equal(BackupSchema.CurrentSchemaVersion, manifest.SchemaVersion);
+            Assert.Equal("1.4.0", manifest.SchemaVersion);
         }
         finally
         {
             if (File.Exists(path)) File.Delete(path);
         }
+    }
+
+    // --- External organisations (spec 032, FR-015) ---
+
+    [Fact]
+    public async Task Should_RoundTripOrganisationsContactsAndLinks_When_ExportedThenImported()
+    {
+        var (org, archivedOrg, contact, removedContact) = BuildOrganisationRegister();
+        var linked = BuildJournalEntry();
+        linked.ExternalOrganisationId = org.Id;
+        var unlinked = BuildJournalEntry();
+        var snapshot = new BackupSnapshot
+        {
+            ExternalOrganisations = [org, archivedOrg],
+            ExternalOrganisationContacts = [contact, removedContact],
+            JournalEntries = [linked, unlinked]
+        };
+        _backupRepo.GetFullSnapshotAsync(Arg.Any<CancellationToken>()).Returns(snapshot);
+        _uow.ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(ci => ((Func<CancellationToken, Task>)ci[0]!)(Ct));
+        var svc = CreateService();
+        var path = Path.Combine(Path.GetTempPath(), $"test_org_rt_{Guid.NewGuid()}.sfbak");
+
+        try
+        {
+            await svc.ExportAsync(path, Ct);
+
+            var manifest = await svc.GetManifestAsync(path, Ct);
+            Assert.Equal(2, manifest.EntityCounts["ExternalOrganisations"]);
+            Assert.Equal(2, manifest.EntityCounts["ExternalOrganisationContacts"]);
+
+            BackupSnapshot? upserted = null;
+            _backupRepo.UpsertSnapshotAsync(Arg.Do<BackupSnapshot>(s => upserted = s), Arg.Any<CancellationToken>())
+                .Returns(Task.CompletedTask);
+
+            await svc.ImportAsync(path, Ct);
+
+            AssertSameOrganisation(org, upserted!.ExternalOrganisations.Single(o => o.Id == org.Id));
+            AssertSameOrganisation(archivedOrg, upserted.ExternalOrganisations.Single(o => o.Id == archivedOrg.Id));
+            AssertSameContact(contact, upserted.ExternalOrganisationContacts.Single(c => c.Id == contact.Id));
+            AssertSameContact(removedContact, upserted.ExternalOrganisationContacts.Single(c => c.Id == removedContact.Id));
+            Assert.Equal(org.Id, upserted.JournalEntries.Single(j => j.Id == linked.Id).ExternalOrganisationId);
+            Assert.Null(upserted.JournalEntries.Single(j => j.Id == unlinked.Id).ExternalOrganisationId);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
+                File.Delete(f);
+        }
+    }
+
+    [Fact]
+    public async Task Should_RestoreEmptyRegister_When_Version120FileHasNoOrganisationLists()
+    {
+        var je = BuildJournalEntry();
+        _backupRepo.GetFullSnapshotAsync(Arg.Any<CancellationToken>())
+            .Returns(new BackupSnapshot { JournalEntries = [je] });
+        _uow.ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(ci => ((Func<CancellationToken, Task>)ci[0]!)(Ct));
+        var svc = CreateService();
+        var path = Path.Combine(Path.GetTempPath(), $"test_120_file_{Guid.NewGuid()}.sfbak");
+
+        try
+        {
+            await svc.ExportAsync(path, Ct);
+
+            // Simulate a 1.2.0 file: no organisation lists and no organisation count keys.
+            var envelope = ReadEnvelope(path);
+            envelope.SchemaVersion = "1.2.0";
+            envelope.ExternalOrganisations = null;
+            envelope.ExternalOrganisationContacts = null;
+            envelope.EntityCounts.Remove("ExternalOrganisations");
+            envelope.EntityCounts.Remove("ExternalOrganisationContacts");
+            WriteEnvelope(path, envelope);
+
+            BackupSnapshot? upserted = null;
+            _backupRepo.UpsertSnapshotAsync(Arg.Do<BackupSnapshot>(s => upserted = s), Arg.Any<CancellationToken>())
+                .Returns(Task.CompletedTask);
+
+            await svc.ImportAsync(path, Ct);
+
+            Assert.Empty(upserted!.ExternalOrganisations);
+            Assert.Empty(upserted.ExternalOrganisationContacts);
+            Assert.Null(Assert.Single(upserted.JournalEntries).ExternalOrganisationId);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
+                File.Delete(f);
+        }
+    }
+
+    // --- Banking records (spec 033, backup 1.4.0) ---
+
+    [Fact]
+    public async Task Should_RoundTripBankingRecords_When_ExportedThenImported()
+    {
+        var (cheque, opening, deposit, line) = BuildBankingRecords();
+        var snapshot = new BackupSnapshot
+        {
+            ReceivedItems = [cheque, opening],
+            BankDeposits = [deposit],
+            BankDepositLines = [line]
+        };
+        _backupRepo.GetFullSnapshotAsync(Arg.Any<CancellationToken>()).Returns(snapshot);
+        _uow.ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(ci => ((Func<CancellationToken, Task>)ci[0]!)(Ct));
+        var svc = CreateService();
+        var path = Path.Combine(Path.GetTempPath(), $"test_banking_rt_{Guid.NewGuid()}.sfbak");
+
+        try
+        {
+            await svc.ExportAsync(path, Ct);
+
+            var manifest = await svc.GetManifestAsync(path, Ct);
+            Assert.Equal(2, manifest.EntityCounts["ReceivedItems"]);
+            Assert.Equal(1, manifest.EntityCounts["BankDeposits"]);
+            Assert.Equal(1, manifest.EntityCounts["BankDepositLines"]);
+
+            BackupSnapshot? upserted = null;
+            _backupRepo.UpsertSnapshotAsync(Arg.Do<BackupSnapshot>(s => upserted = s), Arg.Any<CancellationToken>())
+                .Returns(Task.CompletedTask);
+
+            await svc.ImportAsync(path, Ct);
+
+            AssertSameReceivedItem(cheque, upserted!.ReceivedItems.Single(i => i.Id == cheque.Id));
+            AssertSameReceivedItem(opening, upserted.ReceivedItems.Single(i => i.Id == opening.Id));
+
+            var restoredDeposit = Assert.Single(upserted.BankDeposits);
+            Assert.Equal(deposit.Id, restoredDeposit.Id);
+            Assert.Equal(deposit.Date, restoredDeposit.Date);
+            Assert.Equal(deposit.BankAccountId, restoredDeposit.BankAccountId);
+            Assert.Equal(deposit.CashAmount, restoredDeposit.CashAmount);
+            Assert.Equal(deposit.ChequeTotal, restoredDeposit.ChequeTotal);
+            Assert.Equal(deposit.JournalEntryId, restoredDeposit.JournalEntryId);
+            Assert.Equal(deposit.ReversalJournalEntryId, restoredDeposit.ReversalJournalEntryId);
+            Assert.Equal(deposit.ReversedAt, restoredDeposit.ReversedAt);
+            Assert.Equal(deposit.CreatedAt, restoredDeposit.CreatedAt);
+
+            var restoredLine = Assert.Single(upserted.BankDepositLines);
+            Assert.Equal(line.Id, restoredLine.Id);
+            Assert.Equal(line.BankDepositId, restoredLine.BankDepositId);
+            Assert.Equal(line.ReceivedItemId, restoredLine.ReceivedItemId);
+            Assert.Equal(line.CreatedAt, restoredLine.CreatedAt);
+
+            // A 1.4.0 file already says "Petty Cash"; no rename is needed.
+            await _backupRepo.DidNotReceive().RenameCashAccountToPettyCashAsync(Arg.Any<CancellationToken>());
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
+                File.Delete(f);
+        }
+    }
+
+    [Theory]
+    [InlineData("1.2.0")]
+    [InlineData("1.3.0")]
+    public async Task Should_RestoreNoBankingRecordsAndRenameCash_When_FileOlderThan140(string fileVersion)
+    {
+        _backupRepo.GetFullSnapshotAsync(Arg.Any<CancellationToken>())
+            .Returns(new BackupSnapshot { JournalEntries = [BuildJournalEntry()] });
+        _uow.ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(ci => ((Func<CancellationToken, Task>)ci[0]!)(Ct));
+        var svc = CreateService();
+        var path = Path.Combine(Path.GetTempPath(), $"test_pre140_{Guid.NewGuid()}.sfbak");
+
+        try
+        {
+            await svc.ExportAsync(path, Ct);
+
+            // Simulate an older file: no banking lists and no banking count keys.
+            var envelope = ReadEnvelope(path);
+            envelope.SchemaVersion = fileVersion;
+            envelope.ReceivedItems = null;
+            envelope.BankDeposits = null;
+            envelope.BankDepositLines = null;
+            envelope.EntityCounts.Remove("ReceivedItems");
+            envelope.EntityCounts.Remove("BankDeposits");
+            envelope.EntityCounts.Remove("BankDepositLines");
+            WriteEnvelope(path, envelope);
+
+            BackupSnapshot? upserted = null;
+            _backupRepo.UpsertSnapshotAsync(Arg.Do<BackupSnapshot>(s => upserted = s), Arg.Any<CancellationToken>())
+                .Returns(Task.CompletedTask);
+
+            await svc.ImportAsync(path, Ct);
+
+            Assert.Empty(upserted!.ReceivedItems);
+            Assert.Empty(upserted.BankDeposits);
+            Assert.Empty(upserted.BankDepositLines);
+            Received.InOrder(() =>
+            {
+                _backupRepo.UpsertSnapshotAsync(Arg.Any<BackupSnapshot>(), Arg.Any<CancellationToken>());
+                _backupRepo.RenameCashAccountToPettyCashAsync(Arg.Any<CancellationToken>());
+            });
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
+                File.Delete(f);
+        }
+    }
+
+    [Fact]
+    public async Task Should_NotRename_When_UpsertFails()
+    {
+        _backupRepo.GetFullSnapshotAsync(Arg.Any<CancellationToken>())
+            .Returns(new BackupSnapshot { JournalEntries = [BuildJournalEntry()] });
+        _uow.ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(ci => ((Func<CancellationToken, Task>)ci[0]!)(Ct));
+        var svc = CreateService();
+        var path = Path.Combine(Path.GetTempPath(), $"test_pre140_fail_{Guid.NewGuid()}.sfbak");
+
+        try
+        {
+            await svc.ExportAsync(path, Ct);
+            var envelope = ReadEnvelope(path);
+            envelope.SchemaVersion = "1.3.0";
+            WriteEnvelope(path, envelope);
+
+            _backupRepo.UpsertSnapshotAsync(Arg.Any<BackupSnapshot>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromException(new DataAccessException("boom", "Backup", "Upsert")));
+
+            await Assert.ThrowsAsync<DataAccessException>(() => svc.ImportAsync(path, Ct));
+
+            await _backupRepo.DidNotReceive().RenameCashAccountToPettyCashAsync(Arg.Any<CancellationToken>());
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
+                File.Delete(f);
+        }
+    }
+
+    private static (ReceivedItem Cheque, ReceivedItem Opening, BankDeposit Deposit, BankDepositLine Line) BuildBankingRecords()
+    {
+        var created = new DateTime(2026, 3, 1, 9, 0, 0, DateTimeKind.Utc);
+        var cheque = new ReceivedItem
+        {
+            Id = Guid.NewGuid(), Date = new DateTime(2026, 3, 1), Amount = 85.50m,
+            Method = PaymentMethod.Check, Reference = "CHQ 001234",
+            PaymentId = Guid.NewGuid(), CreatedAt = created
+        };
+        var opening = new ReceivedItem
+        {
+            Id = Guid.NewGuid(), Date = new DateTime(2026, 1, 1), Amount = 120m,
+            Method = PaymentMethod.Other, JournalEntryId = Guid.NewGuid(), CreatedAt = created
+        };
+        var deposit = new BankDeposit
+        {
+            Id = Guid.NewGuid(), Date = new DateTime(2026, 3, 5), BankAccountId = Guid.NewGuid(),
+            CashAmount = 40m, ChequeTotal = 85.50m, JournalEntryId = Guid.NewGuid(),
+            ReversalJournalEntryId = Guid.NewGuid(), ReversedAt = created.AddDays(5), CreatedAt = created
+        };
+        var line = new BankDepositLine
+        {
+            Id = Guid.NewGuid(), BankDepositId = deposit.Id, ReceivedItemId = cheque.Id, CreatedAt = created
+        };
+        return (cheque, opening, deposit, line);
+    }
+
+    private static void AssertSameReceivedItem(ReceivedItem expected, ReceivedItem actual)
+    {
+        Assert.Equal(expected.Id, actual.Id);
+        Assert.Equal(expected.Date, actual.Date);
+        Assert.Equal(expected.Amount, actual.Amount);
+        Assert.Equal(expected.Method, actual.Method);
+        Assert.Equal(expected.Reference, actual.Reference);
+        Assert.Equal(expected.PaymentId, actual.PaymentId);
+        Assert.Equal(expected.JournalEntryId, actual.JournalEntryId);
+        Assert.Equal(expected.CreatedAt, actual.CreatedAt);
+    }
+
+    private static (ExternalOrganisation Org, ExternalOrganisation ArchivedOrg,
+        ExternalOrganisationContact Contact, ExternalOrganisationContact RemovedContact) BuildOrganisationRegister()
+    {
+        var created = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var deleted = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+        var org = new ExternalOrganisation
+        {
+            Id = Guid.NewGuid(), Name = "Town Hall", Address = "1 Main St", Email = "hall@example.org",
+            CreatedAt = created, UpdatedAt = created
+        };
+        var archivedOrg = new ExternalOrganisation
+        {
+            Id = Guid.NewGuid(), Name = "Old Printer", IsDeleted = true, DeletedAt = deleted, DeletedBy = "treasurer",
+            CreatedAt = created, UpdatedAt = deleted
+        };
+        var contact = new ExternalOrganisationContact
+        {
+            Id = Guid.NewGuid(), ExternalOrganisationId = org.Id, Name = "Pat Lee", Role = "Bookings",
+            Phone = "02 1234 5678", Mobile = "0400 000 000", Email = "pat@example.org",
+            CreatedAt = created, UpdatedAt = created
+        };
+        var removedContact = new ExternalOrganisationContact
+        {
+            Id = Guid.NewGuid(), ExternalOrganisationId = org.Id, Name = "Sam Roe",
+            IsDeleted = true, DeletedAt = deleted, DeletedBy = "treasurer",
+            CreatedAt = created, UpdatedAt = deleted
+        };
+        return (org, archivedOrg, contact, removedContact);
+    }
+
+    private static void AssertSameOrganisation(ExternalOrganisation expected, ExternalOrganisation actual)
+    {
+        Assert.Equal(
+            (expected.Name, expected.Address, expected.Email, expected.IsDeleted, expected.DeletedAt, expected.DeletedBy, expected.CreatedAt, expected.UpdatedAt),
+            (actual.Name, actual.Address, actual.Email, actual.IsDeleted, actual.DeletedAt, actual.DeletedBy, actual.CreatedAt, actual.UpdatedAt));
+    }
+
+    private static void AssertSameContact(ExternalOrganisationContact expected, ExternalOrganisationContact actual)
+    {
+        Assert.Equal(
+            (expected.ExternalOrganisationId, expected.Name, expected.Role, expected.Phone, expected.Mobile, expected.Email),
+            (actual.ExternalOrganisationId, actual.Name, actual.Role, actual.Phone, actual.Mobile, actual.Email));
+        Assert.Equal(
+            (expected.IsDeleted, expected.DeletedAt, expected.DeletedBy, expected.CreatedAt, expected.UpdatedAt),
+            (actual.IsDeleted, actual.DeletedAt, actual.DeletedBy, actual.CreatedAt, actual.UpdatedAt));
     }
 
     [Fact]
@@ -789,7 +1120,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -838,7 +1169,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -894,7 +1225,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }
@@ -935,7 +1266,7 @@ public class BackupServiceTests : TestBase
         finally
         {
             if (File.Exists(path)) File.Delete(path);
-            foreach (var f in Directory.GetFiles(Path.GetTempPath(), "StageFright-Recovery-*.sfbak"))
+            foreach (var f in Directory.GetFiles(_recovery.GetRecoveryDirectory(), "StageFright-Recovery-*.sfbak"))
                 File.Delete(f);
         }
     }

@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Période précédente</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Total des produits</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Total des charges</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Excédent</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Déficit)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Bénéfice net</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Perte nette)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Balance générale</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Totaux</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Échec de la vérification de l'équilibre du grand livre : le total des débits ({Debits}) est différent du total des crédits ({Credits}). Tout écart est une erreur — la balance générale ne peut pas être générée tant que le grand livre est déséquilibré.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>
@@ -81,8 +81,6 @@
   <data name="Reports_BalanceSheet_TotalLiabilitiesPlusEquity" xml:space="preserve"><value>Total passif + capitaux propres</value></data>
   <data name="Reports_BalanceSheet_OutOfBalance" xml:space="preserve"><value>Écart de balance de</value><comment>Label on the explicit out-of-balance line appended when total assets do not equal total liabilities plus equity (FR-010). The adjacent cell shows the signed difference.</comment></data>
   <data name="Reports_BankReconciliation_Name" xml:space="preserve"><value>Rapprochement bancaire</value></data>
-  <data name="Reports_BankReconciliation_SubTitle" xml:space="preserve"><value>Rapprochement le plus récent par compte, généré le {Date}</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
-  <data name="Reports_BankReconciliation_SubTitleNone" xml:space="preserve"><value>Aucun rapprochement n'a été enregistré.</value></data>
   <data name="Reports_BankReconciliation_DepositColumn" xml:space="preserve"><value>Dépôt</value></data>
   <data name="Reports_BankReconciliation_PaymentColumn" xml:space="preserve"><value>Paiement</value></data>
   <data name="Reports_BankReconciliation_AccountHeader" xml:space="preserve"><value>{Account} ({Number}) — relevé au {StatementDate} [{Status}]</value><comment>{Account} account name, {Number} account number, {StatementDate} formatted 'd MMMM yyyy', {Status} localised reconciliation status.</comment></data>
@@ -144,4 +142,20 @@
   <data name="Reports_EventSheet_ParticipatedColumn" xml:space="preserve"><value>A participé</value></data>
   <data name="Reports_AgmSheet_Title" xml:space="preserve"><value>Rapport de présence de l'AGA</value></data>
   <data name="Reports_AgmSheet_AttendedColumn" xml:space="preserve"><value>Présent</value></data>
+  <data name="Reports_BankDeposits_Name" xml:space="preserve"><value>Dépôts bancaires</value></data>
+  <data name="Reports_BankDeposits_SubTitle" xml:space="preserve"><value>Tous les dépôts, du plus récent au plus ancien, généré le {Date}</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
+  <data name="Reports_BankDeposits_SubTitleNone" xml:space="preserve"><value>Aucun dépôt n'a été enregistré.</value></data>
+  <data name="Reports_BankDeposits_BankAccountColumn" xml:space="preserve"><value>Compte bancaire</value></data>
+  <data name="Reports_BankDeposits_StatusColumn" xml:space="preserve"><value>Statut</value></data>
+  <data name="Reports_BankDeposits_TotalColumn" xml:space="preserve"><value>Total du dépôt</value></data>
+  <data name="Reports_BankDeposits_Status_Recorded" xml:space="preserve"><value>Enregistré</value></data>
+  <data name="Reports_BankDeposits_Status_Reversed" xml:space="preserve"><value>Annulé</value></data>
+  <data name="Reports_BankDeposit_Title" xml:space="preserve"><value>Dépôt bancaire</value></data>
+  <data name="Reports_BankDeposit_SubTitle" xml:space="preserve"><value>{Description} — déposé le {Date} sur {BankAccount} ({Status})</value><comment>{Description} deposit description (user data), {Date} deposit date formatted 'd MMMM yyyy', {BankAccount} bank account name (user data), {Status} Recorded/Reversed.</comment></data>
+  <data name="Reports_BankDeposit_ReceivedColumn" xml:space="preserve"><value>Reçu le</value></data>
+  <data name="Reports_BankDeposit_PayerColumn" xml:space="preserve"><value>Payeur</value></data>
+  <data name="Reports_BankDeposit_ReferenceColumn" xml:space="preserve"><value>Référence</value></data>
+  <data name="Reports_BankDeposit_CashRow" xml:space="preserve"><value>Espèces</value></data>
+  <data name="Reports_BankDeposit_Total" xml:space="preserve"><value>Total du dépôt</value></data>
+  <data name="Reports_BankDeposit_OpeningBalancePayer" xml:space="preserve"><value>Solde d'ouverture</value></data>
 </root>

@@ -38,6 +38,7 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
     private static readonly Guid OutstandingPaymentTxnId = Guid.NewGuid();
     private static readonly Guid PettyFloatTxnId = Guid.NewGuid();
     private static readonly Guid MainReconciliationId = Guid.NewGuid();
+    private static readonly Guid PettyReconciliationId = Guid.NewGuid();
 
     private static readonly DateTime StatementDate = new(2026, 6, 30, 0, 0, 0, DateTimeKind.Utc);
 
@@ -68,7 +69,7 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
 
         _db.BankReconciliations.AddRange(
             Finalised(MainReconciliationId, BankId, closing: 200m, ClearedDepositTxnId, ClearedPaymentTxnId),
-            Finalised(Guid.NewGuid(), PettyId, closing: 60m, PettyFloatTxnId));
+            Finalised(PettyReconciliationId, PettyId, closing: 60m, PettyFloatTxnId));
 
         _db.Settings.Add(new Settings
         {
@@ -95,7 +96,7 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
     [Fact]
     public async Task Report_ShowsBalancePerBankStatement_AndBalancePerGeneralLedger()
     {
-        var section = await GenerateSectionAsync("1150");
+        var section = await GenerateSectionAsync(MainReconciliationId);
 
         Assert.Equal(MoneyFormatter.Format(200m), AmountFor(section, "Reports_BankReconciliation_BalancePerBankStatement"));
         Assert.Equal(MoneyFormatter.Format(215m), AmountFor(section, "Reports_BankReconciliation_BalancePerGeneralLedger"));
@@ -105,7 +106,7 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
     [Fact]
     public async Task OutstandingItems_AreListed_AndCarriedIntoTheAdjustedBankBalance()
     {
-        var section = await GenerateSectionAsync("1150");
+        var section = await GenerateSectionAsync(MainReconciliationId);
 
         Assert.Contains(section.Rows, r => r.Cells[1] == "Deposit in transit" && r.Cells[2] == MoneyFormatter.Format(40m));
         Assert.Contains(section.Rows, r => r.Cells[1] == "Unpresented cheque 2043" && r.Cells[3] == MoneyFormatter.Format(25m));
@@ -120,7 +121,7 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
     [Fact]
     public async Task AdjustedBankBalance_EqualsBalancePerGeneralLedger_TheTwoSidesAgree()
     {
-        var section = await GenerateSectionAsync("1150");
+        var section = await GenerateSectionAsync(MainReconciliationId);
 
         Assert.Equal(
             AmountFor(section, "Reports_BankReconciliation_AdjustedBankBalance"),
@@ -132,13 +133,38 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
     [Fact]
     public async Task WithNoOutstandingItems_TheReportStillShowsBothBalances_AndProvesAgreement()
     {
-        var section = await GenerateSectionAsync("1250");
+        var section = await GenerateSectionAsync(PettyReconciliationId);
 
         Assert.Equal(MoneyFormatter.Format(60m), AmountFor(section, "Reports_BankReconciliation_BalancePerBankStatement"));
         Assert.Equal(MoneyFormatter.Format(60m), AmountFor(section, "Reports_BankReconciliation_BalancePerGeneralLedger"));
         Assert.Equal(MoneyFormatter.Format(60m), AmountFor(section, "Reports_BankReconciliation_AdjustedBankBalance"));
         Assert.Equal(MoneyFormatter.Format(0m), DepositFor(section, "Reports_BankReconciliation_AddOutstandingDeposits"));
         Assert.Equal(MoneyFormatter.Format(0m), AmountFor(section, "Reports_BankReconciliation_Reconciled"));
+    }
+
+    // A past reconciliation reprints the figures it was finalised with: items a later
+    // reconciliation cleared still count as outstanding at the earlier statement date.
+    [Fact]
+    public async Task PastReconciliation_StillShowsItemsLaterClearedAsOutstanding_AndStillReconciles_Integration()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var julyId = Guid.NewGuid();
+        var july = Finalised(julyId, BankId, closing: 215m, OutstandingDepositTxnId, OutstandingPaymentTxnId);
+        july.StatementDate = StatementDate.AddMonths(1);
+        july.OpeningBalance = 200m;
+        _db.BankReconciliations.Add(july);
+        await _db.SaveChangesAsync(ct);
+
+        var june = await GenerateSectionAsync(MainReconciliationId);
+        var julySection = await GenerateSectionAsync(julyId);
+
+        Assert.Contains(june.Rows, r => r.Cells[1] == "Deposit in transit" && r.Cells[2] == MoneyFormatter.Format(40m));
+        Assert.Contains(june.Rows, r => r.Cells[1] == "Unpresented cheque 2043" && r.Cells[3] == MoneyFormatter.Format(25m));
+        Assert.Equal(MoneyFormatter.Format(215m), AmountFor(june, "Reports_BankReconciliation_AdjustedBankBalance"));
+        Assert.Equal(MoneyFormatter.Format(0m), AmountFor(june, "Reports_BankReconciliation_Reconciled"));
+
+        Assert.Equal(MoneyFormatter.Format(0m), DepositFor(julySection, "Reports_BankReconciliation_AddOutstandingDeposits"));
+        Assert.Equal(MoneyFormatter.Format(0m), AmountFor(julySection, "Reports_BankReconciliation_Reconciled"));
     }
 
     // AC-3: a finalised reconciliation cannot be edited on later view, and finalisation required balancing.
@@ -178,14 +204,12 @@ public sealed class V28_ConventionalBankReconciliationTests : IAsyncLifetime
 
     // --- Helpers ---
 
-    private BankReconciliationReportProvider Provider() => new(
-        new BankReconciliationRepository(_db), new AccountRepository(_db), new GLRepository(_db, new ClosedPeriodGuard(new SettingsRepository(_db))), RealLocalizer.Instance);
+    private BankReconciliationReportBuilder Builder() => new(
+        new BankReconciliationRepository(_db), new GLRepository(_db, new ClosedPeriodGuard(new SettingsRepository(_db))), RealLocalizer.Instance);
 
-    private async Task<ReportSection> GenerateSectionAsync(string accountFilter)
+    private async Task<ReportSection> GenerateSectionAsync(Guid reconciliationId)
     {
-        var filters = new ReportFilterValues();
-        filters.Set("account", accountFilter);
-        var report = await Provider().GenerateAsync(filters, TestContext.Current.CancellationToken);
+        var report = await Builder().BuildAsync(reconciliationId, TestContext.Current.CancellationToken);
         return report.Sections.Single();
     }
 

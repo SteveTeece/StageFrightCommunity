@@ -25,7 +25,6 @@
   <data name="Shared_AddAccount_AddingText" xml:space="preserve"><value>追加中…</value><comment>Add-account submit button text while a create is in progress.</comment></data>
   <data name="Shared_AddAccount_SubmitButton" xml:space="preserve"><value>勘定科目を追加</value><comment>Default submit button text for the shared add-account form.</comment></data>
   <data name="Shared_AddAccount_DuplicateError" xml:space="preserve"><value>「{AccountName}」という名前の勘定科目はすでに存在します。</value><comment>Shown when the entered account name matches an existing one. {AccountName} = the entered name.</comment></data>
-  <data name="Shared_OpeningBalances_AlreadyPostedWarning" xml:space="preserve"><value>期首残高はすでに計上されています。再度計上すると、既存の残高を置き換えるのではなく加算されます。</value><comment>Warning shown above the opening-balances entry table when balances already exist.</comment></data>
   <data name="Shared_OpeningBalances_Instruction" xml:space="preserve"><value>{AsAtDate} 時点の各勘定の残高を入力してください。不要な勘定は0のままにします。差額は自動的に期首残高資本に計上されます。</value><comment>Instruction above the opening-balances entry table. {AsAtDate} = the as-at date, long form.</comment></data>
   <data name="Shared_OpeningBalances_NumberColumn" xml:space="preserve"><value>番号</value><comment>Opening-balances table column header — account number.</comment></data>
   <data name="Shared_OpeningBalances_AccountColumn" xml:space="preserve"><value>勘定科目</value><comment>Opening-balances table column header — account name.</comment></data>
@@ -84,4 +83,6 @@
   <data name="Shared_App_NotFoundReturnLink" xml:space="preserve"><value>ダッシュボードに戻る</value><comment>Hyperlink caption on the "page not found" screen — navigates to the dashboard.</comment></data>
   <data name="Shared_StartupWarning_AuditPurgeFailed" xml:space="preserve"><value>起動時の期限切れ監査証跡エントリのクリーンアップが完了しませんでした。記録は保持されています。次回アプリ起動時にクリーンアップが再試行されます。</value><comment>Non-fatal dashboard banner shown when the startup audit-trail purge failed (spec 028, FR-025).</comment></data>
   <data name="Shared_StartupWarning_DismissLabel" xml:space="preserve"><value>閉じる</value><comment>Button that hides the non-fatal startup-warning banner for the current session.</comment></data>
+  <data name="Shared_Error_UnexpectedDetail" xml:space="preserve"><value>予期しないエラーが発生しました。詳細はログに記録されました。</value><comment>{Detail} text of a load or save error when the failure is not a StageFright exception; the exception itself is logged and its text is never shown.</comment></data>
+  <data name="Shared_Validation_AccountNameTooLong" xml:space="preserve"><value>勘定科目名は100文字以内で入力してください。</value><comment>Add-account form validation: account name over 100 characters.</comment></data>
 </root>

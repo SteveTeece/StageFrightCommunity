@@ -408,26 +408,6 @@
     <value>System accounts cannot be used for manual income entries.</value>
     <comment>Shown when an other-income entry targets a system account.</comment>
   </data>
-  <data name="Validation_Income_DepositAccountMustBeBank" xml:space="preserve">
-    <value>The deposit account must be a bank/cash account.</value>
-    <comment>Shown when an other-income entry's deposit account is not a bank/cash account.</comment>
-  </data>
-  <data name="Validation_BankDeposit_AmountPositive" xml:space="preserve">
-    <value>Deposit amount must be greater than zero.</value>
-    <comment>Shown when recording a bank deposit with a non-positive amount.</comment>
-  </data>
-  <data name="Validation_BankDeposit_TargetMustBeBank" xml:space="preserve">
-    <value>Deposits are only permitted into a bank account.</value>
-    <comment>Shown when a bank deposit's destination account is not a bank account.</comment>
-  </data>
-  <data name="Validation_BankDeposit_TargetNotCashOnHand" xml:space="preserve">
-    <value>The destination account must differ from Cash on Hand.</value>
-    <comment>Shown when a bank deposit's destination account is Cash on Hand.</comment>
-  </data>
-  <data name="Validation_OpeningBalance_AtLeastOneNonZero" xml:space="preserve">
-    <value>At least one non-zero opening balance is required.</value>
-    <comment>Shown when recording opening balances with no non-zero entry.</comment>
-  </data>
   <data name="Validation_OpeningBalance_AccountOncePerBatch" xml:space="preserve">
     <value>Each account may only appear once in the opening balances.</value>
     <comment>Shown when an account is entered more than once in one opening-balances batch.</comment>
@@ -456,4 +436,132 @@
     <value>This transaction is dated in a closed financial period and cannot be posted. Change the date to a period that is still open.</value>
     <comment>Shown when a financial posting is dated on or before Settings.ClosedThroughDate (spec 028, FR-017).</comment>
   </data>
+  <data name="Validation_Organisation_NameRequired" xml:space="preserve">
+    <value>Organization name is required.</value>
+    <comment>Shown when an external organisation is saved with a blank name (spec 032, FR-002).</comment>
+  </data>
+  <data name="Validation_Organisation_NameMaxLength" xml:space="preserve">
+    <value>Organization name must be 200 characters or fewer.</value>
+    <comment>Shown when an external organisation name is longer than 200 characters (spec 032).</comment>
+  </data>
+  <data name="Validation_Organisation_NameDuplicate" xml:space="preserve">
+    <value>Another active organization already uses this name.</value>
+    <comment>Shown when another active external organisation already has the same name, ignoring case (spec 032, FR-003).</comment>
+  </data>
+  <data name="Validation_Organisation_AddressMaxLength" xml:space="preserve">
+    <value>Address must be 1000 characters or fewer.</value>
+    <comment>Shown when an external organisation address is longer than 1000 characters (spec 032).</comment>
+  </data>
+  <data name="Validation_Organisation_EmailMaxLength" xml:space="preserve">
+    <value>Email must be 254 characters or fewer.</value>
+    <comment>Shown when an external organisation email is longer than 254 characters (spec 032, FR-004).</comment>
+  </data>
+  <data name="Validation_Organisation_EmailInvalid" xml:space="preserve">
+    <value>Email format is invalid.</value>
+    <comment>Shown when an external organisation email is not a valid format (spec 032, FR-004).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_NameRequired" xml:space="preserve">
+    <value>Contact name is required.</value>
+    <comment>Shown when an organisation contact is saved with a blank name (spec 032, FR-008).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_NameMaxLength" xml:space="preserve">
+    <value>Contact name must be 200 characters or fewer.</value>
+    <comment>Shown when an organisation contact name is longer than 200 characters (spec 032).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_RoleMaxLength" xml:space="preserve">
+    <value>Role must be 100 characters or fewer.</value>
+    <comment>Shown when an organisation contact role is longer than 100 characters (spec 032).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_PhoneMaxLength" xml:space="preserve">
+    <value>Phone must be 50 characters or fewer.</value>
+    <comment>Shown when an organisation contact phone number is longer than 50 characters (spec 032).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_MobileMaxLength" xml:space="preserve">
+    <value>Mobile must be 50 characters or fewer.</value>
+    <comment>Shown when an organisation contact mobile number is longer than 50 characters (spec 032).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_EmailMaxLength" xml:space="preserve">
+    <value>Email must be 254 characters or fewer.</value>
+    <comment>Shown when an organisation contact email is longer than 254 characters (spec 032, FR-004).</comment>
+  </data>
+  <data name="Validation_OrganisationContact_EmailInvalid" xml:space="preserve">
+    <value>Email format is invalid.</value>
+    <comment>Shown when an organisation contact email is not a valid format (spec 032, FR-004).</comment>
+  </data>
+  <data name="Validation_Organisation_Archived" xml:space="preserve">
+    <value>This organization is archived. Restore it before making changes.</value>
+    <comment>Shown when an edit is attempted on an archived external organisation or one of its contacts (spec 032).</comment>
+  </data>
+  <data name="Validation_Organisation_ArchivedNotSelectable" xml:space="preserve">
+    <value>This organization is archived and cannot be selected. Choose an active organization or none.</value>
+    <comment>Shown when an expense or income entry is posted against an archived external organisation (spec 032, FR-010).</comment>
+  </data>
+  <data name="Validation_Deposit_Empty" xml:space="preserve">
+    <value>A deposit needs at least one check or a cash amount.</value>
+    <comment>A deposit with no cheque and no cash.</comment>
+  </data>
+  <data name="Validation_Deposit_CashNegative" xml:space="preserve">
+    <value>The cash amount cannot be negative.</value>
+    <comment>Negative cash amount.</comment>
+  </data>
+  <data name="Validation_Deposit_CashExceedsAvailable" xml:space="preserve">
+    <value>The cash amount is more than the cash available ({CashAvailable}).</value>
+    <comment>Cash above what Petty Cash holds. {CashAvailable} = formatted amount.</comment>
+  </data>
+  <data name="Validation_Deposit_ItemNotAwaiting" xml:space="preserve">
+    <value>One or more of the selected items is no longer awaiting deposit.</value>
+    <comment>A selected item was already deposited.</comment>
+  </data>
+  <data name="Validation_Deposit_DateBeforeItem" xml:space="preserve">
+    <value>The deposit date cannot be earlier than the date an included check was received.</value>
+    <comment>Deposit date earlier than an included cheque was received.</comment>
+  </data>
+  <data name="Validation_Deposit_BankAccountInvalid" xml:space="preserve">
+    <value>Choose a bank account other than Petty Cash.</value>
+    <comment>Deposit bank account is not a valid bank account.</comment>
+  </data>
+  <data name="Validation_Deposit_NotFound" xml:space="preserve">
+    <value>That deposit could not be found.</value>
+    <comment>Deposit to reverse does not exist.</comment>
+  </data>
+  <data name="Validation_Deposit_AlreadyReversed" xml:space="preserve">
+    <value>This deposit has already been reversed.</value>
+    <comment>Deposit already reversed.</comment>
+  </data>
+  <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve">
+    <value>This deposit is part of a finalised bank reconciliation and cannot be reversed.</value>
+    <comment>Reversal refused: bank line in a finalised reconciliation.</comment>
+  </data>
+  <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve">
+    <value>The withdrawal amount must be greater than zero.</value>
+    <comment>Withdrawal amount not above zero.</comment>
+  </data>
+  <data name="Validation_Withdrawal_BankAccountInvalid" xml:space="preserve">
+    <value>Choose a bank account other than Petty Cash.</value>
+    <comment>Withdrawal bank account is not a valid bank account.</comment>
+  </data>
+  <data name="Validation_Withdrawal_PurposeTooLong" xml:space="preserve">
+    <value>The purpose must be 200 characters or fewer.</value>
+    <comment>Withdrawal purpose over 200 characters.</comment>
+  </data>
+  <data name="Validation_Receipt_BankAccountRequired" xml:space="preserve">
+    <value>Choose a bank account other than Petty Cash for card and electronic transfer receipts.</value>
+    <comment>Card/EFT receipt without a valid bank account.</comment>
+  </data>
+  <data name="Validation_Receipt_ReferenceTooLong" xml:space="preserve">
+    <value>The check reference must be 50 characters or fewer.</value>
+    <comment>Cheque reference over 50 characters.</comment>
+  </data>
+  <data name="Validation_Journal_NoUndepositedFunds" xml:space="preserve">
+    <value>Undeposited Funds cannot be used in a general journal.</value>
+    <comment>Undeposited Funds used in a general journal line.</comment>
+  </data>
+  <data name="Validation_OpeningBalance_UndepositedFundsNegative" xml:space="preserve">
+    <value>The opening balance for Undeposited Funds cannot be negative.</value>
+    <comment>Negative opening balance on Undeposited Funds.</comment>
+  </data>
+  <data name="Validation_OpeningBalance_AlreadyPosted" xml:space="preserve"><value>Opening balances have already been posted and are locked. To adjust an account's balance, post a journal entry.</value><comment>Posting opening balances when they have already been posted — they are locked (issue #398).</comment></data>
+  <data name="Validation_Attendance_AmountReceivedNegative" xml:space="preserve"><value>The amount received cannot be negative.</value><comment>Shown when the cash received for a rehearsal's attendance fees is negative.</comment></data>
+  <data name="Validation_Attendance_DifferenceAccountRequired" xml:space="preserve"><value>Choose an account for the difference between the fees due and the cash received.</value><comment>Shown when the cash received differs from the attendance fees due and no account was chosen for the difference.</comment></data>
+  <data name="Validation_Attendance_DifferenceAccountInvalid" xml:space="preserve"><value>The difference must be posted to an income or expense account.</value><comment>Shown when the account chosen for an attendance cash difference is not an income or expense account.</comment></data>
 </root>

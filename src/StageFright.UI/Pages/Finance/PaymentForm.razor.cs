@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using StageFright.Core.Contracts;
+using StageFright.Core.Entities;
+using StageFright.Core.Enums;
 using StageFright.Core.Exceptions;
 using StageFright.Core.Localization;
 using StageFright.Core.Modules.Finance;
 using StageFright.Core.Modules.Localization.Resources;
 using StageFright.UI.Resources.Strings;
+using StageFright.UI.Shared;
 
 namespace StageFright.UI.Pages.Finance;
 
@@ -14,12 +18,14 @@ public partial class PaymentForm : ComponentBase
     [Parameter] public Guid MemberId { get; set; }
 
     [Inject] private IPaymentService PaymentService { get; set; } = null!;
+    [Inject] private IAccountService AccountService { get; set; } = null!;
     [Inject] private IMemberService MemberService { get; set; } = null!;
     [Inject] private IMemberBalanceService MemberBalanceService { get; set; } = null!;
     [Inject] private NavigationManager Nav { get; set; } = null!;
     [Inject] private IStringLocalizer<FinanceResource> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedResource> Shared { get; set; } = null!;
     [Inject] private ILocalizer Loc { get; set; } = null!;
+    [Inject] private ILogger<PaymentForm> Logger { get; set; } = null!;
 
     private readonly PaymentFormModel _form = new();
     private readonly Dictionary<string, string> _errors = new();
@@ -32,6 +38,11 @@ public partial class PaymentForm : ComponentBase
     private string? _successMessage;
     private IReadOnlyList<OutstandingFee> _outstandingFees = [];
     private OutstandingFeeSelectionGrid? _feeGrid;
+    private IReadOnlyList<Account> _bankAccounts = [];
+
+    // Card and electronic transfer go straight to a chosen bank account; cheque and other wait in Undeposited Funds.
+    private bool NeedsBankAccount => _form.PaymentMethod is PaymentMethod.Card or PaymentMethod.ElectronicTransfer;
+    private bool HasReference => _form.PaymentMethod is PaymentMethod.Check or PaymentMethod.Other;
 
     protected override async Task OnInitializedAsync()
     {
@@ -40,10 +51,16 @@ public partial class PaymentForm : ComponentBase
             var member = await MemberService.GetByIdAsync(MemberId);
             _memberName = member?.FullName;
             _outstandingFees = await MemberBalanceService.GetOutstandingFeesAsync(MemberId);
+
+            var bankAccounts = await AccountService.GetBankAccountsAsync();
+            _bankAccounts = bankAccounts.Where(a => a.Id != SystemAccounts.CashId).ToList();
+            if (_bankAccounts.Count == 1)
+                _form.BankAccountId = _bankAccounts[0].Id;
         }
         catch (Exception ex)
         {
-            _errorMessage = Loc.Get<FinanceResource>("Finance_Payment_LoadError", ex.Message);
+            Logger.LogError(ex, "Unexpected error in {Operation}", "PaymentForm.OnInitializedAsync");
+            _errorMessage = Loc.Get<FinanceResource>("Finance_Payment_LoadError", ErrorDetail.For(ex, Loc));
         }
         finally
         {
@@ -70,6 +87,12 @@ public partial class PaymentForm : ComponentBase
         if (_form.Amount <= 0m)
         {
             _errors["Amount"] = L["Finance_Common_AmountPositiveError"];
+            return;
+        }
+
+        if (NeedsBankAccount && _form.BankAccountId == Guid.Empty)
+        {
+            _errors["BankAccountId"] = Loc.Get<ValidationResource>("Validation_Receipt_BankAccountRequired");
             return;
         }
 
@@ -100,6 +123,8 @@ public partial class PaymentForm : ComponentBase
                 Date = _form.Date,
                 Amount = _form.Amount,
                 PaymentMethod = _form.PaymentMethod,
+                BankAccountId = NeedsBankAccount ? _form.BankAccountId : null,
+                Reference = HasReference && !string.IsNullOrWhiteSpace(_form.Reference) ? _form.Reference.Trim() : null,
                 PaymentType = _form.PaymentType,
                 Notes = string.IsNullOrWhiteSpace(_form.Notes) ? null : _form.Notes.Trim(),
                 SelectedFeeIds = selectedFeeIds
@@ -117,7 +142,8 @@ public partial class PaymentForm : ComponentBase
         }
         catch (Exception ex)
         {
-            _errorMessage = Loc.Get<FinanceResource>("Finance_Payment_RecordError", ex.Message);
+            Logger.LogError(ex, "Unexpected error in {Operation}", "PaymentForm.SaveAsync");
+            _errorMessage = Loc.Get<FinanceResource>("Finance_Payment_RecordError", ErrorDetail.For(ex, Loc));
         }
         finally
         {
@@ -138,7 +164,8 @@ public partial class PaymentForm : ComponentBase
         }
         catch (Exception ex)
         {
-            _errorMessage = Loc.Get<FinanceResource>("Finance_Payment_UpdateNotesError", ex.Message);
+            Logger.LogError(ex, "Unexpected error in {Operation}", "PaymentForm.UpdateNotesAsync");
+            _errorMessage = Loc.Get<FinanceResource>("Finance_Payment_UpdateNotesError", ErrorDetail.For(ex, Loc));
         }
         finally
         {

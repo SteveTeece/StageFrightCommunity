@@ -8,6 +8,7 @@ using StageFright.Core.Modules.AuditTrail;
 using StageFright.Core.Modules.Events;
 using StageFright.Core.Modules.Finance;
 using StageFright.Core.Modules.Members;
+using StageFright.Core.Modules.Organisations;
 using StageFright.Core.Modules.Rehearsals;
 
 namespace StageFright.App.Seeding;
@@ -20,7 +21,12 @@ namespace StageFright.App.Seeding;
 /// Maclean/Yamba concert weekend, an annual raffle, an AGM each year in late October with
 /// realistic (not full-house) attendance, a mid-term committee resignation and special
 /// election, and a spread of dated operating expenses (insurance, musical director, hall hire,
-/// costumes, licensing, printing, bank fees). The dataset's "as of" point is the real date the
+/// costumes, licensing, printing, bank fees). Receipts arrive as cash (into Petty Cash), cheques
+/// (held in Undeposited Funds) and card or bank transfer (straight to the bank); every third
+/// rehearsal week a deposit banks the waiting cheques plus the cash above the float, each concert
+/// weekend draws a change float that is banked back with the takings, and one 2025 deposit is
+/// reversed and recorded again (spec 033). The bank account is reconciled to every
+/// month end before the current month and each reconciliation finalised (issue #397). The dataset's "as of" point is the real date the
 /// seeder runs (<see cref="SeedCurrentDate"/>): anything dated on or before it is fully settled
 /// — attendance taken, fees paid (bar the two deliberate non-payers), events held, expenses
 /// posted — while anything after it is only put on the calendar (future rehearsals and the
@@ -43,6 +49,7 @@ namespace StageFright.App.Seeding;
 public class DebugDataSeeder : IDebugDataSeeder
 {
     private const decimal PettyCashFloat = 50m;
+    private const decimal ConcertFloat = 200m;
 
     /// <summary>
     /// The dataset's "as of" point — the real date the seeder runs. Anything dated on or
@@ -70,9 +77,12 @@ public class DebugDataSeeder : IDebugDataSeeder
     private readonly IAccountService _accountService;
     private readonly IIncomeEntryService _incomeEntryService;
     private readonly IExpensePaymentService _expensePaymentService;
-    private readonly IBankDepositService _bankDepositService;
+    private readonly IBankingService _bankingService;
+    private readonly IBankReconciliationService _reconciliationService;
     private readonly IOpeningBalanceService _openingBalanceService;
     private readonly ISettingsService _settingsService;
+    private readonly IExternalOrganisationService _organisationService;
+    private readonly IExternalOrganisationContactService _organisationContactService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DebugDataSeeder> _logger;
 
@@ -93,9 +103,12 @@ public class DebugDataSeeder : IDebugDataSeeder
         IAccountService accountService,
         IIncomeEntryService incomeEntryService,
         IExpensePaymentService expensePaymentService,
-        IBankDepositService bankDepositService,
+        IBankingService bankingService,
+        IBankReconciliationService reconciliationService,
         IOpeningBalanceService openingBalanceService,
         ISettingsService settingsService,
+        IExternalOrganisationService organisationService,
+        IExternalOrganisationContactService organisationContactService,
         IUnitOfWork unitOfWork,
         ILogger<DebugDataSeeder> logger)
     {
@@ -115,9 +128,12 @@ public class DebugDataSeeder : IDebugDataSeeder
         _accountService = accountService;
         _incomeEntryService = incomeEntryService;
         _expensePaymentService = expensePaymentService;
-        _bankDepositService = bankDepositService;
+        _bankingService = bankingService;
+        _reconciliationService = reconciliationService;
         _openingBalanceService = openingBalanceService;
         _settingsService = settingsService;
+        _organisationService = organisationService;
+        _organisationContactService = organisationContactService;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -145,6 +161,7 @@ public class DebugDataSeeder : IDebugDataSeeder
         var membershipIncomeAccount = await _accountService.CreateAsync("Membership & Attendance Fees", AccountType.Income, ct: ct);
         var concertIncomeAccount = await _accountService.CreateAsync("Concert & Ticket Sales", AccountType.Income, ct: ct);
         var raffleIncomeAccount = await _accountService.CreateAsync("Raffle Income", AccountType.Income, ct: ct);
+        var grantsIncomeAccount = await _accountService.CreateAsync("Grants & Sponsorship", AccountType.Income, ct: ct);
         var insuranceExpense = await _accountService.CreateAsync("Insurance", AccountType.Expense, ct: ct);
         var musicalDirectorExpense = await _accountService.CreateAsync("Musical Director Fees", AccountType.Expense, ct: ct);
         var hallHireExpense = await _accountService.CreateAsync("Hall Hire", AccountType.Expense, ct: ct);
@@ -184,11 +201,14 @@ public class DebugDataSeeder : IDebugDataSeeder
         // whole-of-chart position, not just a single bank figure. Bad Debt Expense is
         // deliberately left at $0 — no historical bad debt is itself a legitimate
         // starting position. Tax Collected (2310) and Tax Receivable (2320) only get a
-        // balance when the coordinator actually enabled sales tax during setup.
+        // balance when the coordinator actually enabled sales tax during setup. The
+        // Undeposited Funds figure is a cheque received before the books started; it becomes
+        // one "opening balance" item that the first rehearsal deposit banks.
         var openingBalanceEntries = new List<OpeningBalanceEntry>
         {
             new() { AccountId = bankAccount.Id, Amount = 2000m },
             new() { AccountId = SystemAccounts.CashId, Amount = PettyCashFloat },
+            new() { AccountId = SystemAccounts.UndepositedFundsId, Amount = 85m },
             new() { AccountId = SystemAccounts.MemberReceivableId, Amount = 180m },
             new() { AccountId = SystemAccounts.AccumulatedSurplusId, Amount = 12500m }
         };
@@ -207,24 +227,30 @@ public class DebugDataSeeder : IDebugDataSeeder
         progress?.Report("Seeding historical transfers (pre-spec 009)…");
         await SeedHistoricalTransfersAsync(bankAccount, ct);
 
+        progress?.Report("Creating external organisations & contacts…");
+        var organisations = await SeedOrganisationsAsync(ct);
+
         foreach (var year in new[] { 2025, 2026 })
         {
             _logger.LogInformation("Seeding {Year}...", year);
 
             progress?.Report($"Seeding {year} annual fees…");
-            await SeedAnnualFeesAsync(year, activeMembers, membershipIncomeAccount, settings, random, ct);
+            await SeedAnnualFeesAsync(year, activeMembers, membershipIncomeAccount, bankAccount, settings, random, ct);
 
             progress?.Report($"Seeding {year} rehearsals & attendance…");
-            await SeedRehearsalsAsync(year, activeMembers, attendanceProfile, bankAccount, random, ct);
+            await SeedRehearsalsAsync(year, activeMembers, attendanceProfile, bankAccount, membershipIncomeAccount, random, ct);
 
             progress?.Report($"Seeding {year} Eisteddfod…");
-            await SeedEisteddfodAsync(year, activeMembers, eisteddfodType, eisteddfodEntryExpense, bankAccount, ct);
+            await SeedEisteddfodAsync(year, activeMembers, eisteddfodType, eisteddfodEntryExpense, bankAccount, organisations, ct);
 
             progress?.Report($"Seeding {year} annual concert…");
             await SeedConcertsAsync(year, activeMembers, performanceType, concertIncomeAccount, bankAccount, ct);
 
             progress?.Report($"Seeding {year} raffle…");
-            await SeedRaffleAsync(year, raffleIncomeAccount, ct);
+            await SeedRaffleAsync(year, raffleIncomeAccount, bankAccount, ct);
+
+            progress?.Report($"Seeding {year} grants & sponsorship…");
+            await SeedGrantsAndSponsorshipAsync(year, grantsIncomeAccount, bankAccount, organisations, ct);
 
             progress?.Report($"Seeding {year} AGM…");
             var agm = await SeedAgmAsync(year, activeMembers, presidentType.Id, secretaryType.Id, treasurerType.Id, random, ct);
@@ -238,13 +264,74 @@ public class DebugDataSeeder : IDebugDataSeeder
             progress?.Report($"Seeding {year} operating expenses…");
             await SeedOperatingExpensesAsync(
                 year, bankAccount, hallHireExpense, costumesExpense, musicLicensingExpense,
-                printingExpense, insuranceExpense, musicalDirectorExpense, bankFeesExpense, ct);
+                printingExpense, insuranceExpense, musicalDirectorExpense, bankFeesExpense, organisations, ct);
         }
+
+        // Two cheques received today are posted after every deposit, so they wait in
+        // Undeposited Funds and the Banking screen has something to bank.
+        await _incomeEntryService.RecordIncomeAsync(new RecordIncomeRequest
+        {
+            Date = SeedCurrentDate, Amount = 250m, AccountId = grantsIncomeAccount.Id,
+            PaymentMethod = PaymentMethod.Check, Reference = "006021",
+            Description = "End-of-year donation", ExternalOrganisationId = organisations[BowlingClub]
+        }, ct);
+        await _incomeEntryService.RecordIncomeAsync(new RecordIncomeRequest
+        {
+            Date = SeedCurrentDate, Amount = 40m, AccountId = grantsIncomeAccount.Id,
+            PaymentMethod = PaymentMethod.Check, Reference = "118734",
+            Description = "Donation from a concert patron"
+        }, ct);
+
+        progress?.Report("Reconciling monthly bank statements…");
+        await SeedMonthlyReconciliationsAsync(bankAccount, ct);
+
+        // The printer closed down: archiving keeps its two years of linked history viewable
+        // from its History tab while hiding it from the register and the finance pickers.
+        await _organisationService.ArchiveAsync(organisations[MacleanPrinting], ct);
 
         progress?.Report("Seed complete!");
         _logger.LogInformation(
             "Debug data seed complete — {Active} active, {Inactive} inactive, {Archived} archived members, 2 years.",
             activeMembers.Count, inactiveMembers.Count, archivedMembers.Count);
+    }
+
+    // -------------------------------------------------------------------------
+    // Monthly bank reconciliations (issue #397)
+    // -------------------------------------------------------------------------
+
+    /// <summary>
+    /// Reconciles the bank account to every month end before the current month and finalises
+    /// each one, so Finance → Reconcile has a full history to open. Each statement balance is
+    /// the previous one plus the transactions it clears. Anything dated in a month's last two
+    /// days is still in transit and clears on the next month's statement, so most months show
+    /// an outstanding item or two. The current month is left unreconciled.
+    /// </summary>
+    private async Task SeedMonthlyReconciliationsAsync(Account bankAccount, CancellationToken ct)
+    {
+        var lastMonthEnd = Utc(SeedCurrentDate.Year, SeedCurrentDate.Month, 1).AddDays(-1);
+        var statementBalance = 0m;
+
+        for (var monthEnd = Utc(2025, 1, 31); monthEnd <= lastMonthEnd; monthEnd = monthEnd.AddDays(1).AddMonths(1).AddDays(-1))
+        {
+            var inTransitFrom = monthEnd.AddDays(-1);
+            var cleared = (await _glRepository.GetUnreconciledByAccountAsync(bankAccount.Id, monthEnd, ct))
+                .Where(t => t.Date < inTransitFrom)
+                .ToList();
+            statementBalance += cleared.Sum(t => t.DebitAmount - t.CreditAmount);
+
+            var draft = await _reconciliationService.StartDraftAsync(new StartReconciliationRequest
+            {
+                AccountId = bankAccount.Id,
+                StatementDate = monthEnd,
+                StatementClosingBalance = statementBalance,
+                Notes = $"Bank statement {monthEnd:MMMM yyyy}"
+            }, ct);
+
+            foreach (var transaction in cleared)
+                await _reconciliationService.ToggleClearAsync(draft.Id, transaction.Id, ct);
+
+            await _reconciliationService.FinaliseAsync(draft.Id, ct);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -515,17 +602,17 @@ public class DebugDataSeeder : IDebugDataSeeder
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// 90% of active members pay their annual subscription in cash by the 2nd week of
-    /// February; two members pay late in the year and two remain unpaid (exercises
-    /// aging/outstanding balance reporting). The same four members lag in both years.
-    /// Like attendance fees, the cash is handed over at a rehearsal and collected into
-    /// petty cash — it rides the same door-to-bank sweep as attendance fee cash rather
-    /// than being deposited on an arbitrary calendar date.
+    /// 90% of active members pay their annual subscription by the 2nd week of February; two
+    /// members pay late in the year and two remain unpaid (exercises aging/outstanding balance
+    /// reporting). The same four members lag in both years. Most pay cash at a rehearsal, which
+    /// goes into Petty Cash; one in five pays by cheque (held in Undeposited Funds until the next
+    /// rehearsal deposit) and a few pay by card or bank transfer, straight to the bank.
     /// </summary>
     private async Task SeedAnnualFeesAsync(
         int year,
         IReadOnlyList<Member> activeMembers,
         Account incomeAccount,
+        Account bankAccount,
         Settings settings,
         Random random,
         CancellationToken ct)
@@ -557,14 +644,24 @@ public class DebugDataSeeder : IDebugDataSeeder
             if (paymentDate > SeedCurrentDate)
                 continue; // the rehearsal night this payment would ride in on hasn't happened yet — stays outstanding
 
+            var method = (i % 10) switch
+            {
+                0 or 5 => PaymentMethod.Check,
+                3 => PaymentMethod.ElectronicTransfer,
+                7 => PaymentMethod.Card,
+                _ => PaymentMethod.Cash
+            };
+
             await _paymentService.RecordAsync(new RecordPaymentRequest
             {
                 MemberId = member.Id,
                 Date = paymentDate,
                 Amount = settings.AnnualFee,
-                PaymentMethod = PaymentMethod.Cash,
+                PaymentMethod = method,
+                BankAccountId = bankAccount.Id, // used for card and bank transfer only
+                Reference = method == PaymentMethod.Check ? $"{year % 100:00}{i:0000}" : null,
                 PaymentType = PaymentType.Annual,
-                Notes = $"{year} annual membership fee — paid in cash at rehearsal"
+                Notes = $"{year} annual membership fee — paid at rehearsal"
             }, ct);
         }
     }
@@ -649,16 +746,21 @@ public class DebugDataSeeder : IDebugDataSeeder
     /// One rehearsal per Monday across 40 term weeks — every one is put on the schedule, but
     /// attendance and door-cash banking are recorded only for those already held (dated on or
     /// before <see cref="SeedCurrentDate"/>). Attendance fees are collected at the door into
-    /// petty cash and, 2–3 days later, swept to the bank account above a small float retained
-    /// in the tin. The three most-recently-held 2026 rehearsals use a flat 65% per-member
+    /// petty cash. Every third rehearsal week, 2–3 days later, a deposit banks the cheques
+    /// waiting in Undeposited Funds plus the cash above a small float retained in the tin. One
+    /// 2025 deposit is reversed (a wrong slip total) and recorded again the next day. The
+    /// three most-recently-held 2026 rehearsals use a flat 65% per-member
     /// attendance chance — a recent turnout dip — instead of each member's usual 85–100%
-    /// profile rate.
+    /// profile rate. Each held rehearsal's door takings post as one cash receipt (issue #404);
+    /// every eighth one counted $2 short (posted to Bad Debt) and every thirteenth $1 over
+    /// (posted to <paramref name="takingsOverageAccount"/>), the rest exactly as due.
     /// </summary>
     private async Task SeedRehearsalsAsync(
         int year,
         IReadOnlyList<Member> activeMembers,
         IReadOnlyDictionary<Guid, double> attendanceProfile,
         Account bankAccount,
+        Account takingsOverageAccount,
         Random random,
         CancellationToken ct)
     {
@@ -691,25 +793,70 @@ public class DebugDataSeeder : IDebugDataSeeder
                 })
                 .ToList();
 
-            await _attendanceService.RecordBatchAsync(rehearsal.Id, items, ct);
+            await RecordAttendanceTakingsAsync(rehearsal.Id, items, i, takingsOverageAccount, ct);
 
-            var sweepDate = date.AddDays(random.Next(2, 4)); // 2 or 3 days later
-            var pettyCashBalance = await _glRepository.GetAccountBalanceAsync(SystemAccounts.CashId, sweepDate, ct);
-            if (pettyCashBalance > PettyCashFloat)
+            if (i % 3 != 2)
+                continue; // banking happens every third rehearsal week
+
+            var depositDate = date.AddDays(random.Next(2, 4)); // 2 or 3 days later
+            if (depositDate > SeedCurrentDate)
+                continue; // the banking run hasn't happened yet — the cheques and cash still wait
+
+            var cashAmount = Math.Max(0m, await _bankingService.GetCashAvailableAsync(depositDate, ct) - PettyCashFloat);
+            // Most deposits include a description, but occasionally test default description handling
+            var description = random.NextDouble() < 0.05 ? null : "Banking of rehearsal takings and cheques";
+            var deposit = await DepositAwaitingAsync(depositDate, bankAccount, cashAmount, description, ct);
+
+            if (deposit is not null && year == 2025 && i == 11)
             {
-                var depositAmount = Math.Round(pettyCashBalance - PettyCashFloat, 2);
-                // Most deposits include a description, but occasionally test default description handling
-                var shouldUseDefaultDescription = random.NextDouble() < 0.05; // 5% of deposits use default
-
-                await _bankDepositService.RecordDepositAsync(new RecordBankDepositRequest
-                {
-                    Date = sweepDate,
-                    Amount = depositAmount,
-                    ToAccountId = bankAccount.Id,
-                    Description = shouldUseDefaultDescription ? null : "Banking of rehearsal attendance fees"
-                }, ct);
+                await _bankingService.ReverseDepositAsync(deposit.Id, ct);
+                await DepositAwaitingAsync(depositDate.AddDays(1), bankAccount, cashAmount,
+                    "Banking of rehearsal takings and cheques — re-recorded after a wrong slip total", ct);
             }
         }
+    }
+
+    /// <summary>
+    /// Records one rehearsal's attendance, its door takings counted exactly as due except for
+    /// the occasional small shortfall or overage described on <see cref="SeedRehearsalsAsync"/>.
+    /// </summary>
+    private async Task RecordAttendanceTakingsAsync(
+        Guid rehearsalId, IReadOnlyList<AttendanceBatchItem> items, int index, Account overageAccount, CancellationToken ct)
+    {
+        var feesDue = await _attendanceService.GetFeeAmountAsync(ct) * items.Count(item => item.Attended && !item.MarkAsUnpaid);
+
+        AttendanceCashReceipt? receipt = null;
+        if (index % 8 == 4 && feesDue >= 2m)
+            receipt = new AttendanceCashReceipt { AmountReceived = feesDue - 2m, DifferenceAccountId = SystemAccounts.BadDebtId };
+        else if (index % 13 == 6 && feesDue > 0m)
+            receipt = new AttendanceCashReceipt { AmountReceived = feesDue + 1m, DifferenceAccountId = overageAccount.Id };
+
+        if (receipt is null)
+            await _attendanceService.RecordBatchAsync(rehearsalId, items, ct);
+        else
+            await _attendanceService.RecordBatchAsync(rehearsalId, items, receipt, ct);
+    }
+
+    /// <summary>
+    /// Banks every received item waiting on or before <paramref name="date"/> plus
+    /// <paramref name="cashAmount"/> of Petty Cash. Returns null when there is nothing to bank.
+    /// </summary>
+    private async Task<BankDeposit?> DepositAwaitingAsync(
+        DateTime date, Account bankAccount, decimal cashAmount, string? description, CancellationToken ct)
+    {
+        var overview = await _bankingService.GetOverviewAsync(ct);
+        var itemIds = overview.AwaitingItems.Where(item => item.ReceivedDate <= date).Select(item => item.Id).ToList();
+        if (itemIds.Count == 0 && cashAmount <= 0m)
+            return null;
+
+        return await _bankingService.RecordDepositAsync(new RecordDepositRequest
+        {
+            Date = date,
+            BankAccountId = bankAccount.Id,
+            ReceivedItemIds = itemIds,
+            CashAmount = cashAmount,
+            Description = description
+        }, ct);
     }
 
     // -------------------------------------------------------------------------
@@ -722,6 +869,7 @@ public class DebugDataSeeder : IDebugDataSeeder
         EventType eisteddfodType,
         Account eisteddfodEntryExpense,
         Account bankAccount,
+        IReadOnlyDictionary<string, Guid> organisations,
         CancellationToken ct)
     {
         var eventDate = GetEisteddfodDate(year);
@@ -749,8 +897,9 @@ public class DebugDataSeeder : IDebugDataSeeder
             Amount = 150m,
             BankAccountId = bankAccount.Id,
             ExpenseAccountId = eisteddfodEntryExpense.Id,
-            Payee = "Eisteddfod Committee",
-            Description = $"{year} Eisteddfod entry fee"
+            Payee = EisteddfodCommittee,
+            Description = $"{year} Eisteddfod entry fee",
+            ExternalOrganisationId = organisations[EisteddfodCommittee]
         }, ct);
     }
 
@@ -758,6 +907,10 @@ public class DebugDataSeeder : IDebugDataSeeder
     // Annual concert (Maclean Saturday / Yamba Sunday)
     // -------------------------------------------------------------------------
 
+    /// <summary>
+    /// A change float is withdrawn from the bank the day before the concert weekend, and the
+    /// Monday after it the float and both nights' cash takings are banked together.
+    /// </summary>
     private async Task SeedConcertsAsync(
         int year,
         IReadOnlyList<Member> activeMembers,
@@ -769,6 +922,18 @@ public class DebugDataSeeder : IDebugDataSeeder
         var (macleanDate, yambaDate) = GetConcertDates(year);
         var participationItems = activeMembers.Select(m => new ParticipationBatchItem { MemberId = m.Id, Participated = true }).ToList();
 
+        var floatDate = macleanDate.AddDays(-1);
+        if (floatDate <= SeedCurrentDate)
+        {
+            await _bankingService.RecordWithdrawalAsync(new RecordCashWithdrawalRequest
+            {
+                Date = floatDate,
+                BankAccountId = bankAccount.Id,
+                Amount = ConcertFloat,
+                Purpose = $"{year} concert change float"
+            }, ct);
+        }
+
         var macleanEvent = await _eventService.ScheduleAsync(new ScheduleEventRequest
         {
             Date = macleanDate,
@@ -777,7 +942,7 @@ public class DebugDataSeeder : IDebugDataSeeder
         }, ct);
         if (macleanDate <= SeedCurrentDate)
             await _eventService.RecordParticipationAsync(macleanEvent.Id, participationItems, ct);
-        await RecordConcertTicketIncomeAsync(macleanDate, 560m, "Maclean", concertIncomeAccount, bankAccount, ct);
+        var macleanCash = await RecordConcertTicketIncomeAsync(macleanDate, 560m, "Maclean", concertIncomeAccount, bankAccount, ct);
 
         var yambaEvent = await _eventService.ScheduleAsync(new ScheduleEventRequest
         {
@@ -787,15 +952,27 @@ public class DebugDataSeeder : IDebugDataSeeder
         }, ct);
         if (yambaDate <= SeedCurrentDate)
             await _eventService.RecordParticipationAsync(yambaEvent.Id, participationItems, ct);
-        await RecordConcertTicketIncomeAsync(yambaDate, 860m, "Yamba", concertIncomeAccount, bankAccount, ct);
+        var yambaCash = await RecordConcertTicketIncomeAsync(yambaDate, 860m, "Yamba", concertIncomeAccount, bankAccount, ct);
+
+        var bankingDate = yambaDate.AddDays(1);
+        if (bankingDate <= SeedCurrentDate)
+        {
+            // Capped at the cash available so a back-dated deposit can never overdraw Petty Cash (FR-010).
+            var cashAmount = Math.Min(ConcertFloat + macleanCash + yambaCash,
+                await _bankingService.GetCashAvailableAsync(bankingDate, ct));
+            await DepositAwaitingAsync(bankingDate, bankAccount, cashAmount, $"{year} concert takings and float", ct);
+        }
     }
 
-    /// <summary>Ticket sales are 70% cash (banked like attendance fees) and 30% direct EFTPOS.</summary>
-    private async Task RecordConcertTicketIncomeAsync(
+    /// <summary>
+    /// Ticket sales are 70% cash (into Petty Cash) and 30% direct EFTPOS. Returns the cash
+    /// takings, or zero when the concert hasn't happened yet.
+    /// </summary>
+    private async Task<decimal> RecordConcertTicketIncomeAsync(
         DateTime date, decimal totalSales, string location, Account concertIncomeAccount, Account bankAccount, CancellationToken ct)
     {
         if (date > SeedCurrentDate)
-            return; // concert hasn't happened yet — no ticket sales to record
+            return 0m; // concert hasn't happened yet — no ticket sales to record
 
         var cashAmount = Math.Round(totalSales * 0.7m, 2);
         var eftposAmount = totalSales - cashAmount;
@@ -813,16 +990,20 @@ public class DebugDataSeeder : IDebugDataSeeder
             Date = date,
             Amount = eftposAmount,
             AccountId = concertIncomeAccount.Id,
-            DepositAccountId = bankAccount.Id,
+            PaymentMethod = PaymentMethod.Card,
+            BankAccountId = bankAccount.Id,
             Description = $"{location} concert ticket sales — EFTPOS"
         }, ct);
+
+        return cashAmount;
     }
 
     // -------------------------------------------------------------------------
     // Raffle
     // -------------------------------------------------------------------------
 
-    private async Task SeedRaffleAsync(int year, Account raffleIncomeAccount, CancellationToken ct)
+    /// <summary>The raffle's cash ticket sales are banked in full on the Monday after the draw.</summary>
+    private async Task SeedRaffleAsync(int year, Account raffleIncomeAccount, Account bankAccount, CancellationToken ct)
     {
         var raffleDate = GetRaffleDate(year);
         if (raffleDate > SeedCurrentDate)
@@ -837,6 +1018,13 @@ public class DebugDataSeeder : IDebugDataSeeder
             AccountId = raffleIncomeAccount.Id,
             Description = $"{year} annual raffle ticket sales"
         }, ct);
+
+        var bankingDate = raffleDate.AddDays(2);
+        if (bankingDate <= SeedCurrentDate)
+        {
+            var cashAmount = Math.Min(amount, await _bankingService.GetCashAvailableAsync(bankingDate, ct));
+            await DepositAwaitingAsync(bankingDate, bankAccount, cashAmount, $"{year} raffle takings", ct);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -919,6 +1107,119 @@ public class DebugDataSeeder : IDebugDataSeeder
     }
 
     // -------------------------------------------------------------------------
+    // External organisations (spec 032)
+    // -------------------------------------------------------------------------
+
+    private const string CommunityHallCommittee = "Community Hall Committee";
+    private const string StageSupplies = "Clarence Valley Stage Supplies";
+    private const string ApraAmcos = "APRA AMCOS";
+    private const string SheetMusicPlus = "Sheet Music Plus";
+    private const string MacleanPrinting = "Maclean Printing Co";
+    private const string NfpInsurance = "NFP Insurance Australia";
+    private const string EisteddfodCommittee = "Eisteddfod Committee";
+    private const string ValleyCouncil = "Clarence Valley Council";
+    private const string BowlingClub = "Maclean Bowling Club";
+
+    /// <summary>
+    /// Seeds the organisation register (venues, suppliers, a licensing body, the council and a
+    /// sponsor) with their contacts, keyed by name so the expense and income seeders can link
+    /// entries to them. One contact is removed to exercise the soft-delete, and one organisation
+    /// ("Yamba Surf Club") has no financial history at all.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, Guid>> SeedOrganisationsAsync(CancellationToken ct)
+    {
+        var ids = new Dictionary<string, Guid>();
+
+        async Task<Guid> AddAsync(string name, string? address, string? email,
+            params (string Name, string? Role, string? Phone, string? Mobile, string? Email)[] contacts)
+        {
+            var organisation = await _organisationService.CreateAsync(
+                new SaveExternalOrganisationRequest { Name = name, Address = address, Email = email }, ct);
+            foreach (var c in contacts)
+            {
+                await _organisationContactService.AddAsync(organisation.Id, new SaveExternalOrganisationContactRequest
+                {
+                    Name = c.Name, Role = c.Role, Phone = c.Phone, Mobile = c.Mobile, Email = c.Email
+                }, ct);
+            }
+
+            ids[name] = organisation.Id;
+            return organisation.Id;
+        }
+
+        await AddAsync(CommunityHallCommittee, "12 River Street\nMaclean NSW 2463", "bookings@communityhall.example",
+            ("Margaret Lowe", "Bookings secretary", "02 6645 1234", "0412 345 678", "margaret@communityhall.example"),
+            ("Ken Walsh", "Caretaker", null, "0423 456 789", null));
+        await AddAsync(StageSupplies, "Unit 4, 88 Prince Street\nGrafton NSW 2460", "sales@cvstagesupplies.example",
+            ("Dean Foster", "Sales manager", "02 6642 9876", null, "dean@cvstagesupplies.example"));
+        await AddAsync(ApraAmcos, "16 Mountain Street\nUltimo NSW 2007", "licensing@apraamcos.example",
+            ("Licensing desk", "Community licences", "1300 852 388", null, null));
+        await AddAsync(SheetMusicPlus, null, "orders@sheetmusicplus.example");
+        await AddAsync(MacleanPrinting, "3 Wharf Street\nMaclean NSW 2463", "jobs@macleanprinting.example",
+            ("Tony Russo", "Owner", "02 6645 2211", "0433 221 100", "tony@macleanprinting.example"));
+        var insuranceId = await AddAsync(NfpInsurance, "Level 9, 1 Collins Street\nMelbourne VIC 3000", "claims@nfpinsurance.example",
+            ("Priya Nair", "Account manager", "03 9000 4455", "0400 112 233", "priya.nair@nfpinsurance.example"));
+        await AddAsync(EisteddfodCommittee, "PO Box 77\nMaclean NSW 2463", "entries@macleaneisteddfod.example",
+            ("Helen Brooks", "Entries secretary", null, "0455 667 788", "helen@macleaneisteddfod.example"));
+        await AddAsync(ValleyCouncil, "2 Prince Street\nGrafton NSW 2460", "council@clarence.example",
+            ("Sam Patel", "Community grants officer", "02 6643 0200", null, "grants@clarence.example"));
+        await AddAsync(BowlingClub, "Cnr Woodford & Grafton Streets\nMaclean NSW 2463", "manager@macleanbowls.example",
+            ("Rob Green", "Club manager", "02 6645 3300", "0466 778 899", "rob@macleanbowls.example"));
+        await AddAsync("Yamba Surf Club", "Marine Parade\nYamba NSW 2464", null,
+            ("Jess Carter", "Functions coordinator", null, "0477 889 900", "functions@yambasurf.example"));
+
+        // The insurer's previous broker moved on: removed, so hidden but kept in the data (FR-009).
+        var formerBroker = await _organisationContactService.AddAsync(insuranceId, new SaveExternalOrganisationContactRequest
+        {
+            Name = "Gary Holt", Role = "Broker (former)", Phone = "03 9000 4400"
+        }, ct);
+        await _organisationContactService.RemoveAsync(formerBroker.Id, ct);
+
+        return ids;
+    }
+
+    /// <summary>
+    /// A council community-arts grant each March (bank transfer) and a bowling-club concert
+    /// sponsorship each May (a cheque, banked on its own three days later), both linked income
+    /// entries, so organisations carry "Total received" history as well as "Total paid" across
+    /// both seeded years.
+    /// </summary>
+    private async Task SeedGrantsAndSponsorshipAsync(
+        int year, Account grantsIncomeAccount, Account bankAccount,
+        IReadOnlyDictionary<string, Guid> organisations, CancellationToken ct)
+    {
+        async Task ReceiveAsync(DateTime date, decimal amount, string organisation, string description,
+            PaymentMethod method, string? reference = null)
+        {
+            if (date > SeedCurrentDate)
+                return; // not received yet
+
+            await _incomeEntryService.RecordIncomeAsync(new RecordIncomeRequest
+            {
+                Date = date,
+                Amount = amount,
+                AccountId = grantsIncomeAccount.Id,
+                PaymentMethod = method,
+                BankAccountId = bankAccount.Id, // used for bank transfer only
+                Reference = reference,
+                Description = description,
+                ExternalOrganisationId = organisations[organisation]
+            }, ct);
+        }
+
+        await ReceiveAsync(Utc(year, 3, 16), year == 2025 ? 750m : 800m, ValleyCouncil, $"{year} community arts grant",
+            PaymentMethod.ElectronicTransfer);
+
+        var sponsorshipDate = Utc(year, 5, 12);
+        await ReceiveAsync(sponsorshipDate, 300m, BowlingClub, $"{year} concert sponsorship",
+            PaymentMethod.Check, year == 2025 ? "004417" : "005132");
+
+        var bankingDate = sponsorshipDate.AddDays(3);
+        if (bankingDate <= SeedCurrentDate)
+            await DepositAwaitingAsync(bankingDate, bankAccount, 0m, $"{year} sponsorship cheque", ct);
+    }
+
+    // -------------------------------------------------------------------------
     // Operating expenses
     // -------------------------------------------------------------------------
 
@@ -932,6 +1233,7 @@ public class DebugDataSeeder : IDebugDataSeeder
         Account insuranceExpense,
         Account musicalDirectorExpense,
         Account bankFeesExpense,
+        IReadOnlyDictionary<string, Guid> organisations,
         CancellationToken ct)
     {
         async Task PayAsync(DateTime date, decimal amount, Account account, string payee, string description)
@@ -939,6 +1241,8 @@ public class DebugDataSeeder : IDebugDataSeeder
             if (date > SeedCurrentDate)
                 return; // not paid yet
 
+            // A payee that is a registered organisation is linked to it (spec 032 FR-010); the
+            // bank and the musical director stay plain free-text payees, as unlinked entries.
             await _expensePaymentService.RecordExpenseAsync(new RecordExpenseRequest
             {
                 Date = date,
@@ -946,12 +1250,13 @@ public class DebugDataSeeder : IDebugDataSeeder
                 BankAccountId = bankAccount.Id,
                 ExpenseAccountId = account.Id,
                 Payee = payee,
-                Description = description
+                Description = description,
+                ExternalOrganisationId = organisations.TryGetValue(payee, out var organisationId) ? organisationId : null
             }, ct);
         }
 
         var termStarts = GetTermStartMondays(year);
-        for (var i = 0; i < termStarts.Count; i++)
+        for (var i = 0; i < termStarts.Length; i++)
             await PayAsync(termStarts[i].AddDays(-3), 150m, hallHireExpense, "Community Hall Committee", $"Term {i + 1} hall hire {year}");
 
         await PayAsync(Utc(year, 2, 15), 120m, costumesExpense, "Clarence Valley Stage Supplies", $"Costume repairs {year}");
@@ -989,7 +1294,7 @@ public class DebugDataSeeder : IDebugDataSeeder
     /// (each term run out to exactly 10 weekly rehearsals, with 1.5–2 week term breaks and
     /// a ~6-week end-of-year break).
     /// </summary>
-    private static IReadOnlyList<DateTime> GetTermStartMondays(int year) => year switch
+    private static DateTime[] GetTermStartMondays(int year) => year switch
     {
         2025 => (DateTime[])[Utc(2025, 2, 3), Utc(2025, 4, 28), Utc(2025, 7, 21), Utc(2025, 10, 13)],
         2026 => (DateTime[])[Utc(2026, 2, 2), Utc(2026, 4, 28), Utc(2026, 7, 21), Utc(2026, 10, 13)],

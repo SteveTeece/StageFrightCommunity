@@ -5,6 +5,7 @@ using NSubstitute;
 using StageFright.Core.Contracts;
 using StageFright.Core.Entities;
 using StageFright.Core.Enums;
+using StageFright.Core.Localization;
 using StageFright.Core.Modules.Finance;
 using StageFright.Core.Modules.Settings;
 using StageFright.UI.Pages.Setup.Tabs;
@@ -32,7 +33,7 @@ public class OpeningBalancesTabTests : LocalizedTestContext
             {
                 new()
                 {
-                    Id = ExistingAccountId, Name = "Cash on Hand", Type = AccountType.Asset,
+                    Id = ExistingAccountId, Name = "Petty Cash", Type = AccountType.Asset,
                     AccountNumber = "1100", IsSystem = true, IsBankAccount = true,
                     CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
                 }
@@ -53,7 +54,7 @@ public class OpeningBalancesTabTests : LocalizedTestContext
     {
         var cut = RenderTab();
 
-        Assert.Contains("Cash on Hand", cut.Markup);
+        Assert.Contains("Petty Cash", cut.Markup);
         Assert.Single(cut.FindAll(".opening-balance-amount"));
     }
 
@@ -63,19 +64,9 @@ public class OpeningBalancesTabTests : LocalizedTestContext
         var queued = new[] { new QueuedAccountRequest(Guid.NewGuid(), "Petty Cash", AccountType.Asset, true) };
         var cut = RenderTab(queued: queued);
 
-        Assert.Contains("Cash on Hand", cut.Markup);
+        Assert.Contains("Petty Cash", cut.Markup);
         Assert.Contains("Petty Cash", cut.Markup);
         Assert.Equal(2, cut.FindAll(".opening-balance-amount").Count);
-    }
-
-    [Fact]
-    public void NeverShowsAlreadyPostedWarning()
-    {
-        // ShowAlreadyPostedWarning is hard-wired to false — first-run setup can never have
-        // a prior OpeningBalance posting (research.md).
-        var cut = RenderTab();
-
-        Assert.Empty(cut.FindAll(".opening-balances-warning"));
     }
 
     [Fact]
@@ -85,7 +76,7 @@ public class OpeningBalancesTabTests : LocalizedTestContext
 
         cut.FindAll(".opening-balance-amount")[0].Change("-250");
 
-        Assert.Contains("-250.00", cut.Find(".opening-balances-plug").TextContent);
+        Assert.Equal(MoneyFormatter.Format(-250m), cut.Find(".opening-balances-plug").TextContent);
     }
 
     [Fact]
@@ -199,7 +190,7 @@ public class OpeningBalancesTabTests : LocalizedTestContext
         var cut = RenderTab(queued: queued,
             onChange: EventCallback.Factory.Create<RecordOpeningBalancesRequest>(this, r => reported = r));
 
-        cut.FindAll(".opening-balance-amount")[0].Change("1000"); // Cash on Hand
+        cut.FindAll(".opening-balance-amount")[0].Change("1000"); // Petty Cash
         cut.FindAll(".opening-balance-amount")[1].Change("200");  // Grant Income
         cut.Render(p => p.Add(x => x.QueuedAccounts, Array.Empty<QueuedAccountRequest>()));
         cut.Find("#ob-tab-as-at-date").Change("2025-07-01");

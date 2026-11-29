@@ -20,6 +20,7 @@ public class AttendanceServiceTests : TestBase
     private readonly IFeeRepository _feeRepo = Substitute.For<IFeeRepository>();
     private readonly IPaymentRepository _paymentRepo = Substitute.For<IPaymentRepository>();
     private readonly IGLRepository _glRepo = Substitute.For<IGLRepository>();
+    private readonly IJournalEntryRepository _journalRepo = Substitute.For<IJournalEntryRepository>();
     private readonly IAccountRepository _accountRepo = Substitute.For<IAccountRepository>();
     private readonly ISettingsRepository _settingsRepo = Substitute.For<ISettingsRepository>();
     private readonly IAuditTrailService _audit = Substitute.For<IAuditTrailService>();
@@ -83,6 +84,8 @@ public class AttendanceServiceTests : TestBase
             .Returns(ci => ci.ArgAt<Fee>(0));
         _paymentRepo.AddAsync(Arg.Any<Payment>(), Arg.Any<CancellationToken>())
             .Returns(ci => ci.ArgAt<Payment>(0));
+        _journalRepo.AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>())
+            .Returns(ci => ci.ArgAt<JournalEntry>(0));
     }
 
     private void SetSettings(bool isTaxApplicable, TaxCode? attendanceFeeTaxCode, decimal attendanceFee,
@@ -101,7 +104,7 @@ public class AttendanceServiceTests : TestBase
 
     private AttendanceService CreateService() =>
         new(_rehearsalRepo, _attendanceRepo, _memberRepo, _feeRepo, _paymentRepo,
-            _glRepo, _accountRepo, _settingsRepo, _audit, _unitOfWork, _rehearsalService, RealLocalizer.Instance);
+            _glRepo, _journalRepo, _accountRepo, _settingsRepo, _audit, _unitOfWork, _rehearsalService, RealLocalizer.Instance);
 
     // --- Attended + active + PaidAtCreation (default) ---
 
@@ -135,18 +138,22 @@ public class AttendanceServiceTests : TestBase
     }
 
     [Fact]
-    public async Task RecordBatch_ActiveMemberAttended_PaidAtCreation_CreatesGLPaymentPair()
+    public async Task RecordBatch_ActiveMemberAttended_PaidAtCreation_PostsCashReceipt()
     {
         var svc = CreateService();
         var items = new[] { new AttendanceBatchItem { MemberId = ActiveMemberId, Attended = true, MarkAsUnpaid = false } };
 
         await svc.RecordBatchAsync(RehearsalId, items, Ct);
 
-        // Payment: Debit Cash / Credit MemberReceivable
-        await _glRepo.Received().AddPairAsync(
-            Arg.Is<Transaction>(t => t!.DebitAmount > 0 && t.AccountId == CashAccountId),
-            Arg.Is<Transaction>(t => t!.CreditAmount > 0 && t.AccountId == MemberReceivableAccountId),
+        // Cash receipt (issue #404): Debit Petty Cash / Credit MemberReceivable, as one journal.
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Count == 2
+                && lines.Any(t => t.DebitAmount == 10m && t.AccountId == CashAccountId)
+                && lines.Any(t => t.CreditAmount == 10m && t.AccountId == MemberReceivableAccountId)
+                && lines.All(t => t.JournalEntryId != null)),
             Arg.Any<CancellationToken>());
+        await _glRepo.DidNotReceive().AddPairAsync(Arg.Any<Transaction>(), Arg.Any<Transaction>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -256,9 +263,11 @@ public class AttendanceServiceTests : TestBase
                 && lines.Any(t => t.CreditAmount == 10m && t.AccountId == IncomeAccountId)
                 && lines.Any(t => t.CreditAmount == 1m && t.AccountId == SystemAccounts.TaxCollectedId)),
             Arg.Any<CancellationToken>());
-        await _glRepo.Received().AddPairAsync(
-            Arg.Is<Transaction>(t => t!.DebitAmount == 11m && t.AccountId == CashAccountId),
-            Arg.Is<Transaction>(t => t!.CreditAmount == 11m && t.AccountId == MemberReceivableAccountId),
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Count == 2
+                && lines.Any(t => t.DebitAmount == 11m && t.AccountId == CashAccountId)
+                && lines.Any(t => t.CreditAmount == 11m && t.AccountId == MemberReceivableAccountId)),
             Arg.Any<CancellationToken>());
         await _paymentRepo.Received(1).AddAsync(
             Arg.Is<Payment>(p => p!.Amount == 11m),
@@ -467,6 +476,242 @@ public class AttendanceServiceTests : TestBase
     }
 
     // --- Helpers ---
+
+    // --- Single cash receipt with a confirmed amount (issue #404) ---
+
+    private static readonly Guid SecondMemberId = Guid.NewGuid();
+    private static readonly Guid ExpenseAccountId = Guid.NewGuid();
+
+    private void StubSecondMemberAndAccounts()
+    {
+        _memberRepo.GetByIdAsync(SecondMemberId, Arg.Any<CancellationToken>()).Returns(ActiveMember(SecondMemberId));
+        _accountRepo.GetAllAsync(Arg.Any<CancellationToken>()).Returns(new List<Account>
+        {
+            new() { Id = CashAccountId, Name = "Petty Cash", Type = AccountType.Asset, AccountNumber = "1100", IsSystem = true, IsBankAccount = true },
+            new() { Id = ExpenseAccountId, Name = "Sundry Expenses", Type = AccountType.Expense, AccountNumber = "6100" },
+            new() { Id = IncomeAccountId, Name = "Attendance Income", Type = AccountType.Income, AccountNumber = "4000" }
+        });
+    }
+
+    private static AttendanceBatchItem[] TwoPaidMembers() =>
+    [
+        new() { MemberId = ActiveMemberId, Attended = true, MarkAsUnpaid = false },
+        new() { MemberId = SecondMemberId, Attended = true, MarkAsUnpaid = false }
+    ];
+
+    [Fact]
+    public async Task Should_PostOneCashReceiptJournal_When_SeveralMembersPay()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        await svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(),
+            new AttendanceCashReceipt { AmountReceived = 20m }, Ct);
+
+        await _journalRepo.Received(1).AddAsync(
+            Arg.Is<JournalEntry>(j => j!.Type == JournalEntryType.AttendanceReceipt && j.Date == new DateTime(2026, 6, 1)),
+            Arg.Any<CancellationToken>());
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Count(t => t.AccountId == CashAccountId) == 1
+                && lines!.Single(t => t.AccountId == CashAccountId).DebitAmount == 20m
+                && lines!.Single(t => t.AccountId == CashAccountId).MemberId == null
+                && lines!.Count(t => t.AccountId == MemberReceivableAccountId && t.CreditAmount == 10m && t.PaymentId != null) == 2
+                && lines!.Count == 3),
+            Arg.Any<CancellationToken>());
+        await _paymentRepo.Received(2).AddAsync(Arg.Is<Payment>(p => p!.Amount == 10m), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_DebitTheDifferenceAccount_When_LessCashReceivedThanFeesDue()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        await svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(),
+            new AttendanceCashReceipt { AmountReceived = 15m, DifferenceAccountId = ExpenseAccountId }, Ct);
+
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Any(t => t.AccountId == CashAccountId && t.DebitAmount == 15m)
+                && lines!.Any(t => t.AccountId == ExpenseAccountId && t.DebitAmount == 5m && t.GLAccount == "6100")
+                && lines!.Sum(t => t.DebitAmount) == lines!.Sum(t => t.CreditAmount)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_CreditTheDifferenceAccount_When_MoreCashReceivedThanFeesDue()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        await svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(),
+            new AttendanceCashReceipt { AmountReceived = 22.50m, DifferenceAccountId = IncomeAccountId }, Ct);
+
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Any(t => t.AccountId == CashAccountId && t.DebitAmount == 22.50m)
+                && lines!.Any(t => t.AccountId == IncomeAccountId && t.CreditAmount == 2.50m && t.JournalEntryId != null)
+                && lines!.Sum(t => t.DebitAmount) == lines!.Sum(t => t.CreditAmount)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_PostNoCashLine_When_NoCashReceivedAtAll()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        await svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(),
+            new AttendanceCashReceipt { AmountReceived = 0m, DifferenceAccountId = ExpenseAccountId }, Ct);
+
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.All(t => t.AccountId != CashAccountId)
+                && lines!.Any(t => t.AccountId == ExpenseAccountId && t.DebitAmount == 20m)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_IgnoreTheDifferenceAccount_When_AmountMatchesFeesDue()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        await svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(),
+            new AttendanceCashReceipt { AmountReceived = 20m, DifferenceAccountId = ExpenseAccountId }, Ct);
+
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Any(t => t.AccountId == CashAccountId)
+                && lines!.All(t => t.AccountId != ExpenseAccountId)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_PostTheWholeAmountAsAnOverage_When_CashReceivedButNoFeePaid()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+        var items = new[] { new AttendanceBatchItem { MemberId = ActiveMemberId, Attended = true, MarkAsUnpaid = true } };
+
+        await svc.RecordBatchAsync(RehearsalId, items,
+            new AttendanceCashReceipt { AmountReceived = 4m, DifferenceAccountId = IncomeAccountId }, Ct);
+
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines =>
+                lines!.Count == 2
+                && lines!.Any(t => t.AccountId == CashAccountId && t.DebitAmount == 4m)
+                && lines!.Any(t => t.AccountId == IncomeAccountId && t.CreditAmount == 4m && t.FeeId == null)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_PostNoCashReceipt_When_NoFeePaidAndNoCashReceived()
+    {
+        var svc = CreateService();
+        var items = new[] { new AttendanceBatchItem { MemberId = ActiveMemberId, Attended = true, MarkAsUnpaid = true } };
+
+        await svc.RecordBatchAsync(RehearsalId, items, new AttendanceCashReceipt { AmountReceived = 0m }, Ct);
+
+        await _journalRepo.DidNotReceive().AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ThrowValidationException_When_AmountReceivedIsNegative()
+    {
+        var svc = CreateService();
+        var items = new[] { new AttendanceBatchItem { MemberId = ActiveMemberId, Attended = true } };
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() =>
+            svc.RecordBatchAsync(RehearsalId, items, new AttendanceCashReceipt { AmountReceived = -1m }, Ct));
+
+        Assert.Equal("The amount received cannot be negative.", ex.Message);
+        await _unitOfWork.DidNotReceive().ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ThrowValidationException_When_AmountDiffersAndNoDifferenceAccountChosen()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() =>
+            svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(), new AttendanceCashReceipt { AmountReceived = 18m }, Ct));
+
+        Assert.Equal("Choose an account for the difference between the fees due and the cash received.", ex.Message);
+        await _journalRepo.DidNotReceive().AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>());
+        await _attendanceRepo.DidNotReceive().AddBatchAsync(Arg.Any<IReadOnlyList<AttendanceRecord>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ThrowValidationException_When_DifferenceAccountIsNotIncomeOrExpense()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() =>
+            svc.RecordBatchAsync(RehearsalId, TwoPaidMembers(),
+                new AttendanceCashReceipt { AmountReceived = 18m, DifferenceAccountId = CashAccountId }, Ct));
+
+        Assert.Equal("The difference must be posted to an income or expense account.", ex.Message);
+        await _unitOfWork.DidNotReceive().ExecuteInTransactionAsync(Arg.Any<Func<CancellationToken, Task>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_ThrowValidationException_When_DifferenceAccountDoesNotExist()
+    {
+        var svc = CreateService();
+        var items = new[] { new AttendanceBatchItem { MemberId = ActiveMemberId, Attended = true } };
+
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            svc.RecordBatchAsync(RehearsalId, items,
+                new AttendanceCashReceipt { AmountReceived = 5m, DifferenceAccountId = Guid.NewGuid() }, Ct));
+    }
+
+    [Fact]
+    public async Task Should_ReturnTheGrossFee_When_FeeIsTaxableUnderExclusiveMode()
+    {
+        SetSettings(isTaxApplicable: true, attendanceFeeTaxCode: TaxCode.Taxable, attendanceFee: 10m,
+            taxEntryMode: TaxEntryMode.Exclusive);
+        var svc = CreateService();
+
+        var amount = await svc.GetFeeAmountAsync(Ct);
+
+        Assert.Equal(11m, amount);
+    }
+
+    [Fact]
+    public async Task Should_ReturnTheConfiguredFee_When_FeeIsNotTaxable()
+    {
+        var svc = CreateService();
+
+        var amount = await svc.GetFeeAmountAsync(Ct);
+
+        Assert.Equal(10m, amount);
+    }
+
+    [Fact]
+    public async Task Should_ReturnZeroFee_When_SettingsNotConfigured()
+    {
+        _settingsRepo.GetAsync(Arg.Any<CancellationToken>()).Returns((Settings?)null);
+        var svc = CreateService();
+
+        var amount = await svc.GetFeeAmountAsync(Ct);
+
+        Assert.Equal(0m, amount);
+    }
+
+    [Fact]
+    public async Task Should_ReturnOnlyIncomeAndExpenseAccountsInNumberOrder_When_DifferenceAccountsRequested()
+    {
+        StubSecondMemberAndAccounts();
+        var svc = CreateService();
+
+        var accounts = await svc.GetDifferenceAccountsAsync(Ct);
+
+        Assert.Equal(["4000", "6100"], accounts.Select(a => a.AccountNumber));
+    }
 
     private static Member ActiveMember(Guid id) => new()
     {

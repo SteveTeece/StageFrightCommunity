@@ -49,7 +49,7 @@
                                 <div class="col-md-4">
                                     <label class="form-label" for="expenseAmount">@AmountLabel <span aria-hidden="true">*</span></label>
                                     <div class="input-group input-group-sm @(_errors.ContainsKey("Amount") ? "has-validation" : "")">
-                                        <span class="input-group-text">@System.Globalization.CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol</span>
+                                        <span class="input-group-text">@MoneyFormatter.Symbol</span>
                                         <InputNumber id="expenseAmount"
                                                      class="@(_errors.ContainsKey("Amount") ? "form-control is-invalid" : "form-control")"
                                                      @bind-Value="_form.Amount"
@@ -110,6 +110,19 @@
                                         }
                                     </div>
                                 }
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="expenseOrganisation">@L["Finance_Organisation_Label"]</label>
+                                    <InputSelect id="expenseOrganisation" class="form-select form-select-sm"
+                                                 @bind-Value="_form.ExternalOrganisationId"
+                                                 @bind-Value:after="OnOrganisationChanged">
+                                        <option value="">@L["Finance_Organisation_None"]</option>
+                                        @foreach (var organisation in _organisations)
+                                        {
+                                            <option value="@organisation.Id">@organisation.Name</option>
+                                        }
+                                    </InputSelect>
+                                </div>
 
                                 <div class="col-md-8">
                                     <label class="form-label" for="payee">@L["Finance_Expense_PayeeLabel"]</label>

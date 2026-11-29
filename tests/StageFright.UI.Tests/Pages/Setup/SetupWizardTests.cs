@@ -26,12 +26,15 @@ public class SetupWizardTests : LocalizedTestContext
     private readonly ISetupService _setupService = Substitute.For<ISetupService>();
     private readonly IAccountService _accountService = Substitute.For<IAccountService>();
     private readonly IOpeningBalanceService _openingBalanceService = Substitute.For<IOpeningBalanceService>();
+    private readonly ICommitteeOfficeHolderTypeService _officeHolderTypeService = Substitute.For<ICommitteeOfficeHolderTypeService>();
 
     public SetupWizardTests()
     {
         Services.AddSingleton(_setupService);
         Services.AddSingleton(_accountService);
         Services.AddSingleton(_openingBalanceService);
+        Services.AddSingleton(_officeHolderTypeService);
+        _officeHolderTypeService.GetActiveAsync(Arg.Any<CancellationToken>()).Returns(new List<CommitteeOfficeHolderType>());
         _setupService.InitializeAsync(Arg.Any<SetupRequest>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
         _accountService.GetAllAsync(Arg.Any<CancellationToken>()).Returns(new List<Account>());
@@ -373,15 +376,17 @@ public class SetupWizardTests : LocalizedTestContext
     }
 
     [Fact]
-    public async Task Finish_Blocked_When_NoBalanceEntered()
+    public async Task Should_FinishWithNoOpeningBalances_When_NoBalanceEntered()
     {
+        // Issue #398: no balance entered is a valid Finish — SetupService records them as zero.
         var cut = Render<SetupWizard>();
         AdvanceToReview(cut);
 
         await cut.Find("form").SubmitAsync();
 
-        Assert.Contains("opening balance", cut.Markup, StringComparison.OrdinalIgnoreCase);
-        await _setupService.DidNotReceive().InitializeAsync(Arg.Any<SetupRequest>(), Arg.Any<CancellationToken>());
+        await _setupService.Received(1).InitializeAsync(
+            Arg.Is<SetupRequest>(r => r!.QueuedOpeningBalances!.Count == 0 && !r.OpeningBalancesFromSampleData),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -391,7 +396,7 @@ public class SetupWizardTests : LocalizedTestContext
         var cashId = Guid.NewGuid();
         _openingBalanceService.GetOpeningBalanceAccountsAsync(Arg.Any<CancellationToken>()).Returns(new List<Account>
         {
-            new() { Id = cashId, Name = "Cash on Hand", AccountNumber = "1100", Type = Core.Enums.AccountType.Asset }
+            new() { Id = cashId, Name = "Petty Cash", AccountNumber = "1100", Type = Core.Enums.AccountType.Asset }
         });
         var cut = Render<SetupWizard>();
         AdvanceFromOrganisationSettings(cut); // -> Chart of Accounts
@@ -420,7 +425,7 @@ public class SetupWizardTests : LocalizedTestContext
         var cashId = Guid.NewGuid();
         _openingBalanceService.GetOpeningBalanceAccountsAsync(Arg.Any<CancellationToken>()).Returns(new List<Account>
         {
-            new() { Id = cashId, Name = "Cash on Hand", AccountNumber = "1100", Type = Core.Enums.AccountType.Asset }
+            new() { Id = cashId, Name = "Petty Cash", AccountNumber = "1100", Type = Core.Enums.AccountType.Asset }
         });
         var cut = Render<SetupWizard>();
         AdvanceFromOrganisationSettings(cut); // -> Chart of Accounts

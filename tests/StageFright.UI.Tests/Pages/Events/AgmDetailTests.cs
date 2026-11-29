@@ -465,4 +465,32 @@ public class AgmDetailTests : LocalizedTestContext
         var nav = Services.GetRequiredService<NavigationManager>();
         Assert.EndsWith("/events/agm", nav.Uri);
     }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowOneBackToAgmsLink_When_AgmLoaded()
+    {
+        _agmService.GetByIdAsync(AgmId, Arg.Any<CancellationToken>()).Returns(MakeAgm());
+        _attendanceRepository.GetByAgmAsync(AgmId, Arg.Any<CancellationToken>()).Returns(new List<AgmAttendanceRecord>());
+        _committeeService.GetByAgmAsync(AgmId, Arg.Any<CancellationToken>()).Returns(new List<CommitteePositionRecord>());
+
+        var cut = Render<AgmDetail>(p => p.Add(x => x.Id, AgmId));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events/agm", back.GetAttribute("href"));
+        Assert.Equal("Back to AGMs", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToAgmsLink_When_AgmNotFound()
+    {
+        _agmService.GetByIdAsync(AgmId, Arg.Any<CancellationToken>()).Returns((AnnualGeneralMeeting?)null);
+
+        var cut = Render<AgmDetail>(p => p.Add(x => x.Id, AgmId));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events/agm", back.GetAttribute("href"));
+        Assert.Equal("Back to AGMs", back.TextContent.Trim());
+    }
 }
