@@ -190,4 +190,34 @@ public class MemberDetailTests : LocalizedTestContext
         Assert.Contains(_currentYear.ToString(), strong.TextContent);
         Assert.Contains("President", strong.TextContent);
     }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackToMembersLinkAboveHeading_When_MemberLoaded()
+    {
+        _committeeService.GetHistoryAsync(_memberId, Arg.Any<CancellationToken>())
+            .Returns(new List<CommitteePositionRecord>());
+
+        var cut = Render<MemberDetail>(p => p.Add(m => m.Id, _memberId));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/members", back.GetAttribute("href"));
+        Assert.Equal("Back to Members", back.TextContent.Trim());
+        Assert.True(cut.Markup.IndexOf("back-button", StringComparison.Ordinal)
+                    < cut.Markup.IndexOf("<h1", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Should_ShowBackToMembersLink_When_MemberNotFound()
+    {
+        _memberService.GetByIdAsync(_memberId, Arg.Any<CancellationToken>()).Returns((Member?)null);
+
+        var cut = Render<MemberDetail>(p => p.Add(m => m.Id, _memberId));
+
+        Assert.Contains("Member not found.", cut.Markup);
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/members", back.GetAttribute("href"));
+        Assert.Equal("Back to Members", back.TextContent.Trim());
+    }
 }

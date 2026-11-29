@@ -233,4 +233,26 @@ public class OrganisationContactsTests : LocalizedTestContext
 
         Assert.Empty(cut.FindComponents<ContactEditor>());
     }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_OrganisationLoaded()
+    {
+        var cut = RenderContacts();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_IdIsUnknown()
+    {
+        var cut = Render<OrganisationContacts>(p => p.Add(c => c.Id, Guid.NewGuid()));
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
 }

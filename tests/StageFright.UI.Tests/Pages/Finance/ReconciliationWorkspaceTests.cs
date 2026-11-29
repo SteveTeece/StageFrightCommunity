@@ -370,4 +370,43 @@ public class ReconciliationWorkspaceTests : LocalizedTestContext
         Description = debit != 0m ? "Deposit" : "Payment",
         CreatedAt = DateTime.UtcNow
     };
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowOneBackToReconciliationsLink_When_DraftLoads()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 100m));
+
+        var cut = RenderWorkspace();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/finance/reconciliation", back.GetAttribute("href"));
+        Assert.Equal("Back to Reconciliations", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowOneBackToReconciliationsLink_When_ReconciliationIsFinalised()
+    {
+        SetupWorkspace(MakeView(statementClosing: 150m, clearedDebit: 150m, status: ReconciliationStatus.Finalised));
+
+        var cut = RenderWorkspace();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/finance/reconciliation", back.GetAttribute("href"));
+        Assert.Equal("Back to Reconciliations", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToReconciliationsLink_When_LoadingFails()
+    {
+        _service.GetWorkspaceAsync(ReconciliationId, Arg.Any<CancellationToken>())
+            .Returns<Task<ReconciliationWorkspaceView>>(_ => throw new InvalidOperationException("boom"));
+
+        var cut = RenderWorkspace();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/finance/reconciliation", back.GetAttribute("href"));
+        Assert.Equal("Back to Reconciliations", back.TextContent.Trim());
+    }
 }

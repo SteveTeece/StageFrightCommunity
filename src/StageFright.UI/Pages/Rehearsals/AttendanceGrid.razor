@@ -2,6 +2,11 @@
 
 <PageTitle>@PageTitleText()</PageTitle>
 
+@if (ShowBackButton)
+{
+    <BackButton Href="/rehearsals" Text="@L["Rehearsals_Attendance_BackButton"].Value" />
+}
+
 <div class="page-header mb-2">
     <h1 class="h3">@HeadingText()</h1>
     @if (_rehearsal is not null)
@@ -17,7 +22,6 @@
 else if (!string.IsNullOrEmpty(_errorMessage) && _rehearsal is null)
 {
     <div class="alert alert-danger py-1 mb-2 small" role="alert">@_errorMessage</div>
-    <a href="/rehearsals" class="btn btn-outline-secondary btn-sm">@L["Rehearsals_Attendance_BackButton"]</a>
 }
 else if (_alreadyRecorded)
 {
@@ -64,14 +68,12 @@ else if (_alreadyRecorded)
         </RadzenDataGrid>
     }
 
-    <a href="/rehearsals" class="btn btn-outline-secondary btn-sm mt-2">@L["Rehearsals_Attendance_BackButton"]</a>
 }
 else if (_isFutureDate)
 {
     <div class="alert alert-info py-1 mb-2 small" role="alert">
         @FutureNoticeText()
     </div>
-    <a href="/rehearsals" class="btn btn-outline-secondary btn-sm">@L["Rehearsals_Attendance_BackButton"]</a>
 }
 else
 {

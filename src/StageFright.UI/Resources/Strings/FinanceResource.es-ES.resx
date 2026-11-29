@@ -216,7 +216,7 @@
   <data name="Finance_Reconciliation_NoTransactions" xml:space="preserve"><value>No hay transacciones en esta cuenta hasta la fecha del extracto.</value><comment>Shown when there are no transactions to reconcile.</comment></data>
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>Finalizar</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>Eliminar borrador</value><comment>Button that deletes the draft reconciliation.</comment></data>
-  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Atrás</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>Volver a conciliaciones</value><comment>Link at the top of the reconciliation workspace back to the reconciliation list.</comment></data>
   <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>Conciliación finalizada</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
   <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>¿Desea imprimir ahora el informe de conciliación? Puede volver a imprimirlo en cualquier momento desde esta pantalla.</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
   <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>Imprimir informe</value><comment>Popup button that prints the reconciliation report.</comment></data>

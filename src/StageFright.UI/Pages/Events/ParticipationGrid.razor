@@ -2,6 +2,11 @@
 
 <PageTitle>@L["Events_Participation_PageTitle"]</PageTitle>
 
+@if (ShowBackButton)
+{
+    <BackButton Href="/events" Text="@L["Events_Participation_BackButton"].Value" />
+}
+
 <div class="page-header mb-2">
     <h1 class="h3">@L["Events_Participation_Heading"]</h1>
     @if (_event is not null)
@@ -15,14 +20,12 @@
     <div class="alert alert-info py-1 mb-2 small" role="alert">
         @L["Events_Participation_AlreadyRecordedNotice"]
     </div>
-    <a href="/events" class="btn btn-outline-secondary btn-sm">@L["Events_Participation_BackButton"]</a>
 }
 else if (_isFutureDate)
 {
     <div class="alert alert-info py-1 mb-2 small" role="alert">
         @FutureNoticeText()
     </div>
-    <a href="/events" class="btn btn-outline-secondary btn-sm">@L["Events_Participation_BackButton"]</a>
 }
 else if (_loading)
 {

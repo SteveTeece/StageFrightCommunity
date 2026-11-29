@@ -150,4 +150,40 @@ public class OrganisationHistoryPageTests : LocalizedTestContext
         Assert.Equal(L["Organisations_Error_Unexpected"].Value, cut.Find("#organisationHistoryError").TextContent.Trim());
         Assert.Empty(cut.FindAll("#totalPaid"));
     }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_OrganisationLoaded()
+    {
+        var cut = RenderHistory();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_OrganisationUnknown()
+    {
+        _organisations.GetByIdAsync(_id, Arg.Any<CancellationToken>()).Returns((ExternalOrganisation?)null);
+
+        var cut = RenderHistory();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackToOrganisationsLink_When_HistoryLoadFails()
+    {
+        _history.GetHistoryAsync(_id, Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
+
+        var cut = RenderHistory();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/organisations", back.GetAttribute("href"));
+        Assert.Equal("Back to Organisations", back.TextContent.Trim());
+    }
 }

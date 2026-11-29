@@ -268,7 +268,7 @@ public class DepositDetailPageTests : LocalizedTestContext
         var cut = RenderPage();
 
         Assert.Equal("That deposit could not be found.", cut.Find("#depositNotFound").TextContent);
-        Assert.Equal("/finance/banking", cut.Find("#backToBanking").GetAttribute("href"));
+        Assert.Equal("/finance/banking", cut.Find("a.back-button").GetAttribute("href"));
     }
 
     [Fact]
@@ -281,5 +281,17 @@ public class DepositDetailPageTests : LocalizedTestContext
 
         Assert.Equal("Failed to load banking: disk unavailable", cut.Find("[role=alert]").TextContent.Trim());
         Assert.Empty(cut.FindAll("#depositNotFound"));
+    }
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowOneBackToBankingLink_When_DepositOpened()
+    {
+        var cut = RenderPage();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/finance/banking", back.GetAttribute("href"));
+        Assert.Equal("Back to Banking", back.TextContent.Trim());
     }
 }

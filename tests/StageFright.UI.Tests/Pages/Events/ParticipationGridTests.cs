@@ -248,4 +248,53 @@ public class ParticipationGridTests : LocalizedTestContext
         Status = MemberStatus.Active, ActivateDate = DateTime.UtcNow.Date,
         JoinDate = DateTime.UtcNow, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
     };
+
+    // --- Back to the list (issue #402) ---
+
+    [Fact]
+    public void Should_ShowBackLink_When_EventAlreadyRecorded()
+    {
+        _eventService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Event> { LockedEvent });
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackLink_When_EventDateInFuture()
+    {
+        _eventService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Event> { FutureEvent });
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_ShowBackLink_When_EventNotFound()
+    {
+        _eventService.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Event> {});
+
+        var cut = RenderWithId();
+
+        var back = Assert.Single(cut.FindAll("a.back-button"));
+        Assert.Equal("/events", back.GetAttribute("href"));
+        Assert.Equal("Back to Events", back.TextContent.Trim());
+    }
+
+    [Fact]
+    public void Should_HideBackLink_When_InEntryMode()
+    {
+        var cut = RenderWithId();
+
+        Assert.Empty(cut.FindAll("a.back-button"));
+    }
 }

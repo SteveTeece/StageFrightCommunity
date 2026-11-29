@@ -192,6 +192,7 @@
     <value>Member not found.</value>
     <comment>Shown when the requested member id does not exist.</comment>
   </data>
+  <data name="Members_Detail_BackButton" xml:space="preserve"><value>Back to Members</value><comment>Link at the top of the member detail page back to the Members list.</comment></data>
   <data name="Members_Detail_InactivateButton" xml:space="preserve">
     <value>Inactivate</value>
     <comment>Button that sets an active member to inactive.</comment>
