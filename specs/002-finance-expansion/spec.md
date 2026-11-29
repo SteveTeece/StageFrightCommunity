@@ -45,7 +45,8 @@ As a treasurer, I reconcile each bank account to its statement by ticking off tr
 **Acceptance scenarios**:
 1. **Given** a bank account with unreconciled transactions, **When** I start a reconciliation, **Then** opening balance snapshots the previous finalised rec's closing balance (else 0) and unreconciled transactions are listed.
 2. **Given** a draft with |difference| > 0.005, **When** I try to finalise, **Then** it is blocked; at ≤ 0.005 finalise succeeds and the rec becomes immutable (ReconciliationException on mutation).
-3. **Given** a finalised reconciliation, **When** I run the Bank Reconciliation report, **Then** it shows cleared payments/deposits, unpresented items ≤ statement date, and a $0.00 difference footer.
+3. **Given** any reconciliation, including a past one, **When** I press Print on its reconciliation screen, **Then** the Bank Reconciliation report for that reconciliation opens as a PDF, with its figures as at its statement date: items a later reconciliation cleared still show as outstanding, and the difference is $0.00. The report is not on the Reports menu.
+4. **Given** a balanced draft, **When** I finalise it, **Then** a popup asks whether to print the reconciliation report now; *Print report* opens it, *Not now* closes the popup without printing.
 
 ### User Story 4 — GST & BAS (Priority: P4)
 
@@ -61,13 +62,13 @@ As a treasurer of a GST-registered NFP, I toggle GST on, choose per-fee-type GST
 
 ### User Story 5 — AU statements & reports (Priority: P5)
 
-As a treasurer, I produce a Statement of Financial Position (balance sheet), a Statement of Income & Expenditure with financial-year presets and prior-year comparison, and a General Ledger detail report, aligned to a configurable FY start month (default July).
+As a treasurer, I produce a Statement of Financial Position (balance sheet), a Profit & Loss report (originally titled "Statement of Income & Expenditure") with financial-year presets and prior-year comparison, and a General Ledger detail report, aligned to a configurable FY start month (default July).
 
-**Independent test**: On a fixture ledger (incl. legacy pre-migration rows), Balance Sheet balances (Assets = Liabilities + Equity incl. computed Accumulated Surplus); Income & Expenditure honours FY presets and comparison column; GL report shows opening balance, running balance, closing balance per account.
+**Independent test**: On a fixture ledger (incl. legacy pre-migration rows), Balance Sheet balances (Assets = Liabilities + Equity incl. computed Accumulated Surplus); Profit & Loss honours FY presets and comparison column; GL report shows opening balance, running balance, closing balance per account.
 
 **Acceptance scenarios**:
 1. **Given** any as-at date, **When** I run the Balance Sheet, **Then** Assets/Liabilities/Equity sections derive from inception-to-date AccountId balances, Equity includes computed Accumulated Surplus, and the footer asserts A = L + E.
-2. **Given** FY start month July, **When** I pick "Last FY", **Then** the Income & Expenditure covers 1 Jul–30 Jun of the prior FY with surplus/(deficit) total; a non-default start month shifts boundaries accordingly.
+2. **Given** FY start month July, **When** I pick "Last FY", **Then** the Profit & Loss covers 1 Jul–30 Jun of the prior FY with a Net Profit/(Net Loss) total; a non-default start month shifts boundaries accordingly.
 3. **Given** an account with activity, **When** I run the General Ledger report for a range, **Then** its section shows opening balance, dated lines with running balance, and closing balance.
 
 ## Requirements
@@ -78,10 +79,10 @@ As a treasurer, I produce a Statement of Financial Position (balance sheet), a S
 - **FR-103**: All aggregation keys on `AccountId`; historical `Transaction.GLAccount` strings are posting-time snapshots and are never updated.
 - **FR-104**: `SystemAccounts` static class is the single source of well-known account GUIDs/numbers.
 - **FR-105**: Immutable `JournalEntry` header (`Income, ExpensePayment, Transfer, GeneralJournal, OpeningBalance`); `Transaction.JournalEntryId` nullable FK; `IGLRepository.AddBalancedSetAsync` enforces ≥2 lines, one non-zero side each, Σdebits = Σcredits else `GLBalanceException`; `AddPairAsync` delegates to it.
-- **FR-106**: Expense payment, account transfer (both ends IsBankAccount, from≠to), general journal (Member Receivable blocked), opening balances (plug to 3100; excludes 1200 and GST accounts; warns on rerun) — all inside `IUnitOfWork.ExecuteInTransactionAsync`, audit-logged, `ValidationException` on bad input.
+- **FR-106**: Expense payment, account transfer (both ends IsBankAccount, from≠to), general journal (Member Receivable blocked), opening balances (plug to 3100; excludes 1200 and GST accounts; ~~warns on rerun~~ — superseded by issue #398: recorded once, at first-run setup — as zero when none are entered — then locked; Finance → Opening Balances shows them read-only and corrections are journal entries) — all inside `IUnitOfWork.ExecuteInTransactionAsync`, audit-logged, `ValidationException` on bad input.
 - **FR-107**: `BankReconciliation` (Draft/Finalised; finalised immutable via `ReconciliationException`; drafts soft-deletable; one draft per account) + `ReconciliationLine` (unique per rec+transaction; a transaction cleared by at most one non-deleted rec). Difference = StatementClosingBalance − (OpeningBalance + Σcleared debits − Σcleared credits); finalise gated |diff| ≤ 0.005. Data model accommodates future CSV statement import without rework.
 - **FR-108**: GST: `GstCode { Gst, GstFree, InputTaxed, BasExcluded }` nullable on Transaction and Fee; statutory rate constants (0.10 / divisor 11); `GstCalculator.SplitInclusive` rounds AwayFromZero; Settings `IsGstRegistered`, `AnnualFeeGstCode`, `AttendanceFeeGstCode` (default GstFree); accrual-basis recognition; payment FIFO allocation unchanged.
-- **FR-109**: Reports: Bank Reconciliation, BAS Summary, Balance Sheet ("Statement of Financial Position"), Income Statement retitled "Statement of Income & Expenditure" with FY presets + comparison, General Ledger — all via the existing `IReportProvider` → `ReportData` pipeline.
+- **FR-109**: Reports: BAS Summary, Balance Sheet ("Statement of Financial Position"), Profit & Loss (the Income Statement, first retitled "Statement of Income & Expenditure", now "Profit & Loss", totalling Net Profit/(Net Loss)) with FY presets + comparison, General Ledger — all on the Reports menu via the existing `IReportProvider` → `ReportData` pipeline. The Bank Reconciliation report is printed from the reconciliation screen instead (see User Story 3).
 - **FR-110**: Settings gains `FinancialYearStartMonth` (default 7); Settings → Categories tab is retired; `/finance/accounts` is the single CoA surface; `ShellLayout` renders `MenuItem.SubItems` as expandable groups with auto-expand on active child route.
 
 ### Non-functional / constraints (CLAUDE.md non-negotiables)

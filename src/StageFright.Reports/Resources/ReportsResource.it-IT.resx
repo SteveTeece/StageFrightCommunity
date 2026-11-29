@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>Vacante</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>Membri del comitato</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>in carica</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Prospetto dei ricavi e dei costi</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Conto economico</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>Periodo</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>Da (periodo personalizzato)</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>A (periodo personalizzato)</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Periodo precedente</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Totale ricavi</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Totale costi</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Avanzo</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Disavanzo)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Utile netto</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Perdita netta)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Bilancio di verifica</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Totali</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Verifica del saldo del libro mastro non riuscita: il totale dare ({Debits}) non è uguale al totale avere ({Credits}). Qualsiasi differenza è un errore: il bilancio di verifica non può essere generato finché il libro mastro non è in pareggio.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>
@@ -81,8 +81,6 @@
   <data name="Reports_BalanceSheet_TotalLiabilitiesPlusEquity" xml:space="preserve"><value>Totale passività + patrimonio netto</value></data>
   <data name="Reports_BalanceSheet_OutOfBalance" xml:space="preserve"><value>Sbilancio di</value><comment>Label on the explicit out-of-balance line appended when total assets do not equal total liabilities plus equity (FR-010). The adjacent cell shows the signed difference.</comment></data>
   <data name="Reports_BankReconciliation_Name" xml:space="preserve"><value>Riconciliazione bancaria</value></data>
-  <data name="Reports_BankReconciliation_SubTitle" xml:space="preserve"><value>Riconciliazione più recente per conto, generata il {Date}</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
-  <data name="Reports_BankReconciliation_SubTitleNone" xml:space="preserve"><value>Nessuna riconciliazione registrata.</value></data>
   <data name="Reports_BankReconciliation_DepositColumn" xml:space="preserve"><value>Versamento</value></data>
   <data name="Reports_BankReconciliation_PaymentColumn" xml:space="preserve"><value>Pagamento</value></data>
   <data name="Reports_BankReconciliation_AccountHeader" xml:space="preserve"><value>{Account} ({Number}) — estratto conto al {StatementDate} [{Status}]</value><comment>{Account} account name, {Number} account number, {StatementDate} formatted 'd MMMM yyyy', {Status} localised reconciliation status.</comment></data>
@@ -144,4 +142,20 @@
   <data name="Reports_EventSheet_ParticipatedColumn" xml:space="preserve"><value>Ha partecipato</value></data>
   <data name="Reports_AgmSheet_Title" xml:space="preserve"><value>Report presenze assemblea generale</value></data>
   <data name="Reports_AgmSheet_AttendedColumn" xml:space="preserve"><value>Presente</value></data>
+  <data name="Reports_BankDeposits_Name" xml:space="preserve"><value>Versamenti bancari</value></data>
+  <data name="Reports_BankDeposits_SubTitle" xml:space="preserve"><value>Tutti i versamenti, dal più recente, generato il {Date}</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
+  <data name="Reports_BankDeposits_SubTitleNone" xml:space="preserve"><value>Non è stato registrato alcun versamento.</value></data>
+  <data name="Reports_BankDeposits_BankAccountColumn" xml:space="preserve"><value>Conto bancario</value></data>
+  <data name="Reports_BankDeposits_StatusColumn" xml:space="preserve"><value>Stato</value></data>
+  <data name="Reports_BankDeposits_TotalColumn" xml:space="preserve"><value>Totale del versamento</value></data>
+  <data name="Reports_BankDeposits_Status_Recorded" xml:space="preserve"><value>Registrato</value></data>
+  <data name="Reports_BankDeposits_Status_Reversed" xml:space="preserve"><value>Stornato</value></data>
+  <data name="Reports_BankDeposit_Title" xml:space="preserve"><value>Versamento bancario</value></data>
+  <data name="Reports_BankDeposit_SubTitle" xml:space="preserve"><value>{Description} — versato il {Date} su {BankAccount} ({Status})</value><comment>{Description} deposit description (user data), {Date} deposit date formatted 'd MMMM yyyy', {BankAccount} bank account name (user data), {Status} Recorded/Reversed.</comment></data>
+  <data name="Reports_BankDeposit_ReceivedColumn" xml:space="preserve"><value>Ricevuto</value></data>
+  <data name="Reports_BankDeposit_PayerColumn" xml:space="preserve"><value>Pagatore</value></data>
+  <data name="Reports_BankDeposit_ReferenceColumn" xml:space="preserve"><value>Riferimento</value></data>
+  <data name="Reports_BankDeposit_CashRow" xml:space="preserve"><value>Contanti</value></data>
+  <data name="Reports_BankDeposit_Total" xml:space="preserve"><value>Totale del versamento</value></data>
+  <data name="Reports_BankDeposit_OpeningBalancePayer" xml:space="preserve"><value>Saldo di apertura</value></data>
 </root>

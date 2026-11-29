@@ -206,9 +206,23 @@ public class BasisOfAccountingTests
 
     private static async Task<ReportData> GenerateBankReconciliation()
     {
-        var (gl, accounts) = EmptyGl();
-        return await new BankReconciliationReportProvider(
-            Substitute.For<IBankReconciliationRepository>(), accounts, gl, L).GenerateAsync(NoFilters, Ct);
+        var (gl, _) = EmptyGl();
+        var reconciliations = Substitute.For<IBankReconciliationRepository>();
+        var accountId = Guid.NewGuid();
+        var reconciliation = new BankReconciliation
+        {
+            Id = Guid.NewGuid(),
+            AccountId = accountId,
+            Account = new Account { Id = accountId, Name = "Bank", AccountNumber = "1150", Type = AccountType.Asset, IsBankAccount = true },
+            StatementDate = new DateTime(2026, 6, 30),
+            Status = ReconciliationStatus.Finalised
+        };
+        reconciliations.GetByIdAsync(reconciliation.Id, Arg.Any<CancellationToken>()).Returns(reconciliation);
+        reconciliations.GetByAccountAsync(accountId, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<BankReconciliation>>([reconciliation]));
+        gl.GetUnreconciledByAccountAsync(accountId, Arg.Any<DateTime?>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<Transaction>>([]));
+        return await new BankReconciliationReportBuilder(reconciliations, gl, L).BuildAsync(reconciliation.Id, Ct);
     }
 
     private static async Task<ReportData> GenerateMemberAccountSummary()

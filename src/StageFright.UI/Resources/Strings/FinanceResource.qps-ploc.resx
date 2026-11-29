@@ -44,7 +44,6 @@
   <data name="Finance_Common_AmountPositiveError" xml:space="preserve"><value>⟦Ámóúñt múst bé gréátér tháñ zéró.—⟧</value><comment>Validation error when a Finance amount is zero or negative.</comment></data>
   <data name="Finance_RecordIncome_NoAccountsHtml" xml:space="preserve"><value>⟦Ñó íñçómé áççóúñts áré çóñfígúréd. Pléásé ádd áñ íñçómé áççóúñt íñ thé &lt;á hréf="/fíñáñçé/áççóúñts"&gt;Çhárt óf Áççóúñts&lt;/á&gt; béfóré réçórdíñg íñçómé.—⟧</value><comment>Warning (contains a link to the Chart of Accounts) shown when no income accounts exist.</comment></data>
   <data name="Finance_RecordIncome_AccountLabel" xml:space="preserve"><value>⟦Áççóúñt—⟧</value><comment>Record Income — account field label.</comment></data>
-  <data name="Finance_RecordIncome_DepositToLabel" xml:space="preserve"><value>⟦Dépósít tó—⟧</value><comment>Record Income — deposit-account field label.</comment></data>
   <data name="Finance_RecordIncome_DescriptionPlaceholder" xml:space="preserve"><value>⟦é.g. Çhrístmás ráfflé, Áññúál fúñdráísér…—⟧</value><comment>Record Income — description placeholder.</comment></data>
   <data name="Finance_RecordIncome_SubmitButton" xml:space="preserve"><value>⟦Réçórd Íñçómé—⟧</value><comment>Record Income — submit button.</comment></data>
   <data name="Finance_RecordIncome_AccountRequiredError" xml:space="preserve"><value>⟦Pléásé séléçt á áççóúñt.—⟧</value><comment>Record Income — validation error when no account is chosen.</comment></data>
@@ -100,18 +99,6 @@
   <data name="Finance_AnnualFees_SuccessMessage_One" xml:space="preserve"><value>⟦Áññúál féés ápplíéd súççéssfúllý tó {Count} mémbér.—⟧</value><comment>{Count} = 1.</comment></data>
   <data name="Finance_AnnualFees_SuccessMessage_Other" xml:space="preserve"><value>⟦Áññúál féés ápplíéd súççéssfúllý tó {Count} mémbérs.—⟧</value><comment>{Count} = number of members charged.</comment></data>
   <data name="Finance_AnnualFees_ApplyError" xml:space="preserve"><value>⟦Fáíléd tó ápplý áññúál féés: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_BankDeposit_PageTitle" xml:space="preserve"><value>⟦Réçórd Báñk Dépósít—⟧</value><comment>Browser tab title — Record Bank Deposit page.</comment></data>
-  <data name="Finance_BankDeposit_Heading" xml:space="preserve"><value>⟦Réçórd Báñk Dépósít—⟧</value><comment>Record Bank Deposit page heading.</comment></data>
-  <data name="Finance_BankDeposit_NoAccountsHtml" xml:space="preserve"><value>⟦Báñk dépósíts ñééd át léást óñé báñk áççóúñt óthér tháñ Çásh óñ Háñd. Pléásé ádd á báñk áççóúñt íñ thé &lt;á hréf="/fíñáñçé/áççóúñts"&gt;Çhárt óf Áççóúñts&lt;/á&gt; fírst.—⟧</value><comment>Warning (contains a link to the Chart of Accounts) shown when no destination bank account exists.</comment></data>
-  <data name="Finance_BankDeposit_FromLabel" xml:space="preserve"><value>⟦Fróm—⟧</value><comment>Record Bank Deposit — source account label.</comment></data>
-  <data name="Finance_BankDeposit_FromValue" xml:space="preserve"><value>⟦Çásh óñ Háñd—⟧</value><comment>Record Bank Deposit — fixed source account shown as a disabled field.</comment></data>
-  <data name="Finance_BankDeposit_ToLabel" xml:space="preserve"><value>⟦Tó—⟧</value><comment>Record Bank Deposit — destination account label.</comment></data>
-  <data name="Finance_BankDeposit_DescriptionPlaceholder" xml:space="preserve"><value>⟦é.g. Báñkíñg óf réhéársál áttéñdáñçé féés…—⟧</value><comment>Record Bank Deposit — description placeholder.</comment></data>
-  <data name="Finance_BankDeposit_SubmitButton" xml:space="preserve"><value>⟦Réçórd Dépósít—⟧</value><comment>Record Bank Deposit — submit button.</comment></data>
-  <data name="Finance_BankDeposit_LoadError" xml:space="preserve"><value>⟦Fáíléd tó lóád áççóúñts: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_BankDeposit_ToAccountRequiredError" xml:space="preserve"><value>⟦Pléásé séléçt thé déstíñátíóñ áççóúñt.—⟧</value><comment>Validation error when no destination account is chosen.</comment></data>
-  <data name="Finance_BankDeposit_SuccessMessage" xml:space="preserve"><value>⟦Dépósít óf {Amount} réçórdéd súççéssfúllý.—⟧</value><comment>{Amount} = deposit amount formatted as AUD.</comment></data>
-  <data name="Finance_BankDeposit_RecordError" xml:space="preserve"><value>⟦Fáíléd tó réçórd dépósít: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Coa_PageTitle" xml:space="preserve"><value>⟦Çhárt óf Áççóúñts—⟧</value><comment>Browser tab title — Chart of Accounts page.</comment></data>
   <data name="Finance_Coa_Heading" xml:space="preserve"><value>⟦Çhárt óf Áççóúñts—⟧</value><comment>Chart of Accounts page heading.</comment></data>
   <data name="Finance_Coa_LoadingText" xml:space="preserve"><value>⟦Lóádíñg áççóúñts…—⟧</value><comment>Status text while accounts load.</comment></data>
@@ -188,16 +175,7 @@
   <data name="Finance_Journal_PostError" xml:space="preserve"><value>⟦Fáíléd tó póst jóúrñál: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_OpeningBalances_PageTitle" xml:space="preserve"><value>⟦Ópéñíñg Báláñçés—⟧</value><comment>Browser tab title — Opening Balances wizard.</comment></data>
   <data name="Finance_OpeningBalances_Heading" xml:space="preserve"><value>⟦Ópéñíñg Báláñçés—⟧</value><comment>Opening Balances wizard heading.</comment></data>
-  <data name="Finance_OpeningBalances_StepOf" xml:space="preserve"><value>⟦Stép {Step} óf 2—⟧</value><comment>Wizard progress. {Step} = current step number.</comment></data>
-  <data name="Finance_OpeningBalances_Step1Heading" xml:space="preserve"><value>⟦Stép 1 — Ás-át dáté—⟧</value><comment>Opening Balances wizard — step 1 heading.</comment></data>
-  <data name="Finance_OpeningBalances_Step1Intro" xml:space="preserve"><value>⟦Çhóósé thé dáté thé ópéñíñg báláñçés ápplý fróm — úsúállý thé fírst dáý óf ýóúr fíñáñçíál ýéár.—⟧</value><comment>Opening Balances wizard — step 1 explanation.</comment></data>
-  <data name="Finance_OpeningBalances_AsAtLabel" xml:space="preserve"><value>⟦Ás át—⟧</value><comment>Opening Balances wizard — as-at date field label.</comment></data>
-  <data name="Finance_OpeningBalances_NextButton" xml:space="preserve"><value>⟦Ñéxt—⟧</value><comment>Opening Balances wizard — advance to step 2.</comment></data>
-  <data name="Finance_OpeningBalances_Step2Heading" xml:space="preserve"><value>⟦Stép 2 — Éñtér báláñçés—⟧</value><comment>Opening Balances wizard — step 2 heading.</comment></data>
-  <data name="Finance_OpeningBalances_BackButton" xml:space="preserve"><value>⟦Báçk—⟧</value><comment>Opening Balances wizard — return to step 1.</comment></data>
   <data name="Finance_OpeningBalances_LoadError" xml:space="preserve"><value>⟦Fáíléd tó lóád áççóúñts: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
-  <data name="Finance_OpeningBalances_SuccessMessage" xml:space="preserve"><value>⟦Ópéñíñg báláñçés ás át {Date} póstéd súççéssfúllý.—⟧</value><comment>{Date} = as-at date, long format.</comment></data>
-  <data name="Finance_OpeningBalances_PostError" xml:space="preserve"><value>⟦Fáíléd tó póst ópéñíñg báláñçés: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ListPageTitle" xml:space="preserve"><value>⟦Báñk Réçóñçílíátíóñ—⟧</value><comment>Browser tab title — Bank Reconciliation list.</comment></data>
   <data name="Finance_Reconciliation_ListHeading" xml:space="preserve"><value>⟦Báñk Réçóñçílíátíóñ—⟧</value><comment>Bank Reconciliation list heading.</comment></data>
   <data name="Finance_Reconciliation_NoAccountsHtml" xml:space="preserve"><value>⟦Ñó báñk ór çásh áççóúñts éxíst ýét. Çréáté óñé óñ thé &lt;á hréf="/fíñáñçé/áççóúñts"&gt;Çhárt óf Áççóúñts&lt;/á&gt; págé fírst.—⟧</value><comment>Warning (contains a link to the Chart of Accounts) shown when no bank/cash account exists.</comment></data>
@@ -239,10 +217,75 @@
   <data name="Finance_Reconciliation_FinaliseButton" xml:space="preserve"><value>⟦Fíñálísé—⟧</value><comment>Button that finalises a balanced reconciliation.</comment></data>
   <data name="Finance_Reconciliation_DeleteDraftButton" xml:space="preserve"><value>⟦Délété Dráft—⟧</value><comment>Button that deletes the draft reconciliation.</comment></data>
   <data name="Finance_Reconciliation_BackButton" xml:space="preserve"><value>⟦Báçk—⟧</value><comment>Link back to the reconciliation list.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptTitle" xml:space="preserve"><value>⟦Réçóñçílíátíóñ fíñálíséd—⟧</value><comment>Title of the popup shown after a reconciliation is finalised.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptBody" xml:space="preserve"><value>⟦Dó ýóú wáñt tó príñt thé réçóñçílíátíóñ répórt ñów? Ýóú çáñ príñt ít ágáíñ át áñý tímé fróm thís sçrééñ.—⟧</value><comment>Popup text asking whether to print the reconciliation report now.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptPrintButton" xml:space="preserve"><value>⟦Príñt répórt—⟧</value><comment>Popup button that prints the reconciliation report.</comment></data>
+  <data name="Finance_Reconciliation_PrintPromptSkipButton" xml:space="preserve"><value>⟦Ñót ñów—⟧</value><comment>Popup button that closes it without printing.</comment></data>
   <data name="Finance_Reconciliation_WorkspaceLoadError" xml:space="preserve"><value>⟦Fáíléd tó lóád réçóñçílíátíóñ: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_ToggleError" xml:space="preserve"><value>⟦Fáíléd tó úpdáté çléáréd státé: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_FinaliseError" xml:space="preserve"><value>⟦Fáíléd tó fíñálísé: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Reconciliation_DeleteError" xml:space="preserve"><value>⟦Fáíléd tó délété dráft: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Finance_Organisation_Label" xml:space="preserve"><value>⟦Órgáñísátíóñ—⟧</value><comment>Record Expense / Record Income — label on the optional external organisation picker.</comment></data>
   <data name="Finance_Organisation_None" xml:space="preserve"><value>⟦— Ñóñé ——⟧</value><comment>First option in the organisation picker; leaves the entry unlinked.</comment></data>
+  <data name="Finance_Banking_PageTitle" xml:space="preserve"><value>⟦Báñkíñg—⟧</value><comment>Banking page title and heading.</comment></data>
+  <data name="Finance_Banking_UndepositedTotal" xml:space="preserve"><value>⟦Úñdépósítéd Fúñds—⟧</value><comment>Banking summary card: total of items awaiting deposit.</comment></data>
+  <data name="Finance_Banking_PettyCashBalance" xml:space="preserve"><value>⟦Péttý Çásh—⟧</value><comment>Banking summary card: Petty Cash balance.</comment></data>
+  <data name="Finance_Banking_CashAvailable" xml:space="preserve"><value>⟦Çásh áváíláblé—⟧</value><comment>Banking summary card: cash available to deposit.</comment></data>
+  <data name="Finance_Banking_AwaitingHeading" xml:space="preserve"><value>⟦Áwáítíñg dépósít—⟧</value><comment>Heading of the grid of items awaiting deposit.</comment></data>
+  <data name="Finance_Banking_NothingAwaiting" xml:space="preserve"><value>⟦Ñó çhéqúés ór óthér ítéms áré áwáítíñg dépósít.—⟧</value><comment>Empty text of the awaiting-deposit grid.</comment></data>
+  <data name="Finance_Banking_HistoryHeading" xml:space="preserve"><value>⟦Dépósíts áñd wíthdráwáls—⟧</value><comment>Heading of the deposits and withdrawals history grid.</comment></data>
+  <data name="Finance_Banking_NoHistory" xml:space="preserve"><value>⟦Ñó dépósíts ór wíthdráwáls hávé bééñ réçórdéd.—⟧</value><comment>Empty text of the history grid.</comment></data>
+  <data name="Finance_Banking_RecordDeposit" xml:space="preserve"><value>⟦Réçórd dépósít—⟧</value><comment>Banking page button: record a deposit.</comment></data>
+  <data name="Finance_Banking_RecordWithdrawal" xml:space="preserve"><value>⟦Réçórd çásh wíthdráwál—⟧</value><comment>Banking page button: record a cash withdrawal.</comment></data>
+  <data name="Finance_Banking_RecordExpense" xml:space="preserve"><value>⟦Réçórd éxpéñsé—⟧</value><comment>Banking page button: record an expense already paid from a bank account or petty cash, such as a bank fee (issue #400).</comment></data>
+  <data name="Finance_Banking_Col_Received" xml:space="preserve"><value>⟦Réçéívéd—⟧</value><comment>Grid column: date received.</comment></data>
+  <data name="Finance_Banking_Col_Payer" xml:space="preserve"><value>⟦Páýér—⟧</value><comment>Grid column: payer.</comment></data>
+  <data name="Finance_Banking_Col_Reference" xml:space="preserve"><value>⟦Référéñçé—⟧</value><comment>Grid column: cheque reference.</comment></data>
+  <data name="Finance_Banking_Col_Amount" xml:space="preserve"><value>⟦Ámóúñt—⟧</value><comment>Grid column: amount.</comment></data>
+  <data name="Finance_Banking_Col_Date" xml:space="preserve"><value>⟦Dáté—⟧</value><comment>Grid column: date.</comment></data>
+  <data name="Finance_Banking_Col_Type" xml:space="preserve"><value>⟦Týpé—⟧</value><comment>Grid column: deposit or withdrawal.</comment></data>
+  <data name="Finance_Banking_Col_BankAccount" xml:space="preserve"><value>⟦Báñk áççóúñt—⟧</value><comment>Grid column: bank account.</comment></data>
+  <data name="Finance_Banking_Col_Total" xml:space="preserve"><value>⟦Tótál—⟧</value><comment>Grid column: total.</comment></data>
+  <data name="Finance_Banking_Col_Status" xml:space="preserve"><value>⟦Státús—⟧</value><comment>Grid column: recorded or reversed.</comment></data>
+  <data name="Finance_Banking_Status_Recorded" xml:space="preserve"><value>⟦Réçórdéd—⟧</value><comment>Deposit status: recorded.</comment></data>
+  <data name="Finance_Banking_Status_Reversed" xml:space="preserve"><value>⟦Révérséd—⟧</value><comment>Deposit status: reversed.</comment></data>
+  <data name="Finance_Banking_NoBankAccountHtml" xml:space="preserve"><value>⟦Thís ñééds á báñk áççóúñt óthér tháñ Péttý Çásh. Ádd óñé íñ thé &lt;á hréf="/fíñáñçé/áççóúñts"&gt;Çhárt óf Áççóúñts&lt;/á&gt; fírst.—⟧</value><comment>Notice (contains a link to the Chart of Accounts) shown when no bank account other than Petty Cash exists.</comment></data>
+  <data name="Finance_Banking_DepositTitle" xml:space="preserve"><value>⟦Réçórd báñk dépósít—⟧</value><comment>Record deposit page title.</comment></data>
+  <data name="Finance_Banking_ItemsHeading" xml:space="preserve"><value>⟦Çhéqúés áñd óthér ítéms—⟧</value><comment>Record deposit: heading of the item picker.</comment></data>
+  <data name="Finance_Banking_CashAmountLabel" xml:space="preserve"><value>⟦Çásh ámóúñt—⟧</value><comment>Record deposit: cash amount field label.</comment></data>
+  <data name="Finance_Banking_CashAvailableHelp" xml:space="preserve"><value>⟦Çásh áváíláblé: {CashAvailable}—⟧</value><comment>Record deposit: help text. {CashAvailable} = formatted amount.</comment></data>
+  <data name="Finance_Banking_TotalCash" xml:space="preserve"><value>⟦Çásh—⟧</value><comment>Record deposit totals panel: cash.</comment></data>
+  <data name="Finance_Banking_TotalCheques" xml:space="preserve"><value>⟦Çhéqúés—⟧</value><comment>Record deposit totals panel: cheques.</comment></data>
+  <data name="Finance_Banking_TotalDeposit" xml:space="preserve"><value>⟦Dépósít tótál—⟧</value><comment>Record deposit totals panel: deposit total.</comment></data>
+  <data name="Finance_Banking_DepositDetailTitle" xml:space="preserve"><value>⟦Báñk dépósít—⟧</value><comment>Deposit detail page title.</comment></data>
+  <data name="Finance_Banking_DepositNotFound" xml:space="preserve"><value>⟦Thát dépósít çóúld ñót bé fóúñd.—⟧</value><comment>Deposit detail: unknown deposit id.</comment></data>
+  <data name="Finance_Banking_ReverseButton" xml:space="preserve"><value>⟦Révérsé dépósít—⟧</value><comment>Deposit detail: reverse button.</comment></data>
+  <data name="Finance_Banking_ReverseConfirm" xml:space="preserve"><value>⟦Révérsé thís dépósít? Íts çhéqúés rétúrñ tó áwáítíñg dépósít áñd íts çásh rétúrñs tó Péttý Çásh.—⟧</value><comment>Deposit detail: reversal confirmation.</comment></data>
+  <data name="Finance_Banking_ReversedOn" xml:space="preserve"><value>⟦Révérséd óñ {Date}—⟧</value><comment>Deposit detail: reversal date. {Date} = formatted date.</comment></data>
+  <data name="Finance_Banking_LegacyDepositNote" xml:space="preserve"><value>⟦Réçórdéd béfóré çhéqúé tráçkíñg wás áddéd; ít çáññót bé révérséd héré.—⟧</value><comment>Deposit detail: note for deposits recorded before this feature.</comment></data>
+  <data name="Finance_Banking_WithdrawalTitle" xml:space="preserve"><value>⟦Réçórd çásh wíthdráwál—⟧</value><comment>Record cash withdrawal page title.</comment></data>
+  <data name="Finance_Banking_PurposeLabel" xml:space="preserve"><value>⟦Púrpósé—⟧</value><comment>Cash withdrawal: optional purpose field label.</comment></data>
+  <data name="Finance_Banking_WithdrawalDefaultDescription" xml:space="preserve"><value>⟦Çásh wíthdráwál—⟧</value><comment>Journal description used when a withdrawal has no purpose.</comment></data>
+  <data name="Finance_Banking_DepositSaved" xml:space="preserve"><value>⟦Dépósít réçórdéd.—⟧</value><comment>Success message after recording a deposit.</comment></data>
+  <data name="Finance_Banking_WithdrawalSaved" xml:space="preserve"><value>⟦Wíthdráwál réçórdéd.—⟧</value><comment>Success message after recording a withdrawal.</comment></data>
+  <data name="Finance_Banking_DepositReversed" xml:space="preserve"><value>⟦Dépósít révérséd.—⟧</value><comment>Success message after reversing a deposit.</comment></data>
+  <data name="Finance_Banking_OpeningBalancePayer" xml:space="preserve"><value>⟦Ópéñíñg báláñçé—⟧</value><comment>Payer shown for the opening-balance item awaiting deposit.</comment></data>
+  <data name="Finance_Payment_BankAccountLabel" xml:space="preserve"><value>⟦Báñk áççóúñt—⟧</value><comment>Record payment: bank account field label.</comment></data>
+  <data name="Finance_Payment_ReferenceLabel" xml:space="preserve"><value>⟦Çhéqúé référéñçé—⟧</value><comment>Record payment: cheque reference field label.</comment></data>
+  <data name="Finance_RecordIncome_PaymentMethodLabel" xml:space="preserve"><value>⟦Páýméñt méthód—⟧</value><comment>Record income: payment method field label.</comment></data>
+  <data name="Finance_Banking_LoadError" xml:space="preserve"><value>⟦Fáíléd tó lóád báñkíñg: {Detail}—⟧</value><comment>Banking page load failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_SelectAllAriaLabel" xml:space="preserve"><value>⟦Séléçt áll ítéms áwáítíñg dépósít—⟧</value><comment>aria-label for the select-all checkbox on the deposit item grid.</comment></data>
+  <data name="Finance_Banking_SelectRowAriaLabel" xml:space="preserve"><value>⟦Séléçt ítém fróm {Payer} réçéívéd {Date}—⟧</value><comment>aria-label for a deposit item checkbox. {Payer} = payer, {Date} = received date.</comment></data>
+  <data name="Finance_Banking_DepositSaveError" xml:space="preserve"><value>⟦Fáíléd tó réçórd dépósít: {Detail}—⟧</value><comment>Deposit page save failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_WithdrawalSaveError" xml:space="preserve"><value>⟦Fáíléd tó réçórd wíthdráwál: {Detail}—⟧</value><comment>Cash withdrawal page save failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_ReverseConfirmButton" xml:space="preserve"><value>⟦Ýés, révérsé ít—⟧</value><comment>Deposit detail: second-step button that confirms the reversal.</comment></data>
+  <data name="Finance_Banking_BackToBanking" xml:space="preserve"><value>⟦Báçk tó Báñkíñg—⟧</value><comment>Deposit, deposit detail, cash withdrawal and banking expense pages: link back to the Banking page.</comment></data>
+  <data name="Finance_Banking_ReverseError" xml:space="preserve"><value>⟦Fáíléd tó révérsé dépósít: {Detail}—⟧</value><comment>Deposit detail reversal failure. {Detail} = error detail.</comment></data>
+  <data name="Finance_Banking_UnexpectedErrorDetail" xml:space="preserve"><value>⟦áñ úñéxpéçtéd érrór óççúrréd. Thé détáíls hávé bééñ lóggéd.—⟧</value><comment>{Detail} text for Finance_Banking_LoadError / Finance_Banking_DepositSaveError when the failure is not a StageFright exception; the exception itself is logged.</comment></data>
+  <data name="Finance_Validation_ReconciliationNotesTooLong" xml:space="preserve"><value>⟦Ñótés múst bé 500 çháráçtérs ór féwér.—⟧</value><comment>Start-reconciliation form validation: notes over 500 characters.</comment></data>
+  <data name="Finance_OpeningBalances_RecordedIntro" xml:space="preserve"><value>⟦Thésé ópéñíñg báláñçés wéré póstéd ás át {Date} áñd áré lóçkéd. Tó ádjúst áñ áççóúñt's báláñçé, póst á jóúrñál éñtrý.—⟧</value><comment>Opening Balances page once balances are posted — read-only view. {Date} = as-at date, long format.</comment></data>
+  <data name="Finance_OpeningBalances_JournalLink" xml:space="preserve"><value>⟦Póst á jóúrñál éñtrý—⟧</value><comment>Opening Balances page — link to the Journal Entry page, the way to adjust a locked opening balance.</comment></data>
+  <data name="Finance_OpeningBalances_NoneRecordedIntro" xml:space="preserve"><value>⟦Ñó ópéñíñg báláñçés wéré réçórdéd, só évérý áççóúñt ópéñéd át zéró. Tó çórréçt áñ ópéñíñg báláñçé, póst á jóúrñál éñtrý.—⟧</value><comment>Opening Balances page when a dataset never recorded opening balances (pre issue #398) — every account opened at zero.</comment></data>
+  <data name="Finance_Banking_NoDeposits" xml:space="preserve"><value>⟦Ñó dépósíts hávé bééñ réçórdéd.—⟧</value><comment>Bank Deposits report: shown when no deposit has been recorded.</comment></data>
+  <data name="Finance_Banking_BackToDepositsReport" xml:space="preserve"><value>⟦Báçk tó Báñk Dépósíts—⟧</value><comment>Bank deposit report page: link back to the Bank Deposits report.</comment></data>
 </root>

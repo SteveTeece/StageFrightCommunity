@@ -4,7 +4,9 @@
 
 Full field tables: `data-model.md` §1–§5. This file is the numbering + compatibility contract.
 
-> **Since spec 032 the current version is `1.3.0`.** It appends envelope members 27 `ExternalOrganisations` and 28 `ExternalOrganisationContacts`, and `JournalEntryBackupDto` member 6 `ExternalOrganisationId`, with `EntityCounts` keys to match. A `1.2.0` file still restores, with an empty register and every journal entry unlinked. See `specs/032-external-organisations/data-model.md` §5. `BackupService` now writes `BackupSchema.CurrentSchemaVersion` instead of a literal.
+> **Spec 032 raised the version to `1.3.0`.** It appends envelope members 27 `ExternalOrganisations` and 28 `ExternalOrganisationContacts`, and `JournalEntryBackupDto` member 6 `ExternalOrganisationId`, with `EntityCounts` keys to match. A `1.2.0` file still restores, with an empty register and every journal entry unlinked. See `specs/032-external-organisations/data-model.md` §5. `BackupService` now writes `BackupSchema.CurrentSchemaVersion` instead of a literal.
+
+> **Since spec 033 (banking rework) the current version is `1.4.0`.** It appends envelope members 29 `ReceivedItems`, 31 `BankDeposits` and 32 `BankDepositLines` (member 30 stays `EntityCounts`), with `EntityCounts` keys to match. Each new DTO mirrors its entity, numbered from 1. `JournalEntryBackupDto` is unchanged, so its next free member is still 7. Restore upserts the three sets after `Transactions` and before the reconciliations, in the order items, deposits, lines. A `1.2.0` or `1.3.0` file still restores with no received items and no deposits, and after the upsert, account 1100 (`SystemAccounts.CashId`) is renamed "Petty Cash". A non-system account already named "Petty Cash" (any case) is renamed "Petty Cash (own)" first, as in the `AddBankingRework` migration. See `specs/033-banking-cash-deposits/data-model.md` §7.
 
 ---
 

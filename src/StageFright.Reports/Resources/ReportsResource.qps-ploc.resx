@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>⟦Váçáñt—⟧</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>⟦Géñérál Çómmíttéé Mémbérs—⟧</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>⟦préséñt—⟧</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>⟦Státéméñt óf Íñçómé &amp; Éxpéñdítúré—⟧</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>⟦Prófít &amp; Lóss—⟧</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>⟦Péríód—⟧</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>⟦Fróm (çústóm péríód)—⟧</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>⟦Tó (çústóm péríód)—⟧</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>⟦Príór Péríód—⟧</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>⟦Tótál Íñçómé—⟧</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>⟦Tótál Éxpéñsés—⟧</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>⟦Súrplús—⟧</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>⟦(Défíçít)—⟧</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>⟦Ñét Prófít—⟧</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>⟦(Ñét Lóss)—⟧</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>⟦Tríál Báláñçé—⟧</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>⟦Tótáls—⟧</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>⟦GL Báláñçé Vérífíçátíóñ Fáíléd: tótál débíts ({Debits}) dó ñót éqúál tótál çrédíts ({Credits}). Áñý dífféréñçé ís áñ érrór — thé Tríál Báláñçé çáññót bé géñérátéd whílé thé lédgér ís óút óf báláñçé.—⟧</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>
@@ -81,8 +81,6 @@
   <data name="Reports_BalanceSheet_TotalLiabilitiesPlusEquity" xml:space="preserve"><value>⟦Tótál Líábílítíés + Éqúítý—⟧</value></data>
   <data name="Reports_BalanceSheet_OutOfBalance" xml:space="preserve"><value>⟦Óút óf báláñçé bý—⟧</value><comment>Label on the explicit out-of-balance line appended when total assets do not equal total liabilities plus equity (FR-010). The adjacent cell shows the signed difference.</comment></data>
   <data name="Reports_BankReconciliation_Name" xml:space="preserve"><value>⟦Báñk Réçóñçílíátíóñ—⟧</value></data>
-  <data name="Reports_BankReconciliation_SubTitle" xml:space="preserve"><value>⟦Móst réçéñt réçóñçílíátíóñ pér áççóúñt, géñérátéd {Date}—⟧</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
-  <data name="Reports_BankReconciliation_SubTitleNone" xml:space="preserve"><value>⟦Ñó réçóñçílíátíóñs hávé bééñ réçórdéd.—⟧</value></data>
   <data name="Reports_BankReconciliation_DepositColumn" xml:space="preserve"><value>⟦Dépósít—⟧</value></data>
   <data name="Reports_BankReconciliation_PaymentColumn" xml:space="preserve"><value>⟦Páýméñt—⟧</value></data>
   <data name="Reports_BankReconciliation_AccountHeader" xml:space="preserve"><value>⟦{Account} ({Number}) — státéméñt tó {StatementDate} [{Status}]—⟧</value><comment>{Account} account name, {Number} account number, {StatementDate} formatted 'd MMMM yyyy', {Status} localised reconciliation status.</comment></data>
@@ -144,4 +142,20 @@
   <data name="Reports_EventSheet_ParticipatedColumn" xml:space="preserve"><value>⟦Pártíçípátéd—⟧</value></data>
   <data name="Reports_AgmSheet_Title" xml:space="preserve"><value>⟦ÁGM Áttéñdáñçé Répórt—⟧</value></data>
   <data name="Reports_AgmSheet_AttendedColumn" xml:space="preserve"><value>⟦Áttéñdéd—⟧</value></data>
+  <data name="Reports_BankDeposits_Name" xml:space="preserve"><value>⟦Báñk Dépósíts—⟧</value></data>
+  <data name="Reports_BankDeposits_SubTitle" xml:space="preserve"><value>⟦Áll dépósíts, ñéwést fírst, géñérátéd {Date}—⟧</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
+  <data name="Reports_BankDeposits_SubTitleNone" xml:space="preserve"><value>⟦Ñó dépósíts hávé bééñ réçórdéd.—⟧</value></data>
+  <data name="Reports_BankDeposits_BankAccountColumn" xml:space="preserve"><value>⟦Báñk áççóúñt—⟧</value></data>
+  <data name="Reports_BankDeposits_StatusColumn" xml:space="preserve"><value>⟦Státús—⟧</value></data>
+  <data name="Reports_BankDeposits_TotalColumn" xml:space="preserve"><value>⟦Dépósít tótál—⟧</value></data>
+  <data name="Reports_BankDeposits_Status_Recorded" xml:space="preserve"><value>⟦Réçórdéd—⟧</value></data>
+  <data name="Reports_BankDeposits_Status_Reversed" xml:space="preserve"><value>⟦Révérséd—⟧</value></data>
+  <data name="Reports_BankDeposit_Title" xml:space="preserve"><value>⟦Báñk Dépósít—⟧</value></data>
+  <data name="Reports_BankDeposit_SubTitle" xml:space="preserve"><value>⟦{Description} — dépósítéd {Date} tó {BankAccount} ({Status})—⟧</value><comment>{Description} deposit description (user data), {Date} deposit date formatted 'd MMMM yyyy', {BankAccount} bank account name (user data), {Status} Recorded/Reversed.</comment></data>
+  <data name="Reports_BankDeposit_ReceivedColumn" xml:space="preserve"><value>⟦Réçéívéd—⟧</value></data>
+  <data name="Reports_BankDeposit_PayerColumn" xml:space="preserve"><value>⟦Páýér—⟧</value></data>
+  <data name="Reports_BankDeposit_ReferenceColumn" xml:space="preserve"><value>⟦Référéñçé—⟧</value></data>
+  <data name="Reports_BankDeposit_CashRow" xml:space="preserve"><value>⟦Çásh—⟧</value></data>
+  <data name="Reports_BankDeposit_Total" xml:space="preserve"><value>⟦Dépósít tótál—⟧</value></data>
+  <data name="Reports_BankDeposit_OpeningBalancePayer" xml:space="preserve"><value>⟦Ópéñíñg báláñçé—⟧</value></data>
 </root>

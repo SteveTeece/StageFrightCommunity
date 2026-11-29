@@ -23,7 +23,6 @@
   <data name="Setup_Nav_FinishButton" xml:space="preserve"><value>⟦Fíñísh—⟧</value><comment>Setup Wizard — complete setup.</comment></data>
   <data name="Setup_Seeding_Message" xml:space="preserve"><value>⟦Séttíñg úp ýóúr sámplé dátá — thís máý táké á féw míñútés. Pléásé dóñ't çlósé thé ápp.—⟧</value><comment>Overlay message while sample data is being seeded.</comment></data>
   <data name="Setup_Error_InvalidSubmit" xml:space="preserve"><value>⟦Sómé réqúíréd fíélds áré íñçómplété — çhéçk évérý táb béfóré fíñíshíñg.—⟧</value><comment>Shown when Finish is clicked with an invalid field somewhere.</comment></data>
-  <data name="Setup_Error_NoOpeningBalance" xml:space="preserve"><value>⟦Éñtér át léást óñé ópéñíñg báláñçé óñ thé Ópéñíñg Báláñçés táb béfóré fíñíshíñg.—⟧</value><comment>Shown when Finish is attempted with no opening balance entered.</comment></data>
   <data name="Setup_Error_Unexpected" xml:space="preserve"><value>⟦Áñ úñéxpéçtéd érrór óççúrréd. Pléásé trý ágáíñ.—⟧</value><comment>Generic setup failure message.</comment></data>
   <data name="Setup_General_OrgNameLabel" xml:space="preserve"><value>⟦Órgáñísátíóñ Ñámé—⟧</value><comment>General tab — organisation name label.</comment></data>
   <data name="Setup_General_OrgNamePlaceholder" xml:space="preserve"><value>⟦é.g. Spríñgfíéld Çhórál Sóçíétý—⟧</value><comment>Placeholder for the organisation name field.</comment></data>
@@ -65,15 +64,18 @@
   <data name="Setup_Committee_AgmMonthLabel" xml:space="preserve"><value>⟦ÁGM Móñth—⟧</value><comment>Committee tab — AGM month label.</comment></data>
   <data name="Setup_Committee_AgmMonthHelp" xml:space="preserve"><value>⟦Thé móñth ýóúr ÁGM ís ñórmállý héld. Drívés çómmíttéé térm bóúñdáríés.—⟧</value><comment>Help text under the AGM month field.</comment></data>
   <data name="Setup_Committee_SeatTargetLabel" xml:space="preserve"><value>⟦Géñérál Çómmíttéé Séát Çóúñt Tárgét—⟧</value><comment>Committee tab — seat target label.</comment></data>
-  <data name="Setup_Committee_SeatTargetHelp" xml:space="preserve"><value>⟦Óptíóñál — gúídáñçé óñlý, ñó hárd çáp ís éñfórçéd whéñ réçórdíñg áñ ÁGM.—⟧</value><comment>Help text under the seat target field.</comment></data>
+  <data name="Setup_Committee_SeatTargetHelp" xml:space="preserve"><value>⟦Óptíóñál. Thé ñúmbér óf géñérál çómmíttéé séáts, íñ áddítíóñ tó thé éxéçútívé rólés áñd áñý áddítíóñál óffíçé-hóldér títlés. Gúídáñçé óñlý — ñó hárd çáp ís éñfórçéd whéñ réçórdíñg áñ ÁGM.—⟧</value><comment>Help text under the seat target field.</comment></data>
   <data name="Setup_Committee_TitlesLabel" xml:space="preserve"><value>⟦Áddítíóñál Óffíçé-Hóldér Títlés—⟧</value><comment>Committee tab — additional titles input label.</comment></data>
   <data name="Setup_Committee_TitlesPlaceholder" xml:space="preserve"><value>⟦é.g. Públíçítý Óffíçér—⟧</value><comment>Placeholder for the additional-title input.</comment></data>
   <data name="Setup_Committee_AddTitleAriaLabel" xml:space="preserve"><value>⟦Ádd títlé—⟧</value><comment>aria-label on the add-title arrow button.</comment></data>
-  <data name="Setup_Committee_TitlesHelp" xml:space="preserve"><value>⟦Óptíóñál, óñé át á tímé. Présídéñt/Séçrétárý/Tréásúrér áré álwáýs íñçlúdéd. Çáñ álsó bé çóñfígúréd látér fróm Séttíñgs.—⟧</value><comment>Help text under the additional-titles input.</comment></data>
+  <data name="Setup_Committee_TitlesHelp" xml:space="preserve"><value>⟦Óptíóñál, óñé át á tímé, íñ áddítíóñ tó thé éxéçútívé rólés. Çáñ álsó bé çóñfígúréd látér fróm Séttíñgs.—⟧</value><comment>Help text under the additional-titles input.</comment></data>
   <data name="Setup_Committee_TitlesListLabel" xml:space="preserve"><value>⟦Áddítíóñál Títlés—⟧</value><comment>Committee tab — queued titles list label.</comment></data>
   <data name="Setup_Committee_TitlesListEmpty" xml:space="preserve"><value>⟦Ñó áddítíóñál títlés áddéd ýét.—⟧</value><comment>Empty text for the queued titles list.</comment></data>
   <data name="Setup_Committee_ErrorBlank" xml:space="preserve"><value>⟦Éñtér á títlé béfóré áddíñg.—⟧</value><comment>Validation — the title input was blank.</comment></data>
   <data name="Setup_Committee_ErrorDuplicate" xml:space="preserve"><value>⟦"{Title}" hás álréádý bééñ áddéd.—⟧</value><comment>Validation — the title is already queued. {Title} = the entered title.</comment></data>
+  <data name="Setup_Committee_BuiltInListLabel" xml:space="preserve"><value>⟦Éxéçútívé Rólés—⟧</value><comment>Committee tab — read-only list of the built-in executive roles (President/Secretary/Treasurer).</comment></data>
+  <data name="Setup_Committee_BuiltInHelp" xml:space="preserve"><value>⟦Búílt íñ áñd álwáýs íñçlúdéd. Thésé rólés çáñ't bé réñáméd ór rémóvéd.—⟧</value><comment>Help text under the built-in executive roles list.</comment></data>
+  <data name="Setup_Committee_ErrorBuiltIn" xml:space="preserve"><value>⟦"{Title}" ís álréádý á búílt-íñ éxéçútívé rólé.—⟧</value><comment>Validation — the entered title matches a built-in executive role. {Title} = the entered title.</comment></data>
   <data name="Setup_Review_Heading" xml:space="preserve"><value>⟦Révíéw—⟧</value><comment>Review tab heading.</comment></data>
   <data name="Setup_Review_OrgNameTerm" xml:space="preserve"><value>⟦Órgáñísátíóñ Ñámé—⟧</value><comment>Review tab term.</comment></data>
   <data name="Setup_Review_ThemeTerm" xml:space="preserve"><value>⟦Thémé—⟧</value><comment>Review tab term.</comment></data>
@@ -121,4 +123,14 @@
   <data name="Setup_RestartRequired_PageTitle" xml:space="preserve"><value>⟦Réstárt Réqúíréd — StágéFríght Çómmúñítý—⟧</value><comment>Browser tab title — terminal post-restore restart screen (spec 030, US1 / FR-007).</comment></data>
   <data name="Setup_RestartRequired_Heading" xml:space="preserve"><value>⟦Álmóst théré — pléásé réstárt—⟧</value><comment>Restart-required screen heading (spec 030, US1 / FR-007).</comment></data>
   <data name="Setup_RestartRequired_Instruction" xml:space="preserve"><value>⟦Ýóúr báçkúp hás bééñ réstóréd. Çlósé thé ápplíçátíóñ áñd ópéñ ít ágáíñ tó stárt úsíñg thé réstóréd dátá.—⟧</value><comment>Restart-required screen — the single close-and-reopen instruction; the screen has no continue control (spec 030, FR-007).</comment></data>
+  <data name="Setup_Validation_OrgNameRequired" xml:space="preserve"><value>⟦Órgáñísátíóñ ñámé ís réqúíréd.—⟧</value><comment>Setup wizard validation: organisation name missing.</comment></data>
+  <data name="Setup_Validation_OrgNameTooLong" xml:space="preserve"><value>⟦Órgáñísátíóñ ñámé múst ñót éxçééd 255 çháráçtérs.—⟧</value><comment>Setup wizard validation: organisation name over 255 characters.</comment></data>
+  <data name="Setup_Validation_AnnualFeeNotNegative" xml:space="preserve"><value>⟦Áññúál féé múst bé zéró ór gréátér.—⟧</value><comment>Setup wizard validation: negative annual fee.</comment></data>
+  <data name="Setup_Validation_AttendanceFeeNotNegative" xml:space="preserve"><value>⟦Áttéñdáñçé féé múst bé zéró ór gréátér.—⟧</value><comment>Setup wizard validation: negative attendance fee.</comment></data>
+  <data name="Setup_Validation_RenewalMonthRange" xml:space="preserve"><value>⟦Réñéwál móñth múst bé bétwééñ 1 áñd 12.—⟧</value><comment>Setup wizard validation: renewal month outside 1-12.</comment></data>
+  <data name="Setup_Validation_CurrencyRequired" xml:space="preserve"><value>⟦Çúrréñçý ís réqúíréd.—⟧</value><comment>Setup wizard validation: no currency chosen.</comment></data>
+  <data name="Setup_Validation_FinancialYearStartMonthRange" xml:space="preserve"><value>⟦Fíñáñçíál ýéár stárt móñth múst bé bétwééñ 1 áñd 12.—⟧</value><comment>Setup wizard validation: financial year start month outside 1-12.</comment></data>
+  <data name="Setup_Validation_FinancialYearStartDayRange" xml:space="preserve"><value>⟦Fíñáñçíál ýéár stárt dáý múst bé bétwééñ 1 áñd 28.—⟧</value><comment>Setup wizard validation: financial year start day outside 1-28.</comment></data>
+  <data name="Setup_Validation_AgmMonthRange" xml:space="preserve"><value>⟦ÁGM móñth múst bé bétwééñ 1 áñd 12.—⟧</value><comment>Setup wizard validation: AGM month outside 1-12.</comment></data>
+  <data name="Setup_Validation_TaxRatePositive" xml:space="preserve"><value>⟦Táx ráté múst bé gréátér tháñ zéró.—⟧</value><comment>Setup wizard validation: tax applies but the rate is not above zero.</comment></data>
 </root>

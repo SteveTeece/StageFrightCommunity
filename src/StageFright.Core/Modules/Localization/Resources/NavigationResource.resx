@@ -199,10 +199,6 @@
     <value>Chart of Accounts</value>
     <comment>Finance sub-menu item — the chart of accounts.</comment>
   </data>
-  <data name="Nav_Finance_RecordBankDeposit" xml:space="preserve">
-    <value>Record Bank Deposit</value>
-    <comment>Finance sub-menu item — record a bank deposit.</comment>
-  </data>
   <data name="Nav_Finance_JournalEntries" xml:space="preserve">
     <value>Journal Entries</value>
     <comment>Finance sub-menu item — general journal entries.</comment>
@@ -238,5 +234,9 @@
   <data name="Nav_Organisations_ShortLabel" xml:space="preserve">
     <value>ORGS</value>
     <comment>Collapsed nav-rail abbreviation for Organisations.</comment>
+  </data>
+  <data name="Nav_Finance_Banking" xml:space="preserve">
+    <value>Banking</value>
+    <comment>Finance sub-menu item — banking (deposits and withdrawals).</comment>
   </data>
 </root>

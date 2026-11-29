@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>Wakat</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>Członkowie komitetu</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>obecnie</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Rachunek przychodów i kosztów</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Rachunek zysków i strat</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>Okres</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>Od (okres niestandardowy)</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>Do (okres niestandardowy)</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Poprzedni okres</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Przychody ogółem</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Koszty ogółem</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Nadwyżka</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Deficyt)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Zysk netto</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Strata netta)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Zestawienie obrotów i sald</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Sumy</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Weryfikacja salda księgi głównej nie powiodła się: suma debetów ({Debits}) nie jest równa sumie kredytów ({Credits}). Każda różnica jest błędem — zestawienia obrotów i sald nie można wygenerować, dopóki księga nie jest zbilansowana.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>
@@ -81,8 +81,6 @@
   <data name="Reports_BalanceSheet_TotalLiabilitiesPlusEquity" xml:space="preserve"><value>Zobowiązania + kapitał własny ogółem</value></data>
   <data name="Reports_BalanceSheet_OutOfBalance" xml:space="preserve"><value>Niezbilansowanie o</value><comment>Label on the explicit out-of-balance line appended when total assets do not equal total liabilities plus equity (FR-010). The adjacent cell shows the signed difference.</comment></data>
   <data name="Reports_BankReconciliation_Name" xml:space="preserve"><value>Uzgodnienie bankowe</value></data>
-  <data name="Reports_BankReconciliation_SubTitle" xml:space="preserve"><value>Najnowsze uzgodnienie na konto, wygenerowano {Date}</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
-  <data name="Reports_BankReconciliation_SubTitleNone" xml:space="preserve"><value>Nie zarejestrowano żadnych uzgodnień.</value></data>
   <data name="Reports_BankReconciliation_DepositColumn" xml:space="preserve"><value>Wpłata</value></data>
   <data name="Reports_BankReconciliation_PaymentColumn" xml:space="preserve"><value>Płatność</value></data>
   <data name="Reports_BankReconciliation_AccountHeader" xml:space="preserve"><value>{Account} ({Number}) — wyciąg do {StatementDate} [{Status}]</value><comment>{Account} account name, {Number} account number, {StatementDate} formatted 'd MMMM yyyy', {Status} localised reconciliation status.</comment></data>
@@ -144,4 +142,20 @@
   <data name="Reports_EventSheet_ParticipatedColumn" xml:space="preserve"><value>Uczestniczył</value></data>
   <data name="Reports_AgmSheet_Title" xml:space="preserve"><value>Raport obecności na walnym zgromadzeniu</value></data>
   <data name="Reports_AgmSheet_AttendedColumn" xml:space="preserve"><value>Obecny</value></data>
+  <data name="Reports_BankDeposits_Name" xml:space="preserve"><value>Wpłaty bankowe</value></data>
+  <data name="Reports_BankDeposits_SubTitle" xml:space="preserve"><value>Wszystkie wpłaty, od najnowszej, wygenerowano {Date}</value><comment>{Date} generation date formatted 'd MMMM yyyy'.</comment></data>
+  <data name="Reports_BankDeposits_SubTitleNone" xml:space="preserve"><value>Nie zarejestrowano żadnych wpłat.</value></data>
+  <data name="Reports_BankDeposits_BankAccountColumn" xml:space="preserve"><value>Konto bankowe</value></data>
+  <data name="Reports_BankDeposits_StatusColumn" xml:space="preserve"><value>Status</value></data>
+  <data name="Reports_BankDeposits_TotalColumn" xml:space="preserve"><value>Suma wpłaty</value></data>
+  <data name="Reports_BankDeposits_Status_Recorded" xml:space="preserve"><value>Zarejestrowano</value></data>
+  <data name="Reports_BankDeposits_Status_Reversed" xml:space="preserve"><value>Cofnięto</value></data>
+  <data name="Reports_BankDeposit_Title" xml:space="preserve"><value>Wpłata bankowa</value></data>
+  <data name="Reports_BankDeposit_SubTitle" xml:space="preserve"><value>{Description} — wpłacono {Date} na {BankAccount} ({Status})</value><comment>{Description} deposit description (user data), {Date} deposit date formatted 'd MMMM yyyy', {BankAccount} bank account name (user data), {Status} Recorded/Reversed.</comment></data>
+  <data name="Reports_BankDeposit_ReceivedColumn" xml:space="preserve"><value>Otrzymano</value></data>
+  <data name="Reports_BankDeposit_PayerColumn" xml:space="preserve"><value>Płatnik</value></data>
+  <data name="Reports_BankDeposit_ReferenceColumn" xml:space="preserve"><value>Odniesienie</value></data>
+  <data name="Reports_BankDeposit_CashRow" xml:space="preserve"><value>Gotówka</value></data>
+  <data name="Reports_BankDeposit_Total" xml:space="preserve"><value>Suma wpłaty</value></data>
+  <data name="Reports_BankDeposit_OpeningBalancePayer" xml:space="preserve"><value>Saldo początkowe</value></data>
 </root>
