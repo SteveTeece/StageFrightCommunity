@@ -277,9 +277,9 @@
     <comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment>
   </data>
 
-  <!-- ============ Statement of Income &amp; Expenditure ============ -->
+  <!-- ============ Profit &amp; Loss ============ -->
   <data name="Reports_IncomeStatement_Name" xml:space="preserve">
-    <value>Statement of Income &amp; Expenditure</value>
+    <value>Profit &amp; Loss</value>
   </data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve">
     <value>Period</value>
@@ -310,10 +310,10 @@
     <value>Total Expenses</value>
   </data>
   <data name="Reports_IncomeStatement_Surplus" xml:space="preserve">
-    <value>Surplus</value>
+    <value>Net Profit</value>
   </data>
   <data name="Reports_IncomeStatement_Deficit" xml:space="preserve">
-    <value>(Deficit)</value>
+    <value>(Net Loss)</value>
   </data>
 
   <!-- ============ Trial Balance ============ -->

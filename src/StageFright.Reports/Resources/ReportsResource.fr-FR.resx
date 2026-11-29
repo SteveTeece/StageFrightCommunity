@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Période précédente</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Total des produits</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Total des charges</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Excédent</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Déficit)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Bénéfice net</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Perte nette)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Balance générale</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Totaux</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Échec de la vérification de l'équilibre du grand livre : le total des débits ({Debits}) est différent du total des crédits ({Credits}). Tout écart est une erreur — la balance générale ne peut pas être générée tant que le grand livre est déséquilibré.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>

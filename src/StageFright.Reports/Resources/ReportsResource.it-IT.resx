@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>Vacante</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>Membri del comitato</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>in carica</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Prospetto dei ricavi e dei costi</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Conto economico</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>Periodo</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>Da (periodo personalizzato)</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>A (periodo personalizzato)</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Periodo precedente</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Totale ricavi</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Totale costi</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Avanzo</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Disavanzo)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Utile netto</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Perdita netta)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Bilancio di verifica</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Totali</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Verifica del saldo del libro mastro non riuscita: il totale dare ({Debits}) non è uguale al totale avere ({Credits}). Qualsiasi differenza è un errore: il bilancio di verifica non può essere generato finché il libro mastro non è in pareggio.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>

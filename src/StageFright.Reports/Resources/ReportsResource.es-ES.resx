@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>Vacante</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>Vocales del comité</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>actualidad</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Estado de ingresos y gastos</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Cuenta de pérdidas y ganancias</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>Período</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>Desde (período personalizado)</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>Hasta (período personalizado)</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Período anterior</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Total de ingresos</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Total de gastos</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Superávit</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Déficit)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Beneficio neto</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Pérdida neta)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Balance de comprobación</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Totales</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Error en la verificación del saldo del libro mayor: el total del debe ({Debits}) no coincide con el total del haber ({Credits}). Cualquier diferencia es un error: el balance de comprobación no se puede generar mientras el libro mayor esté descuadrado.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>

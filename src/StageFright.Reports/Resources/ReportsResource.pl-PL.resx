@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>Wakat</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>Członkowie komitetu</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>obecnie</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Rachunek przychodów i kosztów</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Rachunek zysków i strat</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>Okres</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>Od (okres niestandardowy)</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>Do (okres niestandardowy)</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Poprzedni okres</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Przychody ogółem</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Koszty ogółem</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Nadwyżka</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Deficyt)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Zysk netto</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Strata netta)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Zestawienie obrotów i sald</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Sumy</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Weryfikacja salda księgi głównej nie powiodła się: suma debetów ({Debits}) nie jest równa sumie kredytów ({Credits}). Każda różnica jest błędem — zestawienia obrotów i sald nie można wygenerować, dopóki księga nie jest zbilansowana.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>

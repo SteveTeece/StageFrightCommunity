@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>空席</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>一般委員</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>現在</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>収支計算書</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>損益計算書</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>期間</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>開始（カスタム期間）</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>終了（カスタム期間）</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>前期</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>収益合計</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>費用合計</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>剰余</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>（不足）</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>当期純利益</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>（当期純損失）</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>試算表</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>合計</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>総勘定元帳の貸借検証に失敗しました: 借方合計（{Debits}）が貸方合計（{Credits}）と一致しません。差額はすべて誤りです。元帳の貸借が一致していない間は試算表を作成できません。</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>

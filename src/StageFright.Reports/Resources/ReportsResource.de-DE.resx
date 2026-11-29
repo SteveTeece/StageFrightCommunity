@@ -54,7 +54,7 @@
   <data name="Reports_Committee_Vacant" xml:space="preserve"><value>Unbesetzt</value></data>
   <data name="Reports_Committee_GeneralCommitteeMembers" xml:space="preserve"><value>Beisitzer</value></data>
   <data name="Reports_Committee_Present" xml:space="preserve"><value>heute</value><comment>Shown as the end date for a currently-serving committee member in a dated holder list.</comment></data>
-  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Einnahmen-Ausgaben-Rechnung</value></data>
+  <data name="Reports_IncomeStatement_Name" xml:space="preserve"><value>Gewinn- und Verlustrechnung</value></data>
   <data name="Reports_IncomeStatement_PeriodFilterLabel" xml:space="preserve"><value>Zeitraum</value></data>
   <data name="Reports_IncomeStatement_DateFromFilterLabel" xml:space="preserve"><value>Von (benutzerdefinierter Zeitraum)</value></data>
   <data name="Reports_IncomeStatement_DateToFilterLabel" xml:space="preserve"><value>Bis (benutzerdefinierter Zeitraum)</value></data>
@@ -64,8 +64,8 @@
   <data name="Reports_IncomeStatement_PriorPeriodColumn" xml:space="preserve"><value>Vorheriger Zeitraum</value></data>
   <data name="Reports_IncomeStatement_TotalIncome" xml:space="preserve"><value>Gesamteinnahmen</value></data>
   <data name="Reports_IncomeStatement_TotalExpenses" xml:space="preserve"><value>Gesamtausgaben</value></data>
-  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Überschuss</value></data>
-  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Fehlbetrag)</value></data>
+  <data name="Reports_IncomeStatement_Surplus" xml:space="preserve"><value>Gewinn</value></data>
+  <data name="Reports_IncomeStatement_Deficit" xml:space="preserve"><value>(Verlust)</value></data>
   <data name="Reports_TrialBalance_Name" xml:space="preserve"><value>Rohbilanz</value></data>
   <data name="Reports_TrialBalance_TotalsRow" xml:space="preserve"><value>Summen</value></data>
   <data name="Reports_TrialBalance_GLImbalanceError" xml:space="preserve"><value>Prüfung des Hauptbuchsaldos fehlgeschlagen: Die Summe der Sollbeträge ({Debits}) entspricht nicht der Summe der Habenbeträge ({Credits}). Jede Differenz ist ein Fehler — die Rohbilanz kann nicht erstellt werden, solange das Hauptbuch nicht ausgeglichen ist.</value><comment>{Debits}/{Credits} are the GL totals pre-formatted through MoneyFormatter and already carry the configured currency symbol.</comment></data>
