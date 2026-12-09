@@ -775,7 +775,230 @@ public sealed class V9_BackupRestoreTests : IAsyncLifetime
         }
     }
 
+    // --- issue #416: organisation links across schema versions, and a reversed deposit ---
+
+    [Fact]
+    public async Task Should_RestoreEmptyRegisterAndUnlinkedJournals_When_Version120FileRestoredEndToEnd_Integration()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (org, incomeJe, _, _) = await SeedOrganisationChequeAsync(ct);
+        var unlinkedJe = new JournalEntry
+        {
+            Id = Guid.NewGuid(), Type = JournalEntryType.GeneralJournal, Date = DateTime.Today,
+            Description = "Adjustment", CreatedAt = DateTime.UtcNow
+        };
+        _db.JournalEntries.Add(unlinkedJe);
+        await _db.SaveChangesAsync(ct);
+
+        var path = TempPath();
+        StageFrightDbContext? target = null;
+
+        try
+        {
+            await BuildService().ExportAsync(path, ct);
+
+            // A 1.2.0 file has no organisation or banking lists, and its journal entries carry no
+            // organisation field at all (it was added in 1.3.0), so it reads back as null.
+            var envelope = ReadEnvelope(path);
+            envelope.SchemaVersion = "1.2.0";
+            envelope.ExternalOrganisations = null;
+            envelope.ExternalOrganisationContacts = null;
+            envelope.ReceivedItems = null;
+            envelope.BankDeposits = null;
+            envelope.BankDepositLines = null;
+            foreach (var key in new[] { "ExternalOrganisations", "ExternalOrganisationContacts", "ReceivedItems", "BankDeposits", "BankDepositLines" })
+                envelope.EntityCounts.Remove(key);
+            foreach (var je in envelope.JournalEntries!)
+                je.ExternalOrganisationId = null;
+            WriteEnvelope(path, envelope);
+
+            target = await NewDatabaseAsync();
+            await BuildService(target).ImportAsync(path, ct);
+            target.ChangeTracker.Clear();
+
+            Assert.Equal(0, await target.ExternalOrganisations.IgnoreQueryFilters().CountAsync(ct));
+            Assert.Equal(0, await target.ExternalOrganisationContacts.IgnoreQueryFilters().CountAsync(ct));
+
+            var entries = await target.JournalEntries.ToListAsync(ct);
+            Assert.Contains(entries, j => j.Id == incomeJe.Id);
+            Assert.Contains(entries, j => j.Id == unlinkedJe.Id);
+            Assert.All(entries, j => Assert.Null(j.ExternalOrganisationId));
+            Assert.DoesNotContain(entries, j => j.ExternalOrganisationId == org.Id);
+        }
+        finally
+        {
+            if (target is not null)
+            {
+                await target.Database.CloseConnectionAsync();
+                await target.DisposeAsync();
+            }
+            CleanupFiles(path);
+        }
+    }
+
+    [Fact]
+    public async Task Should_KeepOrganisationLinkOnIncomeEntryOnly_When_Version140FileWithDepositedChequeRestored_Integration()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (org, incomeJe, cheque, bank) = await SeedOrganisationChequeAsync(ct);
+        var (deposit, depositJe) = await SeedDepositAsync(cheque, bank, reversed: false, ct);
+
+        var path = TempPath();
+        StageFrightDbContext? target = null;
+
+        try
+        {
+            await BuildService().ExportAsync(path, ct);
+            Assert.Equal("1.4.0", (await BuildService().GetManifestAsync(path, ct)).SchemaVersion);
+
+            target = await NewDatabaseAsync();
+            await BuildService(target).ImportAsync(path, ct);
+            target.ChangeTracker.Clear();
+
+            var restoredOrg = await target.ExternalOrganisations.SingleAsync(o => o.Id == org.Id, ct);
+            Assert.Equal("Town Hall", restoredOrg.Name);
+
+            // The organisation stays on the income entry; the deposit journal never carries it.
+            var restoredIncome = await target.JournalEntries.SingleAsync(j => j.Id == incomeJe.Id, ct);
+            Assert.Equal(org.Id, restoredIncome.ExternalOrganisationId);
+            var restoredDepositJe = await target.JournalEntries.SingleAsync(j => j.Id == depositJe.Id, ct);
+            Assert.Null(restoredDepositJe.ExternalOrganisationId);
+
+            var restoredCheque = await target.ReceivedItems.SingleAsync(i => i.Id == cheque.Id, ct);
+            Assert.Equal(incomeJe.Id, restoredCheque.JournalEntryId);
+            Assert.Null(restoredCheque.PaymentId);
+
+            var restoredDeposit = await target.BankDeposits.SingleAsync(d => d.Id == deposit.Id, ct);
+            Assert.Equal(depositJe.Id, restoredDeposit.JournalEntryId);
+            Assert.Null(restoredDeposit.ReversalJournalEntryId);
+            Assert.True(await target.BankDepositLines.AnyAsync(
+                l => l.BankDepositId == deposit.Id && l.ReceivedItemId == cheque.Id, ct));
+
+            Assert.Empty(await new ReceivedItemRepository(target).GetAwaitingAsync(ct));
+        }
+        finally
+        {
+            if (target is not null)
+            {
+                await target.Database.CloseConnectionAsync();
+                await target.DisposeAsync();
+            }
+            CleanupFiles(path);
+        }
+    }
+
+    [Fact]
+    public async Task Should_ShowItemAwaitingDepositAgain_When_ReversedDepositRestored_Integration()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (org, _, cheque, bank) = await SeedOrganisationChequeAsync(ct);
+        var (deposit, _) = await SeedDepositAsync(cheque, bank, reversed: true, ct);
+
+        var path = TempPath();
+        StageFrightDbContext? target = null;
+
+        try
+        {
+            await BuildService().ExportAsync(path, ct);
+
+            target = await NewDatabaseAsync();
+            await BuildService(target).ImportAsync(path, ct);
+            target.ChangeTracker.Clear();
+
+            var restoredDeposit = await target.BankDeposits.SingleAsync(d => d.Id == deposit.Id, ct);
+            Assert.Equal(deposit.ReversalJournalEntryId, restoredDeposit.ReversalJournalEntryId);
+            Assert.NotNull(restoredDeposit.ReversedAt);
+
+            // The cheque's only deposit line is on the reversed deposit, so it awaits deposit again,
+            // still naming the organisation through its income entry.
+            var awaiting = Assert.Single(await new ReceivedItemRepository(target).GetAwaitingAsync(ct));
+            Assert.Equal(cheque.Id, awaiting.Id);
+            Assert.Equal(org.Id, awaiting.JournalEntry!.ExternalOrganisationId);
+        }
+        finally
+        {
+            if (target is not null)
+            {
+                await target.Database.CloseConnectionAsync();
+                await target.DisposeAsync();
+            }
+            CleanupFiles(path);
+        }
+    }
+
     // --- Helpers ---
+
+    /// <summary>
+    /// Seeds an organisation, a cheque income entry linked to it (as <c>IncomeEntryService</c> posts one),
+    /// the cheque's received item, and a bank account to deposit it into.
+    /// </summary>
+    private async Task<(ExternalOrganisation Org, JournalEntry IncomeJe, ReceivedItem Cheque, Account Bank)>
+        SeedOrganisationChequeAsync(CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var org = new ExternalOrganisation
+        {
+            Id = Guid.NewGuid(), Name = "Town Hall", CreatedAt = now, UpdatedAt = now
+        };
+        var bank = new Account
+        {
+            Id = Guid.NewGuid(), Name = "Cheque Account", Type = AccountType.Asset, AccountNumber = "1010",
+            SortOrder = 5, IsBankAccount = true, CreatedAt = now, UpdatedAt = now
+        };
+        var incomeJe = new JournalEntry
+        {
+            Id = Guid.NewGuid(), Type = JournalEntryType.Income, Date = DateTime.Today.AddDays(-3),
+            Description = "Hall hire refund", CreatedAt = now, ExternalOrganisationId = org.Id
+        };
+        var cheque = new ReceivedItem
+        {
+            Id = Guid.NewGuid(), Date = incomeJe.Date, Amount = 150m, Method = PaymentMethod.Check,
+            Reference = "CHQ 004321", JournalEntryId = incomeJe.Id, CreatedAt = now
+        };
+        _db.ExternalOrganisations.Add(org);
+        _db.Accounts.Add(bank);
+        _db.JournalEntries.Add(incomeJe);
+        _db.ReceivedItems.Add(cheque);
+        await _db.SaveChangesAsync(ct);
+        return (org, incomeJe, cheque, bank);
+    }
+
+    /// <summary>Seeds a deposit of <paramref name="cheque"/>, reversed when <paramref name="reversed"/> is set.</summary>
+    private async Task<(BankDeposit Deposit, JournalEntry DepositJe)> SeedDepositAsync(
+        ReceivedItem cheque, Account bank, bool reversed, CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var depositJe = new JournalEntry
+        {
+            Id = Guid.NewGuid(), Type = JournalEntryType.BankDeposit, Date = DateTime.Today.AddDays(-1),
+            Description = "Deposit", CreatedAt = now
+        };
+        _db.JournalEntries.Add(depositJe);
+
+        var deposit = new BankDeposit
+        {
+            Id = Guid.NewGuid(), Date = depositJe.Date, BankAccountId = bank.Id, CashAmount = 0m,
+            ChequeTotal = cheque.Amount, JournalEntryId = depositJe.Id, CreatedAt = now
+        };
+        if (reversed)
+        {
+            var reversalJe = new JournalEntry
+            {
+                Id = Guid.NewGuid(), Type = JournalEntryType.BankDepositReversal, Date = depositJe.Date,
+                Description = "Deposit reversal", CreatedAt = now
+            };
+            _db.JournalEntries.Add(reversalJe);
+            deposit.ReversalJournalEntryId = reversalJe.Id;
+            deposit.ReversedAt = now;
+        }
+        _db.BankDeposits.Add(deposit);
+        _db.BankDepositLines.Add(new BankDepositLine
+        {
+            Id = Guid.NewGuid(), BankDepositId = deposit.Id, ReceivedItemId = cheque.Id, CreatedAt = now
+        });
+        await _db.SaveChangesAsync(ct);
+        return (deposit, depositJe);
+    }
 
     private BackupService BuildService() => BuildService(_db);
 
