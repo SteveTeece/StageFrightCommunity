@@ -71,7 +71,7 @@ Historical entries: `<span>2025 - Secretary</span>`. Badge styled with pastel ba
 - **Events Module**: Schedule performances/events, track participation, and manage event types
 - **Settings Module**: Organization settings, annual fee configuration, renewal-month management, and category/event-type administration
 - **Finance Module**: Control all financial transactions (membership fees, payments, income/expenses), user-defined categories, accounting compliance, and generation of standard accounting reports (Income Statement, Trial Balance, Account Register, Member Account Summary) with print capability (PDF + physical printer) and CSV export
-- **Theme Management**: Dark/light theme toggle with persisted user preference
+- **Theme Management**: Dark/light theme toggle; the app starts in the OS's light/dark theme (issue #406), using the saved preference only when the OS reports none
 
 **Core Features:**
 - Local SQLite database storage with backup/restore capabilities
@@ -312,7 +312,7 @@ The user can manually trigger a backup of all application data (members, rehears
 
 ### User Story 10 - Dark/Light Theme Support (Priority: P2)
 
-The user can toggle between dark and light themes. The theme preference is persisted in the Settings database record. All UI surfaces comply with WCAG contrast requirements in both themes. Bootstrap 5 styling and pastel/muted color palette are applied consistently across both themes.
+The user can toggle between dark and light themes. The toggled theme is saved in the Settings database record. On every start the app adopts the operating system's light/dark theme (issue #406); the saved theme is used only when the OS reports no preference, and Dark when there is no saved theme either. All UI surfaces comply with WCAG contrast requirements in both themes. Bootstrap 5 styling and pastel/muted color palette are applied consistently across both themes.
 
 **Why this priority**: Theme support improves user experience and accessibility. Secondary to core features but important for long-term usability.
 
@@ -321,7 +321,7 @@ The user can toggle between dark and light themes. The theme preference is persi
 **Acceptance Scenarios**:
 
 1. **Given** the application is running in light theme, **When** the user clicks the theme toggle, **Then** the UI switches to dark theme
-2. **Given** the theme is changed, **When** the user closes and reopens the application, **Then** the previously selected theme is restored
+2. **Given** the theme is changed, **When** the user closes and reopens the application, **Then** the application starts in the operating system's light/dark theme; the previously selected theme is restored only when the OS reports no preference (issue #406)
 3. **Given** both themes are rendered, **When** color contrast is measured, **Then** all text and UI elements meet WCAG AA contrast requirements
 
 ---
@@ -444,7 +444,7 @@ System MUST automatically calculate GL transaction dates and link Payment to cre
 
 **FR-018**: System MUST provide a Settings module with tabs: General Settings (organization name, annual fee, attendance fee, membership renewal month, committee renewal month, date of birth maximum age range, minimum member age), Categories, Event Types, Backup, and Restore. Plugin modules may contribute additional Settings tabs via tab provider contract. General Settings MUST include fields: (1) Organization Name, (2) Annual Membership Fee, (3) Attendance Fee per Rehearsal, (4) Membership Renewal Month (1-12, for annual fee application), (5) Committee Renewal Month (1-12, default 1/January, for annual committee status reset), (6) Maximum Age Range (in years, default 150), (7) Minimum Member Age (in years, default 0, optional enforcement).
 
-**FR-019**: System MUST support dark and light theme toggle with persisted preference in the Settings database record; all UI surfaces MUST comply with WCAG AA contrast requirements in both themes.
+**FR-019**: System MUST support dark and light theme toggle, saving the toggled theme in the Settings database record, and MUST start in the operating system's light/dark theme, falling back to the saved theme only when the OS reports no preference (issue #406); all UI surfaces MUST comply with WCAG AA contrast requirements in both themes.
 
 **FR-020**: System MUST use Bootstrap 5 card styling with rounded corners and compact spacing; pastel/muted color palette (HSL lightness 60–80%, saturation <50%) for UI surfaces and accents; dark-theme variants may adjust absolute lightness while maintaining WCAG contrast compliance.
 

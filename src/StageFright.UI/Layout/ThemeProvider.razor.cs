@@ -8,9 +8,10 @@ namespace StageFright.UI.Layout;
 /// Cascading component that owns the current UI theme.
 /// Wraps content in an element with data-bs-theme="light"|"dark" so Bootstrap 5.3
 /// applies the correct colour scheme to all descendants.
-/// Reads the initial theme from Settings on mount; when no Settings row exists yet
-/// (pre-setup), falls back to the device's OS theme preference, defaulting to Dark
-/// when that preference is unavailable. Exposes ToggleAsync to persist changes.
+/// On mount the app adopts the OS/device light-or-dark preference (issue #406), whether or
+/// not setup is complete. Only when the OS reports no preference does it use the theme
+/// saved in Settings, and Dark when there is no Settings row either.
+/// ToggleAsync switches the theme for the running session and saves it to Settings.
 /// </summary>
 public partial class ThemeProvider : ComponentBase
 {
@@ -26,18 +27,10 @@ public partial class ThemeProvider : ComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        try
-        {
-            var settings = await SettingsService.GetAsync();
-            _currentTheme = settings?.Theme ?? FallbackTheme();
-        }
-        catch (Exception)
-        {
-            _currentTheme = FallbackTheme();
-        }
+        _currentTheme = DeviceTheme() ?? await SavedThemeAsync();
     }
 
-    private Theme FallbackTheme()
+    private Theme? DeviceTheme()
     {
         try
         {
@@ -45,8 +38,21 @@ public partial class ThemeProvider : ComponentBase
             {
                 PlatformThemePreference.Light => Theme.Light,
                 PlatformThemePreference.Dark => Theme.Dark,
-                _ => Theme.Dark
+                _ => null
             };
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private async Task<Theme> SavedThemeAsync()
+    {
+        try
+        {
+            var settings = await SettingsService.GetAsync();
+            return settings?.Theme ?? Theme.Dark;
         }
         catch (Exception)
         {
