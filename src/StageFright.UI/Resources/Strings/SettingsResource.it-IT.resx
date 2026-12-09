@@ -119,4 +119,13 @@
   <data name="Settings_Restore_FailedNoChanges" xml:space="preserve"><value>Ripristino non riuscito; nessuna modifica effettuata. {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Restore_Error" xml:space="preserve"><value>Ripristino non riuscito: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Validation_EventTypeNameTooLong" xml:space="preserve"><value>Il nome del tipo di evento non può superare i 100 caratteri.</value><comment>Event types tab validation: name over 100 characters.</comment></data>
+  <data name="Settings_Tab_About" xml:space="preserve"><value>Informazioni</value><comment>Settings tab title — the About tab, always the last tab (issue #395).</comment></data>
+  <data name="Settings_About_Heading" xml:space="preserve"><value>Informazioni su StageFright Community</value><comment>About tab heading. "StageFright Community" is the product name, kept as-is.</comment></data>
+  <data name="Settings_About_Description" xml:space="preserve"><value>Gestione di soci, presenze e finanze per gruppi amatoriali di arti dello spettacolo.</value><comment>About tab — one-line description of the application.</comment></data>
+  <data name="Settings_About_VersionLabel" xml:space="preserve"><value>Versione</value><comment>About tab — label for the running build's version.</comment></data>
+  <data name="Settings_About_BackupFormatLabel" xml:space="preserve"><value>Formato del file di backup</value><comment>About tab — label for the backup (.sfbak) file format version this build writes.</comment></data>
+  <data name="Settings_About_RuntimeLabel" xml:space="preserve"><value>Runtime di .NET</value><comment>About tab — label for the .NET runtime version. ".NET" is a product name.</comment></data>
+  <data name="Settings_About_OperatingSystemLabel" xml:space="preserve"><value>Sistema operativo</value><comment>About tab — label for the operating system description.</comment></data>
+  <data name="Settings_About_SourceCodeLabel" xml:space="preserve"><value>Codice sorgente</value><comment>About tab — label for the link to the project's source code.</comment></data>
+  <data name="Settings_About_Licence" xml:space="preserve"><value>Distribuito con licenza Apache, versione 2.0.</value><comment>About tab — licence statement. "Apache License" is the licence's name.</comment></data>
 </root>

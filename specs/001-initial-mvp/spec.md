@@ -549,6 +549,7 @@ System MUST automatically calculate GL transaction dates and link Payment to cre
 | Settings (`/settings`) | `event-types` | Event Types (TabKey="event-types") |
 | Settings (`/settings`) | `backup` | Backup (TabKey="backup") |
 | Settings (`/settings`) | `restore` | Restore (TabKey="restore") |
+| Settings (`/settings`) | `about` | About — always the last tab, after plugin tabs (issue #395) |
 | Plugin-contributed | `plugin-{pluginId}-{tabKey}` | Namespace pattern to avoid collisions |
 
 **NFR-011**: **Plugin Architecture**: System MUST support plugin registration via assembly discovery in the `Plugins` directory; plugins contribute dashboard tiles and optional Settings tabs via provider contracts without modifying core code.

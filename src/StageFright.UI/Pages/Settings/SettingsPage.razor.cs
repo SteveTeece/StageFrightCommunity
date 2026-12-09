@@ -26,6 +26,10 @@ public partial class SettingsPage : ComponentBase
     internal bool EventTypesShown;
     internal bool BackupShown;
     internal bool CommitteeShown;
+    internal bool AboutShown;
+
+    // The five built-in tabs before the plugin tabs; About follows the plugin tabs.
+    private const int BuiltInTabCount = 5;
 
     protected override void OnInitialized()
     {
@@ -43,6 +47,7 @@ public partial class SettingsPage : ComponentBase
                 "event-types" => 2,
                 "backup" => 3,
                 "committee" => 4,
+                "about" => BuiltInTabCount + PluginTabs.Count,
                 _ => 0
             };
             Logger.LogDebug("SettingsPage: DefaultTabIndex={DefaultTabIndex}", DefaultTabIndex);
@@ -54,7 +59,8 @@ public partial class SettingsPage : ComponentBase
                 case 2: EventTypesShown = true; break;
                 case 3: BackupShown = true; break;
                 case 4: CommitteeShown = true; break;
-                default: GeneralShown = true; break;
+                case 0: GeneralShown = true; break;
+                default: AboutShown = true; break;
             }
 
             Logger.LogInformation("SettingsPage.OnInitialized complete. DefaultTabIndex={DefaultTabIndex} GeneralShown={GeneralShown}", DefaultTabIndex, GeneralShown);
@@ -75,6 +81,7 @@ public partial class SettingsPage : ComponentBase
     internal void OnEventTypesClicked() { EventTypesShown = true; NavToTab("event-types"); }
     internal void OnBackupClicked()     { BackupShown     = true; NavToTab("backup"); }
     internal void OnCommitteeClicked()  { CommitteeShown  = true; NavToTab("committee"); }
+    internal void OnAboutClicked()      { AboutShown      = true; NavToTab("about"); }
 
     private void NavToTab(string key) =>
         Nav.NavigateTo($"/settings?tab={key}", replace: true);

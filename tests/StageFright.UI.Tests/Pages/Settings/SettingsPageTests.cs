@@ -58,6 +58,10 @@ public class SettingsPageTests : LocalizedTestContext
     [InlineData("tax", 1)]
     [InlineData("event-types", 2)]
     [InlineData("backup", 3)]
+    [InlineData("committee", 4)]
+    [InlineData("about", 5)]
+    [InlineData("ABOUT", 5)]
+    [InlineData("no-such-tab", 0)]
     public void OnInitialized_SetsDefaultTabIndex_FromTabQuery(string? tabQuery, int expectedIndex)
     {
         var page = CreateUninitializedPage(tabQuery);
@@ -65,6 +69,68 @@ public class SettingsPageTests : LocalizedTestContext
         InvokeOnInitialized(page);
 
         Assert.Equal(expectedIndex, GetPrivateProperty<int>(page, "DefaultTabIndex"));
+    }
+
+    [Fact]
+    public void Should_IndexAboutAfterPluginTabs_When_TabQueryIsAboutAndPluginTabsExist()
+    {
+        var page = CreateUninitializedPage("about", CreatePluginTab("plugin-a", "Plugin A"), CreatePluginTab("plugin-b", "Plugin B"));
+
+        InvokeOnInitialized(page);
+
+        Assert.Equal(7, GetPrivateProperty<int>(page, "DefaultTabIndex"));
+    }
+
+    [Fact]
+    public void Should_ShowOnlyAboutTab_When_TabQueryIsAbout()
+    {
+        var page = CreateUninitializedPage("about");
+        InvokeOnInitialized(page);
+
+        Assert.False(GetInternalField(page, "GeneralShown"));
+        Assert.False(GetInternalField(page, "TaxShown"));
+        Assert.False(GetInternalField(page, "EventTypesShown"));
+        Assert.False(GetInternalField(page, "BackupShown"));
+        Assert.False(GetInternalField(page, "CommitteeShown"));
+        Assert.True(GetInternalField(page, "AboutShown"));
+    }
+
+    [Fact]
+    public void Should_RenderAboutAsLastTab_When_NoPluginTabs()
+    {
+        JSInterop.SetupVoid("window.blazorBootstrap.tabs.initialize", _ => true);
+
+        var cut = Render<SettingsPage>();
+
+        var titles = cut.FindAll(".nav-link").Select(l => l.TextContent.Trim()).ToList();
+        Assert.Equal(["General", "Sales Tax", "Event Types", "Backup & Restore", "Committee", "About"], titles);
+    }
+
+    [Fact]
+    public void Should_RenderAboutAfterPluginTabs_When_PluginTabsExist()
+    {
+        JSInterop.SetupVoid("window.blazorBootstrap.tabs.initialize", _ => true);
+        Services.AddSingleton<IEnumerable<ISettingsTabProvider>>([CreatePluginTab("plugin-a", "Plugin A")]);
+
+        var cut = Render<SettingsPage>();
+
+        var titles = cut.FindAll(".nav-link").Select(l => l.TextContent.Trim()).ToList();
+        Assert.Equal("Plugin A", titles[^2]);
+        Assert.Equal("About", titles[^1]);
+    }
+
+    [Fact]
+    public void Should_RenderAboutContentAndUpdateUrl_When_AboutTabClicked()
+    {
+        JSInterop.SetupVoid("window.blazorBootstrap.tabs.initialize", _ => true);
+        JSInterop.SetupVoid("window.blazorBootstrap.tabs.show", _ => true);
+        var cut = Render<SettingsPage>();
+        Assert.Empty(cut.FindAll("#about-version"));
+
+        cut.FindAll(".nav-link").Single(l => l.TextContent.Trim() == "About").Click();
+
+        Assert.NotEmpty(cut.FindAll("#about-version"));
+        Assert.EndsWith("/settings?tab=about", Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri);
     }
 
     [Fact]
@@ -118,7 +184,17 @@ public class SettingsPageTests : LocalizedTestContext
     // --- Reflection helpers: [SupplyParameterFromQuery]/[Inject] properties are private,
     // and there's no Router pipeline in a bare bUnit render to populate TabQuery from the URL. ---
 
-    private static SettingsPage CreateUninitializedPage(string? tabQuery)
+    private static ISettingsTabProvider CreatePluginTab(string key, string title)
+    {
+        var tab = Substitute.For<ISettingsTabProvider>();
+        tab.TabKey.Returns(key);
+        tab.TabTitle.Returns(title);
+        tab.DisplayOrder.Returns(100);
+        tab.SettingsComponentType.Returns(typeof(EmptyPluginTab));
+        return tab;
+    }
+
+    private static SettingsPage CreateUninitializedPage(string? tabQuery, params ISettingsTabProvider[] pluginTabs)
     {
         var page = new SettingsPage();
         var type = typeof(SettingsPage);
@@ -126,7 +202,7 @@ public class SettingsPageTests : LocalizedTestContext
         type.GetProperty("TabQuery", BindingFlags.NonPublic | BindingFlags.Instance)!
             .SetValue(page, tabQuery);
         type.GetProperty("TabProviders", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .SetValue(page, Array.Empty<ISettingsTabProvider>());
+            .SetValue(page, pluginTabs);
         type.GetProperty("Logger", BindingFlags.NonPublic | BindingFlags.Instance)!
             .SetValue(page, NullLogger<SettingsPage>.Instance);
 
@@ -144,4 +220,9 @@ public class SettingsPageTests : LocalizedTestContext
     private static bool GetInternalField(SettingsPage page, string name) =>
         (bool)typeof(SettingsPage).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(page)!;
+
+    /// <summary>A plugin settings tab with no content, for tab-order tests.</summary>
+    private sealed class EmptyPluginTab : Microsoft.AspNetCore.Components.ComponentBase
+    {
+    }
 }

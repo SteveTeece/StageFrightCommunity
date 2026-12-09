@@ -119,4 +119,13 @@
   <data name="Settings_Restore_FailedNoChanges" xml:space="preserve"><value>復元に失敗しました。変更は行われていません。{Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Restore_Error" xml:space="preserve"><value>復元に失敗しました: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Validation_EventTypeNameTooLong" xml:space="preserve"><value>イベントの種類の名前は100文字以内で入力してください。</value><comment>Event types tab validation: name over 100 characters.</comment></data>
+  <data name="Settings_Tab_About" xml:space="preserve"><value>バージョン情報</value><comment>Settings tab title — the About tab, always the last tab (issue #395).</comment></data>
+  <data name="Settings_About_Heading" xml:space="preserve"><value>StageFright Community について</value><comment>About tab heading. "StageFright Community" is the product name, kept as-is.</comment></data>
+  <data name="Settings_About_Description" xml:space="preserve"><value>地域の舞台芸術団体のための会員・出席・会計管理。</value><comment>About tab — one-line description of the application.</comment></data>
+  <data name="Settings_About_VersionLabel" xml:space="preserve"><value>バージョン</value><comment>About tab — label for the running build's version.</comment></data>
+  <data name="Settings_About_BackupFormatLabel" xml:space="preserve"><value>バックアップ ファイル形式</value><comment>About tab — label for the backup (.sfbak) file format version this build writes.</comment></data>
+  <data name="Settings_About_RuntimeLabel" xml:space="preserve"><value>.NET ランタイム</value><comment>About tab — label for the .NET runtime version. ".NET" is a product name.</comment></data>
+  <data name="Settings_About_OperatingSystemLabel" xml:space="preserve"><value>オペレーティング システム</value><comment>About tab — label for the operating system description.</comment></data>
+  <data name="Settings_About_SourceCodeLabel" xml:space="preserve"><value>ソース コード</value><comment>About tab — label for the link to the project's source code.</comment></data>
+  <data name="Settings_About_Licence" xml:space="preserve"><value>Apache License 2.0 の下で公開されています。</value><comment>About tab — licence statement. "Apache License" is the licence's name.</comment></data>
 </root>
