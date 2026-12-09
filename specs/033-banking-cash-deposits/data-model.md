@@ -31,6 +31,8 @@ Two values are appended: `BankDepositReversal` and `CashWithdrawal`. Existing va
 | Reversal | `BankDepositReversal` | the exact opposite of its deposit, on the deposit's date |
 | Withdrawal | `CashWithdrawal` | DR 1100 (amount) · CR bank (amount); `Description` = purpose |
 
+Descriptions (issue #409). A deposit with no note gets `JournalDescription_BankDeposit_Default` ("Bank deposit — {bank}"). A withdrawal with no purpose gets `JournalDescription_CashWithdrawal_Default` ("Cash withdrawal — {bank}"); the Withdraw cash page already sends its own translated default, so this covers other callers. A reversal gets `JournalDescription_BankDepositReversal` ("Reversal — {deposit description}"), or "Reversal — Bank deposit" (`JournalDescription_BankDeposit_Fallback`) when the deposit has no description. The keys live in `JournalDescriptionsResource`. The text is stored on the journal entry and every line in the language in use at posting time, like any GL description, and is not re-translated later. The audit-trail text stays in English, as in every other service.
+
 ## 3. `ReceivedItem` (new)
 
 A cheque or "other" receipt waiting to be banked, or the single opening-balance amount on Undeposited Funds.

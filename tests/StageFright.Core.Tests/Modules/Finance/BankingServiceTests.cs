@@ -1,3 +1,4 @@
+using System.Globalization;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using StageFright.Core.Contracts;
@@ -306,7 +307,8 @@ public class BankingServiceTests : TestBase
         Assert.Equal(JournalEntryType.BankDeposit, entry!.Type);
         Assert.Null(entry.ExternalOrganisationId);
         Assert.Equal(DepositDate, entry.Date);
-        Assert.Contains("Operating", entry.Description);
+        Assert.Equal("Bank deposit — Operating", entry.Description);
+        Assert.All(_posted[0], t => Assert.Equal("Bank deposit — Operating", t.Description));
         Assert.Equal(entry.Id, deposit.JournalEntryId);
         Assert.Equal(BankId, deposit.BankAccountId);
         Assert.All(_posted[0], t => Assert.Equal(entry.Id, t.JournalEntryId));
@@ -322,6 +324,18 @@ public class BankingServiceTests : TestBase
         await _sut.RecordDepositAsync(request, Ct);
 
         Assert.All(_posted[0], t => Assert.Equal("Concert takings", t.Description));
+    }
+
+    [Fact]
+    public async Task Should_StoreDefaultDescriptionInLanguageInUse_When_DepositRecordedWithoutNote()
+    {
+        JournalEntry? entry = null;
+        _journalRepo.AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>()).Returns(ci => entry = ci.ArgAt<JournalEntry>(0));
+
+        await InCultureAsync("de-DE", () => _sut.RecordDepositAsync(DepositRequest(cash: 30m), Ct));
+
+        Assert.Equal("Bankeinzahlung — Operating", entry!.Description);
+        Assert.All(_posted[0], t => Assert.Equal("Bankeinzahlung — Operating", t.Description));
     }
 
     [Fact]
@@ -406,7 +420,18 @@ public class BankingServiceTests : TestBase
     {
         var entry = await _sut.RecordWithdrawalAsync(WithdrawalRequest(150m, "   "), Ct);
 
-        Assert.Contains("Operating", entry.Description);
+        Assert.Equal("Cash withdrawal — Operating", entry.Description);
+        Assert.All(_posted[0], t => Assert.Equal("Cash withdrawal — Operating", t.Description));
+    }
+
+    [Fact]
+    public async Task Should_StoreDefaultDescriptionInLanguageInUse_When_WithdrawalPurposeBlank()
+    {
+        JournalEntry? entry = null;
+        await InCultureAsync("fr-FR", async () => entry = await _sut.RecordWithdrawalAsync(WithdrawalRequest(150m, "   "), Ct));
+
+        Assert.Equal("Retrait d'espèces — Operating", entry!.Description);
+        Assert.All(_posted[0], t => Assert.Equal("Retrait d'espèces — Operating", t.Description));
     }
 
     [Fact]
@@ -520,6 +545,47 @@ public class BankingServiceTests : TestBase
         Assert.All(lines, t => Assert.Equal(DepositDate, t.Date));
         Assert.All(lines, t => Assert.Equal(reversal.Id, t.JournalEntryId));
         await _depositRepo.Received(1).MarkReversedAsync(deposit.Id, reversal.Id, Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_PrefixDepositDescription_When_DepositReversed()
+    {
+        var deposit = StubDeposit();
+        JournalEntry? reversal = null;
+        _journalRepo.AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>()).Returns(ci => reversal = ci.ArgAt<JournalEntry>(0));
+
+        await _sut.ReverseDepositAsync(deposit.Id, Ct);
+
+        Assert.Equal("Reversal — Bank deposit — Operating", reversal!.Description);
+        Assert.All(_posted[0], t => Assert.Equal("Reversal — Bank deposit — Operating", t.Description));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public async Task Should_UseGenericDepositName_When_ReversedDepositHasNoDescription(string? stored)
+    {
+        var deposit = StubDeposit();
+        deposit.JournalEntry!.Description = stored;
+        JournalEntry? reversal = null;
+        _journalRepo.AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>()).Returns(ci => reversal = ci.ArgAt<JournalEntry>(0));
+
+        await _sut.ReverseDepositAsync(deposit.Id, Ct);
+
+        Assert.Equal("Reversal — Bank deposit", reversal!.Description);
+    }
+
+    [Fact]
+    public async Task Should_PrefixStoredDescriptionInLanguageInUse_When_DepositReversed()
+    {
+        var deposit = StubDeposit();
+        JournalEntry? reversal = null;
+        _journalRepo.AddAsync(Arg.Any<JournalEntry>(), Arg.Any<CancellationToken>()).Returns(ci => reversal = ci.ArgAt<JournalEntry>(0));
+
+        await InCultureAsync("de-DE", () => _sut.ReverseDepositAsync(deposit.Id, Ct));
+
+        // The deposit's own description keeps the language it was posted in; only the prefix is new.
+        Assert.Equal("Storno — Bank deposit — Operating", reversal!.Description);
     }
 
     [Fact]
@@ -814,6 +880,21 @@ public class BankingServiceTests : TestBase
             ReversedAt = reversed ? new DateTime(2026, 6, 20, 0, 0, 0, DateTimeKind.Utc) : null,
             Lines = [new BankDepositLine { Id = Guid.NewGuid(), BankDepositId = depositId, ReceivedItemId = item.Id, ReceivedItem = item }]
         };
+    }
+
+    /// <summary>Runs <paramref name="action"/> with the given UI language, then restores the previous one.</summary>
+    private static async Task InCultureAsync(string culture, Func<Task> action)
+    {
+        var original = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
     }
 
     private BankDeposit StubDeposit(bool reversed = false)

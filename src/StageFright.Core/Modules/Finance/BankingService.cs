@@ -17,6 +17,13 @@ namespace StageFright.Core.Modules.Finance;
 /// <item>Withdrawal (<c>CashWithdrawal</c>): DR Petty Cash · CR bank.</item>
 /// </list>
 /// A zero line is never written. Each posting runs in one transaction and writes an audit entry.
+/// <para>
+/// A default description (no note, no purpose) and a reversal's description come from
+/// <see cref="JournalDescriptionsResource"/> and are stored in the language in use at posting
+/// time, like any GL description (issue #409). The audit-trail text is deliberately left in
+/// English, as in every other service: it is a technical change log with culture-invariant dates,
+/// not app copy, and one fixed language keeps it readable after a language change.
+/// </para>
 /// </summary>
 public class BankingService : IBankingService
 {
@@ -207,7 +214,7 @@ public class BankingService : IBankingService
             var chequeTotal = items.Sum(i => i.Amount);
             var total = chequeTotal + request.CashAmount;
             var description = string.IsNullOrWhiteSpace(request.Description)
-                ? $"Bank deposit — {bank.Name}"
+                ? _localizer.Get<JournalDescriptionsResource>("JournalDescription_BankDeposit_Default", bank.Name)
                 : request.Description.Trim();
 
             var entry = await _journalRepo.AddAsync(new JournalEntry
@@ -275,7 +282,8 @@ public class BankingService : IBankingService
         await _unitOfWork.ExecuteInTransactionAsync(async innerCt =>
         {
             var now = DateTime.UtcNow;
-            var description = purpose ?? $"Cash withdrawal — {bank.Name}";
+            var description = purpose
+                ?? _localizer.Get<JournalDescriptionsResource>("JournalDescription_CashWithdrawal_Default", bank.Name);
 
             saved = await _journalRepo.AddAsync(new JournalEntry
             {
@@ -334,7 +342,12 @@ public class BankingService : IBankingService
             }
 
             var now = DateTime.UtcNow;
-            var description = $"Reversal — {deposit.JournalEntry?.Description ?? "Bank deposit"}";
+            // The prefix is stored with the deposit's own (already stored) description, like every
+            // GL description: both keep the language in use when they were posted (issue #409).
+            var reversed = string.IsNullOrWhiteSpace(deposit.JournalEntry.Description)
+                ? _localizer.Get<JournalDescriptionsResource>("JournalDescription_BankDeposit_Fallback")
+                : deposit.JournalEntry.Description;
+            var description = _localizer.Get<JournalDescriptionsResource>("JournalDescription_BankDepositReversal", reversed);
 
             var reversal = await _journalRepo.AddAsync(new JournalEntry
             {
