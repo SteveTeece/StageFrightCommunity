@@ -830,8 +830,7 @@ public class BankingServiceTests : TestBase
     {
         var legacy = MakeJournal(JournalEntryType.BankDeposit, DepositDate, "Old deposit",
             (BankId, "Operating", 70m, 0m), (SystemAccounts.CashId, "Petty Cash", 0m, 70m));
-        _journalRepo.GetByTypesAsync(Arg.Any<IReadOnlyCollection<JournalEntryType>>(), Arg.Any<CancellationToken>())
-            .Returns(new List<JournalEntry> { legacy });
+        _journalRepo.GetByIdAsync(legacy.Id, Arg.Any<CancellationToken>()).Returns(legacy);
 
         var detail = await _sut.GetDepositAsync(legacy.Id, Ct);
 
@@ -849,14 +848,24 @@ public class BankingServiceTests : TestBase
     public async Task Should_ReturnTheDeposit_When_IdIsItsJournalEntry()
     {
         var deposit = StubDeposit();
-        _depositRepo.GetAllAsync(Arg.Any<CancellationToken>()).Returns(new List<BankDeposit> { deposit });
-        _journalRepo.GetByTypesAsync(Arg.Any<IReadOnlyCollection<JournalEntryType>>(), Arg.Any<CancellationToken>())
-            .Returns(new List<JournalEntry> { deposit.JournalEntry! });
+        _depositRepo.GetByJournalEntryIdAsync(deposit.JournalEntryId, Arg.Any<CancellationToken>()).Returns(deposit);
+        _journalRepo.GetByIdAsync(deposit.JournalEntryId, Arg.Any<CancellationToken>()).Returns(deposit.JournalEntry);
 
         var detail = await _sut.GetDepositAsync(deposit.JournalEntryId, Ct);
 
         Assert.Equal(deposit.Id, detail!.Id);
         Assert.False(detail.IsLegacy);
+        Assert.Equal(deposit.Total, detail.Total);
+    }
+
+    [Fact]
+    public async Task Should_ReturnNull_When_IdIsAJournalOfAnotherType()
+    {
+        var expense = MakeJournal(JournalEntryType.ExpensePayment, DepositDate, "Hall hire",
+            (ExpenseId, "Hall Hire", 70m, 0m), (BankId, "Operating", 0m, 70m));
+        _journalRepo.GetByIdAsync(expense.Id, Arg.Any<CancellationToken>()).Returns(expense);
+
+        Assert.Null(await _sut.GetDepositAsync(expense.Id, Ct));
     }
 
     [Fact]

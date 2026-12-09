@@ -66,7 +66,8 @@ public interface IBankingQueryService
     // min(Petty Cash balance at depositDate, current Petty Cash balance) — FR-010
     Task<decimal> GetCashAvailableAsync(DateTime depositDate, CancellationToken ct = default);
     Task<IReadOnlyList<BankingHistoryEntry>> GetHistoryAsync(CancellationToken ct = default);
-    // Key is the BankDeposit Id, or the JournalEntry Id for a legacy deposit; null when neither exists.
+    // Key is the BankDeposit Id, or a BankDeposit journal's JournalEntry Id: a deposit's own journal
+    // opens that deposit, an unlinked (legacy) one the legacy view; null otherwise. Looked up directly, never by scanning (#412).
     Task<BankDepositDetail?> GetDepositAsync(Guid id, CancellationToken ct = default);
 }
 
@@ -95,6 +96,8 @@ public interface IBankDepositRepository
     Task<BankDeposit> AddAsync(BankDeposit deposit, CancellationToken ct = default); // with Lines
     // Includes Lines → ReceivedItem (+payer navigations), BankAccount, JournalEntry.Transactions.
     Task<BankDeposit?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    // Same includes as GetByIdAsync; the deposit that posted the journal entry, or null (#412).
+    Task<BankDeposit?> GetByJournalEntryIdAsync(Guid journalEntryId, CancellationToken ct = default);
     Task<IReadOnlyList<BankDeposit>> GetAllAsync(CancellationToken ct = default);
     // Write-once; throws DataIntegrityException if already reversed.
     Task MarkReversedAsync(Guid id, Guid reversalJournalEntryId, DateTime reversedAt, CancellationToken ct = default);

@@ -153,19 +153,15 @@ public class BankingService : IBankingService
 
     public async Task<DepositDetail?> GetDepositAsync(Guid id, CancellationToken ct = default)
     {
-        var deposit = await _depositRepo.GetByIdAsync(id, ct);
+        // The journal id of a deposit recorded since spec 033 opens that deposit, not a legacy view.
+        var deposit = await _depositRepo.GetByIdAsync(id, ct)
+            ?? await _depositRepo.GetByJournalEntryIdAsync(id, ct);
         if (deposit is not null)
             return await ToDetailAsync(deposit, ct);
 
-        var legacy = (await _journalRepo.GetByTypesAsync([JournalEntryType.BankDeposit], ct))
-            .FirstOrDefault(j => j.Id == id);
-        if (legacy is null)
+        var legacy = await _journalRepo.GetByIdAsync(id, ct);
+        if (legacy is not { Type: JournalEntryType.BankDeposit })
             return null;
-
-        // The journal id of a deposit recorded since spec 033 opens that deposit, not a legacy view.
-        var owner = (await _depositRepo.GetAllAsync(ct)).FirstOrDefault(d => d.JournalEntryId == id);
-        if (owner is not null)
-            return await GetDepositAsync(owner.Id, ct);
 
         var total = legacy.Transactions.Sum(t => t.DebitAmount);
         return new DepositDetail

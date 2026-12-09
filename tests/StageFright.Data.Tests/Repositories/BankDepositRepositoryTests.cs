@@ -134,6 +134,44 @@ public sealed class BankDepositRepositoryTests : IAsyncLifetime
         Assert.Null(await _sut.GetByIdAsync(Guid.NewGuid(), TestContext.Current.CancellationToken));
     }
 
+    // --- GetByJournalEntryIdAsync (issue #412) ---
+
+    [Fact]
+    public async Task Should_LoadDepositWithAccountLinesAndPayer_When_FoundByJournalEntry_Integration()
+    {
+        var item = await AddMemberChequeAsync(80m);
+        var deposit = await _sut.AddAsync(await NewDepositAsync(Oct1, 80m, item.Id), TestContext.Current.CancellationToken);
+        await _sut.AddAsync(await NewDepositAsync(Oct1, 10m), TestContext.Current.CancellationToken);
+        _db.ChangeTracker.Clear();
+
+        var loaded = await _sut.GetByJournalEntryIdAsync(deposit.JournalEntryId, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(deposit.Id, loaded.Id);
+        Assert.Equal("Cheque Account", loaded.BankAccount!.Name);
+        Assert.Equal(2, loaded.JournalEntry!.Transactions.Count);
+        Assert.Equal("Dana Jones", Assert.Single(loaded.Lines).ReceivedItem!.Payment!.Member.FullName);
+    }
+
+    [Fact]
+    public async Task Should_ReturnNull_When_NoDepositPostedTheJournalEntry_Integration()
+    {
+        var unlinked = await AddDepositEntryAsync(70m, Oct1);
+
+        Assert.Null(await _sut.GetByJournalEntryIdAsync(unlinked.Id, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Should_ThrowDataAccessException_When_DatabaseUnavailableForJournalEntryLookup_Integration()
+    {
+        var options = new DbContextOptionsBuilder<StageFrightDbContext>().UseSqlite("Data Source=:memory:").Options;
+        var disposed = new StageFrightDbContext(options);
+        await disposed.DisposeAsync();
+
+        await Assert.ThrowsAsync<DataAccessException>(() =>
+            new BankDepositRepository(disposed).GetByJournalEntryIdAsync(Guid.NewGuid(), TestContext.Current.CancellationToken));
+    }
+
     // --- GetAllAsync ---
 
     [Fact]

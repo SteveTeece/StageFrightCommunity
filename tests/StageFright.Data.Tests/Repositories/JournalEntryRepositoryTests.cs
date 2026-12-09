@@ -234,5 +234,33 @@ public class JournalEntryRepositoryTests : IDisposable
             new JournalEntryRepository(db).GetByTypesAsync([JournalEntryType.BankDeposit], TestContext.Current.CancellationToken));
     }
 
+    // --- GetByIdAsync (issue #412: a legacy bank deposit opened by its journal id) ---
+
+    [Fact]
+    public async Task Should_LoadLinesWithArchivedAccount_When_QueriedById_Integration()
+    {
+        await SeedArchivedBankAsync();
+        var deposit = NewWithdrawal(JournalEntryType.BankDeposit, new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Utc), 70m);
+        await SeedAsync([], [deposit, NewExpense(null, new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Utc), 90m)]);
+
+        using var db = _factory.CreateContext();
+        var loaded = await new JournalEntryRepository(db).GetByIdAsync(deposit.Id, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(JournalEntryType.BankDeposit, loaded.Type);
+        Assert.Equal(2, loaded.Transactions.Count);
+        Assert.Contains(loaded.Transactions, t => t.Account.Name == "Old Bank" && t.CreditAmount == 70m);
+    }
+
+    [Fact]
+    public async Task Should_ThrowDataAccessException_When_DatabaseUnavailableForIdQuery_Integration()
+    {
+        var db = _factory.CreateContext();
+        await db.DisposeAsync();
+
+        await Assert.ThrowsAsync<StageFright.Core.Exceptions.DataAccessException>(() =>
+            new JournalEntryRepository(db).GetByIdAsync(Guid.NewGuid(), TestContext.Current.CancellationToken));
+    }
+
     public void Dispose() => _factory.Dispose();
 }
