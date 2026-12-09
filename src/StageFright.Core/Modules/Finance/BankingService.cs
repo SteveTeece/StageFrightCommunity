@@ -18,6 +18,12 @@ namespace StageFright.Core.Modules.Finance;
 /// </list>
 /// A zero line is never written. Each posting runs in one transaction and writes an audit entry.
 /// <para>
+/// Date rules (issue #411): a deposit or withdrawal dated after today is refused, and one dated in
+/// a closed period is refused by the GL's closed-period guard. A posted deposit or withdrawal is
+/// never edited. A deposit can be reversed only while it is in an open period and not cleared in a
+/// finalised reconciliation; any other correction is made with a journal entry.
+/// </para>
+/// <para>
 /// A default description (no note, no purpose) and a reversal's description come from
 /// <see cref="JournalDescriptionsResource"/> and are stored in the language in use at posting
 /// time, like any GL description (issue #409). The audit-trail text is deliberately left in
@@ -179,6 +185,9 @@ public class BankingService : IBankingService
 
     public async Task<BankDeposit> RecordDepositAsync(RecordDepositRequest request, CancellationToken ct = default)
     {
+        if (IsInFuture(request.Date))
+            throw Refusal("Validation_Deposit_DateInFuture", nameof(BankDeposit), nameof(RecordDepositAsync));
+
         if (request.CashAmount < 0m)
             throw Refusal("Validation_Deposit_CashNegative", nameof(BankDeposit), nameof(RecordDepositAsync));
 
@@ -269,6 +278,9 @@ public class BankingService : IBankingService
 
     public async Task<JournalEntry> RecordWithdrawalAsync(RecordCashWithdrawalRequest request, CancellationToken ct = default)
     {
+        if (IsInFuture(request.Date))
+            throw Refusal("Validation_Withdrawal_DateInFuture", nameof(JournalEntry), nameof(RecordWithdrawalAsync));
+
         if (request.Amount <= 0m)
             throw Refusal("Validation_Withdrawal_AmountPositive", nameof(JournalEntry), nameof(RecordWithdrawalAsync));
 
@@ -317,8 +329,9 @@ public class BankingService : IBankingService
             var deposit = await _depositRepo.GetByIdAsync(bankDepositId, innerCt)
                 ?? throw Refusal("Validation_Deposit_NotFound", nameof(BankDeposit), nameof(ReverseDepositAsync));
 
-            // Research §9, in order: already reversed, finalised reconciliation, draft line removal,
-            // then the opposite posting (whose GL write runs the closed-period guard), then the link.
+            // Research §9, in order: already reversed, finalised reconciliation, closed period,
+            // draft line removal, then the opposite posting, then the link. A deposit that is
+            // reconciled or in a closed period is corrected with a journal entry (issue #411).
             if (deposit.ReversalJournalEntryId is not null)
                 throw Refusal("Validation_Deposit_AlreadyReversed", nameof(BankDeposit), nameof(ReverseDepositAsync));
 
@@ -334,6 +347,8 @@ public class BankingService : IBankingService
                 if (await _reconciliationRepo.IsTransactionInFinalisedAsync(line.Id, innerCt))
                     throw Refusal("Validation_Deposit_ReversalBlockedByFinalisedReconciliation", nameof(BankDeposit), nameof(ReverseDepositAsync));
             }
+
+            await EnsureReversalPeriodOpenAsync(deposit.Date, innerCt);
 
             foreach (var line in bankLines)
             {
@@ -374,6 +389,26 @@ public class BankingService : IBankingService
     }
 
     // --- Helpers ---
+
+    /// <summary>True when <paramref name="date"/> is a later local calendar day than today (issue #411).</summary>
+    private static bool IsInFuture(DateTime date) => date.Date > DateTime.Today;
+
+    /// <summary>
+    /// Refuses a reversal of a deposit dated in a closed period with a message that points to a
+    /// journal entry instead, rather than the generic closed-period text, whose advice to change
+    /// the date does not apply to a reversal (issue #411).
+    /// </summary>
+    private async Task EnsureReversalPeriodOpenAsync(DateTime depositDate, CancellationToken ct)
+    {
+        try
+        {
+            await _closedPeriodGuard.EnsureOpen(depositDate, ct);
+        }
+        catch (ClosedPeriodException)
+        {
+            throw Refusal("Validation_Deposit_ReversalBlockedByClosedPeriod", nameof(BankDeposit), nameof(ReverseDepositAsync));
+        }
+    }
 
     /// <summary>A bank account a deposit or withdrawal may use: a bank account other than Petty Cash.</summary>
     private static bool IsDepositBankAccount(Account account) =>
@@ -429,11 +464,11 @@ public class BankingService : IBankingService
 
         try
         {
-            await _closedPeriodGuard.EnsureOpen(deposit.Date, ct);
+            await EnsureReversalPeriodOpenAsync(deposit.Date, ct);
         }
-        catch (ClosedPeriodException)
+        catch (ValidationException ex)
         {
-            return _localizer.Get<ValidationResource>("Validation_ClosedPeriod_PostingRejected");
+            return ex.Message;
         }
 
         return null;

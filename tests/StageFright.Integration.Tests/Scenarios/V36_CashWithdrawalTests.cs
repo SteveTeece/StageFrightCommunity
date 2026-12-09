@@ -93,6 +93,17 @@ public sealed class V36_CashWithdrawalTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Should_RefuseAndPostNothing_When_WithdrawalDatedAfterToday_Integration()
+    {
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Banking().RecordWithdrawalAsync(
+            new RecordCashWithdrawalRequest { Date = DateTime.Today.AddDays(1), BankAccountId = BankId, Amount = 50m },
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal("A withdrawal cannot be dated in the future.", ex.Message);
+        Assert.Empty(await _db.Transactions.ToListAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Should_RefuseAndPostNothing_When_NoBankAccountChosen_Integration()
     {
         var ex = await Assert.ThrowsAsync<ValidationException>(() => Banking().RecordWithdrawalAsync(

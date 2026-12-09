@@ -140,6 +140,30 @@ public class BankingServiceTests : TestBase
     }
 
     [Fact]
+    public async Task Should_RefuseAndPostNothing_When_DepositDatedAfterToday()
+    {
+        var request = DepositRequest(cash: 30m);
+        request.Date = DateTime.Today.AddDays(1);
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.RecordDepositAsync(request, Ct));
+
+        Assert.Equal(Text("Validation_Deposit_DateInFuture"), ex.Message);
+        await AssertNothingPostedAsync();
+    }
+
+    [Fact]
+    public async Task Should_PostDeposit_When_DatedLaterToday()
+    {
+        var request = DepositRequest(cash: 30m);
+        request.Date = DateTime.Today.AddHours(23);
+
+        var deposit = await _sut.RecordDepositAsync(request, Ct);
+
+        Assert.Single(_posted);
+        Assert.Equal(request.Date, deposit.Date);
+    }
+
+    [Fact]
     public async Task Should_RefuseAndPostNothing_When_DepositHasNoItemsAndNoCash()
     {
         var ex = await Assert.ThrowsAsync<ValidationException>(
@@ -376,6 +400,30 @@ public class BankingServiceTests : TestBase
     }
 
     [Fact]
+    public async Task Should_RefuseAndPostNothing_When_WithdrawalDatedAfterToday()
+    {
+        var request = WithdrawalRequest(50m);
+        request.Date = DateTime.Today.AddDays(1);
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.RecordWithdrawalAsync(request, Ct));
+
+        Assert.Equal(Text("Validation_Withdrawal_DateInFuture"), ex.Message);
+        await AssertNothingPostedAsync();
+    }
+
+    [Fact]
+    public async Task Should_PostWithdrawal_When_DatedLaterToday()
+    {
+        var request = WithdrawalRequest(50m);
+        request.Date = DateTime.Today.AddHours(23);
+
+        var entry = await _sut.RecordWithdrawalAsync(request, Ct);
+
+        Assert.Single(_posted);
+        Assert.Equal(request.Date, entry.Date);
+    }
+
+    [Fact]
     public async Task Should_RefuseAndPostNothing_When_WithdrawalPurposeLongerThan200()
     {
         var ex = await Assert.ThrowsAsync<ValidationException>(
@@ -602,6 +650,24 @@ public class BankingServiceTests : TestBase
     }
 
     [Fact]
+    public async Task Should_RefuseReversalPointingToJournalAndPostNothing_When_DepositDatedInClosedPeriod()
+    {
+        var deposit = StubDeposit();
+        var bankLine = deposit.JournalEntry!.Transactions.Single(t => t.AccountId == BankId);
+        _reconciliationRepo.GetDraftLineReconciliationIdAsync(bankLine.Id, Arg.Any<CancellationToken>()).Returns(Guid.NewGuid());
+        _closedPeriodGuard.EnsureOpen(DepositDate, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new ClosedPeriodException("closed", "Settings", "EnsureOpen"));
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.ReverseDepositAsync(deposit.Id, Ct));
+
+        Assert.Equal(Text("Validation_Deposit_ReversalBlockedByClosedPeriod"), ex.Message);
+        Assert.Empty(_posted);
+        await _reconciliationRepo.DidNotReceiveWithAnyArgs().RemoveLineAsync(default, default, TestContext.Current.CancellationToken);
+        await _depositRepo.DidNotReceiveWithAnyArgs().MarkReversedAsync(default, default, default, TestContext.Current.CancellationToken);
+        await _audit.DidNotReceiveWithAnyArgs().LogAsync(default!, default, default, ct: TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public async Task Should_NotMarkReversed_When_ReversalDateInClosedPeriod()
     {
         var deposit = StubDeposit();
@@ -756,7 +822,7 @@ public class BankingServiceTests : TestBase
         var detail = await _sut.GetDepositAsync(deposit.Id, Ct);
 
         Assert.False(detail!.CanReverse);
-        Assert.Equal(Text("Validation_ClosedPeriod_PostingRejected"), detail.CannotReverseReason);
+        Assert.Equal(Text("Validation_Deposit_ReversalBlockedByClosedPeriod"), detail.CannotReverseReason);
     }
 
     [Fact]

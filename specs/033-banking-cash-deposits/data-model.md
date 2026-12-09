@@ -68,12 +68,14 @@ A cheque or "other" receipt waiting to be banked, or the single opening-balance 
 | `ReversedAt` | `DateTime?` | UTC; set together with the reversal link |
 | `CreatedAt` | `DateTime` | UTC |
 
-- **Validation:** `CashAmount + ChequeTotal > 0`. At least one item or a cash amount is required.
+- **Validation:** `CashAmount + ChequeTotal > 0`. At least one item or a cash amount is required. `Date` may not be after today (`Validation_Deposit_DateInFuture`, issue #411).
 - **Total (derived):** `CashAmount + ChequeTotal`.
 - **Status (derived):** Recorded while `ReversalJournalEntryId` is null, Reversed after. A reversal is refused if any of these holds:
   - the deposit is already reversed;
   - its bank-debit `Transaction` is in a `Finalised` reconciliation;
-  - its date is in a closed period.
+  - its date is in a closed period (`Validation_Deposit_ReversalBlockedByClosedPeriod`).
+
+  The last two refusals tell the user to correct the deposit with a journal entry instead (issue #411).
 
 ## 5. `BankDepositLine` (new)
 

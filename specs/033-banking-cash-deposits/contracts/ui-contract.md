@@ -179,7 +179,9 @@ Every neutral key ships translated into de-DE, en-US, es-ES, fr-FR, it-IT, ja-JP
 
 **ValidationResource**: + the keys listed in [data-model.md](../data-model.md) §7. − `Validation_BankDeposit_AmountPositive`, `Validation_BankDeposit_TargetMustBeBank`, `Validation_BankDeposit_TargetNotCashOnHand` and `Validation_Income_DepositAccountMustBeBank`. Sample values:
 - `Validation_Deposit_CashExceedsAvailable`: "The cash amount is more than the cash available ({CashAvailable})."
-- `Validation_Deposit_ReversalBlockedByFinalisedReconciliation`: "This deposit is part of a finalised bank reconciliation and cannot be reversed."
+- `Validation_Deposit_ReversalBlockedByFinalisedReconciliation`: "This deposit is part of a finalised bank reconciliation and cannot be reversed. To correct it, post a journal entry." (reworded, issue #411)
+- `Validation_Deposit_ReversalBlockedByClosedPeriod`: "This deposit is dated in a closed financial period and cannot be reversed. To correct it, post a journal entry." (issue #411)
+- `Validation_Deposit_DateInFuture` / `Validation_Withdrawal_DateInFuture`: "A deposit cannot be dated in the future." / "A withdrawal cannot be dated in the future." (issue #411)
 - `Validation_Deposit_ReversalPostingsMissing`: "This deposit's original postings could not be found, so it cannot be reversed." (issue #408)
 
 Before deleting any key, the implementer greps for remaining uses.
@@ -192,7 +194,8 @@ Before deleting any key, the implementer greps for remaining uses.
 | `EntityNotFoundException` | a missing account, item or deposit | Detail: the not-found message. Forms: an inline alert. |
 | `ValidationException` (`Validation_Deposit_ReversalBlockedByFinalisedReconciliation`) | reversal blocked by a finalised reconciliation | The inline confirmation closes, an alert shows the message, and the page reloads without the button. |
 | `ValidationException` (`Validation_Deposit_ReversalPostingsMissing`) | the deposit's journal entry or its postings are missing (issue #408); refused before any reconciliation line is touched | Same as above. |
-| `ClosedPeriodException` | `ClosedPeriodGuard` through the GL | `Validation_ClosedPeriod_PostingRejected`, as on the other finance forms. |
+| `ValidationException` (`Validation_Deposit_ReversalBlockedByClosedPeriod`) | reversal of a deposit dated in a closed period (issue #411); refused before any reconciliation line is touched | Same as above. |
+| `ClosedPeriodException` | `ClosedPeriodGuard` through the GL, for a deposit or withdrawal dated in a closed period | `Validation_ClosedPeriod_PostingRejected`, as on the other finance forms. |
 | `GLBalanceException` | the GL (a defensive check that should be unreachable) | A generic save-failed alert, logged. |
 | `DataIntegrityException` | `MarkReversedAsync` double stamp, which is a race | Treated as "already reversed": the page reloads. |
 | `DataAccessException` | repositories | A generic save-failed alert, logged. |

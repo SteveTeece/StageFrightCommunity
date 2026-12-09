@@ -529,7 +529,7 @@
     <comment>Deposit already reversed.</comment>
   </data>
   <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve">
-    <value>This deposit is part of a finalised bank reconciliation and cannot be reversed.</value>
+    <value>This deposit is part of a finalised bank reconciliation and cannot be reversed. To correct it, post a journal entry.</value>
     <comment>Reversal refused: bank line in a finalised reconciliation.</comment>
   </data>
   <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve">
@@ -568,4 +568,16 @@
   <data name="Validation_Attendance_AmountReceivedNegative" xml:space="preserve"><value>The amount received cannot be negative.</value><comment>Shown when the cash received for a rehearsal's attendance fees is negative.</comment></data>
   <data name="Validation_Attendance_DifferenceAccountRequired" xml:space="preserve"><value>Choose an account for the difference between the fees due and the cash received.</value><comment>Shown when the cash received differs from the attendance fees due and no account was chosen for the difference.</comment></data>
   <data name="Validation_Attendance_DifferenceAccountInvalid" xml:space="preserve"><value>The difference must be posted to an income or expense account.</value><comment>Shown when the account chosen for an attendance cash difference is not an income or expense account.</comment></data>
+  <data name="Validation_Deposit_DateInFuture" xml:space="preserve">
+    <value>A deposit cannot be dated in the future.</value>
+    <comment>Deposit dated after today (issue #411).</comment>
+  </data>
+  <data name="Validation_Withdrawal_DateInFuture" xml:space="preserve">
+    <value>A withdrawal cannot be dated in the future.</value>
+    <comment>Withdrawal dated after today (issue #411).</comment>
+  </data>
+  <data name="Validation_Deposit_ReversalBlockedByClosedPeriod" xml:space="preserve">
+    <value>This deposit is dated in a closed financial period and cannot be reversed. To correct it, post a journal entry.</value>
+    <comment>Reversal refused: the deposit is dated in a closed period; corrections are journal entries (issue #411).</comment>
+  </data>
 </root>

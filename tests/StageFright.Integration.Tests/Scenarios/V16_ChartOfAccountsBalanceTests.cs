@@ -136,7 +136,9 @@ public sealed class V16_ChartOfAccountsBalanceTests : IAsyncLifetime
     [Fact]
     public async Task GetActiveAccountBalancesAsync_AgreesWithBalanceSheetReportProvider_ForAssetAccount()
     {
-        var asAt = DateTime.UtcNow;
+        // The end of the local day, like AccountBalanceService (issue #410): a UTC "now" is
+        // still yesterday in the morning east of UTC, before today's postings.
+        var asAt = DateTime.Today.AddDays(1).AddTicks(-1);
 
         var gl = new GLRepository(_db, new ClosedPeriodGuard(new SettingsRepository(_db)));
         var expectedNetDebit = await gl.GetAccountBalanceAsync(SavingsAccountId, asAt, TestContext.Current.CancellationToken);

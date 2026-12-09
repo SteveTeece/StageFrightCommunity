@@ -56,8 +56,9 @@ Each entry records one design choice the spec leaves open. The basis is four cod
   1. Refuse if the deposit is already reversed.
   1a. Refuse (`Validation_Deposit_ReversalPostingsMissing`) if the deposit's journal entry or its postings are missing, before any reconciliation line is touched (issue #408). Without this the GL write would fail with a generic balance error.
   2. Refuse if its bank `Transaction` is in a finalised reconciliation. This uses a new `IBankReconciliationRepository.IsTransactionInFinalisedAsync`.
+  2a. Refuse (`Validation_Deposit_ReversalBlockedByClosedPeriod`) if the deposit's date is in a closed period, checked with `IClosedPeriodGuard` before any reconciliation line is touched. This refusal and the one in step 2 tell the user to correct the deposit with a journal entry instead (issue #411).
   3. Remove any draft reconciliation line for that transaction with the existing `RemoveLineAsync`.
-  4. Post the opposite lines on the original date. The closed-period guard runs inside `AddBalancedSetAsync`.
+  4. Post the opposite lines on the original date. The closed-period guard inside `AddBalancedSetAsync` runs again as a backstop.
   5. Set the reversal link.
 
   Both the original bank line and the reversal's bank line stay visible in the reconciliation workspace. They net to zero, and the user can clear both together.
