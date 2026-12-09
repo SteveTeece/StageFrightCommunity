@@ -128,4 +128,14 @@
   <data name="Settings_About_OperatingSystemLabel" xml:space="preserve"><value>オペレーティング システム</value><comment>About tab — label for the operating system description.</comment></data>
   <data name="Settings_About_SourceCodeLabel" xml:space="preserve"><value>ソース コード</value><comment>About tab — label for the link to the project's source code.</comment></data>
   <data name="Settings_About_Licence" xml:space="preserve"><value>Apache License 2.0 の下で公開されています。</value><comment>About tab — licence statement. "Apache License" is the licence's name.</comment></data>
+  <data name="Settings_About_EraseHeading" xml:space="preserve"><value>すべてのデータを消去</value><comment>About tab — heading of the section that erases all data.</comment></data>
+  <data name="Settings_About_EraseDescription" xml:space="preserve"><value>データベース全体を完全に削除し、初回セットアップをやり直します。</value><comment>About tab — explains the Erase all data button.</comment></data>
+  <data name="Settings_About_EraseButton" xml:space="preserve"><value>すべてのデータを消去…</value><comment>About tab — button that opens the erase-all-data confirmation dialog.</comment></data>
+  <data name="Settings_About_EraseDialogTitle" xml:space="preserve"><value>すべてのデータを消去しますか?</value><comment>Erase-all-data confirmation dialog — title.</comment></data>
+  <data name="Settings_About_EraseDialogWarning" xml:space="preserve"><value>すべてのデータが完全に削除されます: 会員、リハーサル、イベント、年次総会、財務記録、設定、監査証跡のすべてです。この操作は元に戻せません。</value><comment>Erase-all-data dialog — the main warning, shown in bold red.</comment></data>
+  <data name="Settings_About_EraseDialogBackupAdvice" xml:space="preserve"><value>今後このデータが必要になる可能性がある場合は、ここでキャンセルし、先に [設定] → [バックアップと復元] でバックアップを作成してください。</value><comment>Erase-all-data dialog — advice to back up first. "Settings → Backup &amp; Restore" names the Settings tab.</comment></data>
+  <data name="Settings_About_EraseDialogRestart" xml:space="preserve"><value>データの消去後、アプリが再起動し、初回セットアップが最初から始まります。</value><comment>Erase-all-data dialog — what happens after erasing.</comment></data>
+  <data name="Settings_About_EraseConfirmButton" xml:space="preserve"><value>はい、すべてのデータを消去します</value><comment>Erase-all-data dialog — the button that erases everything.</comment></data>
+  <data name="Settings_About_ErasingText" xml:space="preserve"><value>消去しています…</value><comment>Erase-all-data dialog — confirm button text while erasing.</comment></data>
+  <data name="Settings_About_EraseError" xml:space="preserve"><value>データを消去できませんでした: {Detail}</value><comment>Erase-all-data dialog — shown when erasing fails. {Detail} = error detail.</comment></data>
 </root>

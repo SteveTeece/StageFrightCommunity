@@ -13,4 +13,10 @@ public interface ILanguagePreferenceStore
 
     /// <summary>Records <paramref name="cultureCode"/> as the current preference. Overwrites any prior value.</summary>
     void Set(string cultureCode);
+
+    /// <summary>
+    /// Forgets the recorded preference, so <see cref="Get"/> returns null and the next first run
+    /// shows the language screen again (Settings → About → Erase all data).
+    /// </summary>
+    void Clear();
 }

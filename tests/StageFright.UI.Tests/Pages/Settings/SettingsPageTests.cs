@@ -24,6 +24,7 @@ public class SettingsPageTests : LocalizedTestContext
     public SettingsPageTests()
     {
         Services.AddSingleton(_settingsService);
+        Services.AddSingleton(Substitute.For<IDatabaseResetService>());
         Services.AddSingleton<IEnumerable<ISettingsTabProvider>>(Array.Empty<ISettingsTabProvider>());
         _settingsService.GetAsync(Arg.Any<CancellationToken>())
             .Returns(new AppSettings

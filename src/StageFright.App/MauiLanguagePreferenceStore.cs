@@ -36,4 +36,16 @@ public sealed class MauiLanguagePreferenceStore : ILanguagePreferenceStore
             // Write failure — the preference simply isn't recorded this time; never throws.
         }
     }
+
+    public void Clear()
+    {
+        try
+        {
+            Preferences.Default.Remove(PreferenceKey);
+        }
+        catch
+        {
+            // Remove failure — the old preference stays; never throws.
+        }
+    }
 }

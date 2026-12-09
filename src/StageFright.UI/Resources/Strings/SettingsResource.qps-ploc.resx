@@ -128,4 +128,14 @@
   <data name="Settings_About_OperatingSystemLabel" xml:space="preserve"><value>⟦Ópérátíñg sýstém—⟧</value><comment>About tab — label for the operating system description.</comment></data>
   <data name="Settings_About_SourceCodeLabel" xml:space="preserve"><value>⟦Sóúrçé çódé—⟧</value><comment>About tab — label for the link to the project's source code.</comment></data>
   <data name="Settings_About_Licence" xml:space="preserve"><value>⟦Réléáséd úñdér thé Ápáçhé Líçéñsé, Vérsíóñ 2.0.—⟧</value><comment>About tab — licence statement. "Apache License" is the licence's name.</comment></data>
+  <data name="Settings_About_EraseHeading" xml:space="preserve"><value>⟦Érásé áll dátá—⟧</value><comment>About tab — heading of the section that erases all data.</comment></data>
+  <data name="Settings_About_EraseDescription" xml:space="preserve"><value>⟦Pérmáñéñtlý délétés thé whólé dátábásé áñd stárts thé fírst-rúñ sétúp ágáíñ.—⟧</value><comment>About tab — explains the Erase all data button.</comment></data>
+  <data name="Settings_About_EraseButton" xml:space="preserve"><value>⟦Érásé áll dátá…—⟧</value><comment>About tab — button that opens the erase-all-data confirmation dialog.</comment></data>
+  <data name="Settings_About_EraseDialogTitle" xml:space="preserve"><value>⟦Érásé áll dátá?—⟧</value><comment>Erase-all-data confirmation dialog — title.</comment></data>
+  <data name="Settings_About_EraseDialogWarning" xml:space="preserve"><value>⟦Thís wíll pérmáñéñtlý délété ÁLL óf ýóúr dátá: évérý mémbér, réhéársál, évéñt, ÁGM, fíñáñçíál réçórd, séttíñg áñd áúdít-tráíl éñtrý. Thís çáññót bé úñdóñé.—⟧</value><comment>Erase-all-data dialog — the main warning, shown in bold red.</comment></data>
+  <data name="Settings_About_EraseDialogBackupAdvice" xml:space="preserve"><value>⟦Íf ýóú míght évér ñééd thís dátá ágáíñ, çáñçél ñów áñd çréáté á báçkúp fírst íñ Séttíñgs → Báçkúp &amp; Réstóré.—⟧</value><comment>Erase-all-data dialog — advice to back up first. "Settings → Backup &amp; Restore" names the Settings tab.</comment></data>
+  <data name="Settings_About_EraseDialogRestart" xml:space="preserve"><value>⟦Óñçé thé dátá ís éráséd, thé ápp réstárts áñd thé fírst-rúñ sétúp bégíñs ágáíñ.—⟧</value><comment>Erase-all-data dialog — what happens after erasing.</comment></data>
+  <data name="Settings_About_EraseConfirmButton" xml:space="preserve"><value>⟦Ýés, érásé áll dátá—⟧</value><comment>Erase-all-data dialog — the button that erases everything.</comment></data>
+  <data name="Settings_About_ErasingText" xml:space="preserve"><value>⟦Érásíñg…—⟧</value><comment>Erase-all-data dialog — confirm button text while erasing.</comment></data>
+  <data name="Settings_About_EraseError" xml:space="preserve"><value>⟦Thé dátá çóúld ñót bé éráséd: {Detail}—⟧</value><comment>Erase-all-data dialog — shown when erasing fails. {Detail} = error detail.</comment></data>
 </root>

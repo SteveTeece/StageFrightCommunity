@@ -289,6 +289,9 @@ public static class MauiProgram
         // Backup service (Phase 13)
         services.AddScoped<IBackupRepository, BackupRepository>();
         services.AddScoped<IBackupService, BackupService>();
+        // Settings → About → Erase all data: deletes and recreates the database.
+        services.AddScoped<IDatabaseResetRepository, DatabaseResetRepository>();
+        services.AddScoped<IDatabaseResetService, DatabaseResetService>();
         // Backup destination + recovery-copy seams (spec 030) — platform-backed, registered as
         // singletons like ILanguagePreferenceStore / IDeviceThemePreferenceProvider.
         services.AddSingleton<IRecoveryCopyStore, MauiRecoveryCopyStore>();
