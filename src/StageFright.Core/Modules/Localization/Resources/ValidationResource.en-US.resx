@@ -532,6 +532,10 @@
     <value>This deposit is part of a finalised bank reconciliation and cannot be reversed.</value>
     <comment>Reversal refused: bank line in a finalised reconciliation.</comment>
   </data>
+  <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve">
+    <value>This deposit's original postings could not be found, so it cannot be reversed.</value>
+    <comment>Reversal refused: the deposit journal entry has no postings to reverse.</comment>
+  </data>
   <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve">
     <value>The withdrawal amount must be greater than zero.</value>
     <comment>Withdrawal amount not above zero.</comment>

@@ -108,6 +108,7 @@
   <data name="Validation_Deposit_NotFound" xml:space="preserve"><value>Ce dépôt est introuvable.</value><comment>Deposit to reverse does not exist.</comment></data>
   <data name="Validation_Deposit_AlreadyReversed" xml:space="preserve"><value>Ce dépôt a déjà été annulé.</value><comment>Deposit already reversed.</comment></data>
   <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve"><value>Ce dépôt fait partie d'un rapprochement bancaire finalisé et ne peut pas être annulé.</value><comment>Reversal refused: bank line in a finalised reconciliation.</comment></data>
+  <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve"><value>Les écritures d'origine de ce dépôt sont introuvables ; il ne peut donc pas être annulé.</value><comment>Reversal refused: the deposit journal entry has no postings to reverse.</comment></data>
   <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve"><value>Le montant du retrait doit être supérieur à zéro.</value><comment>Withdrawal amount not above zero.</comment></data>
   <data name="Validation_Withdrawal_BankAccountInvalid" xml:space="preserve"><value>Choisissez un compte bancaire autre que la petite caisse.</value><comment>Withdrawal bank account is not a valid bank account.</comment></data>
   <data name="Validation_Withdrawal_PurposeTooLong" xml:space="preserve"><value>L'objet doit comporter 200 caractères au maximum.</value><comment>Withdrawal purpose over 200 characters.</comment></data>

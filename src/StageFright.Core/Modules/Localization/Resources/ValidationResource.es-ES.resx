@@ -108,6 +108,7 @@
   <data name="Validation_Deposit_NotFound" xml:space="preserve"><value>No se pudo encontrar ese depósito.</value><comment>Deposit to reverse does not exist.</comment></data>
   <data name="Validation_Deposit_AlreadyReversed" xml:space="preserve"><value>Este depósito ya se ha revertido.</value><comment>Deposit already reversed.</comment></data>
   <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve"><value>Este depósito forma parte de una conciliación bancaria finalizada y no se puede revertir.</value><comment>Reversal refused: bank line in a finalised reconciliation.</comment></data>
+  <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve"><value>No se encontraron los asientos originales de este depósito, por lo que no se puede revertir.</value><comment>Reversal refused: the deposit journal entry has no postings to reverse.</comment></data>
   <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve"><value>El importe de la retirada debe ser mayor que cero.</value><comment>Withdrawal amount not above zero.</comment></data>
   <data name="Validation_Withdrawal_BankAccountInvalid" xml:space="preserve"><value>Elija una cuenta bancaria distinta de Caja chica.</value><comment>Withdrawal bank account is not a valid bank account.</comment></data>
   <data name="Validation_Withdrawal_PurposeTooLong" xml:space="preserve"><value>La finalidad debe tener como máximo 200 caracteres.</value><comment>Withdrawal purpose over 200 characters.</comment></data>

@@ -108,6 +108,7 @@
   <data name="Validation_Deposit_NotFound" xml:space="preserve"><value>Impossibile trovare questo versamento.</value><comment>Deposit to reverse does not exist.</comment></data>
   <data name="Validation_Deposit_AlreadyReversed" xml:space="preserve"><value>Questo versamento è già stato stornato.</value><comment>Deposit already reversed.</comment></data>
   <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve"><value>Questo versamento fa parte di una riconciliazione bancaria finalizzata e non può essere stornato.</value><comment>Reversal refused: bank line in a finalised reconciliation.</comment></data>
+  <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve"><value>Le registrazioni originali di questo versamento non sono state trovate, quindi non può essere stornato.</value><comment>Reversal refused: the deposit journal entry has no postings to reverse.</comment></data>
   <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve"><value>L'importo del prelievo deve essere maggiore di zero.</value><comment>Withdrawal amount not above zero.</comment></data>
   <data name="Validation_Withdrawal_BankAccountInvalid" xml:space="preserve"><value>Scegli un conto bancario diverso da Piccola cassa.</value><comment>Withdrawal bank account is not a valid bank account.</comment></data>
   <data name="Validation_Withdrawal_PurposeTooLong" xml:space="preserve"><value>Lo scopo deve contenere al massimo 200 caratteri.</value><comment>Withdrawal purpose over 200 characters.</comment></data>

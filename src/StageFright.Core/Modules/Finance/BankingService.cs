@@ -314,7 +314,11 @@ public class BankingService : IBankingService
             if (deposit.ReversalJournalEntryId is not null)
                 throw Refusal("Validation_Deposit_AlreadyReversed", nameof(BankDeposit), nameof(ReverseDepositAsync));
 
-            var original = deposit.JournalEntry?.Transactions ?? [];
+            // Without the original postings there is nothing to reverse: refuse clearly here
+            // rather than reaching the GL write with no lines (issue #408).
+            if (deposit.JournalEntry?.Transactions is not { Count: > 0 } original)
+                throw Refusal("Validation_Deposit_ReversalPostingsMissing", nameof(BankDeposit), nameof(ReverseDepositAsync));
+
             var bankLines = original.Where(t => t.AccountId == deposit.BankAccountId).ToList();
 
             foreach (var line in bankLines)
@@ -400,7 +404,10 @@ public class BankingService : IBankingService
         if (deposit.ReversalJournalEntryId is not null)
             return _localizer.Get<ValidationResource>("Validation_Deposit_AlreadyReversed");
 
-        var bankLines = (deposit.JournalEntry?.Transactions ?? []).Where(t => t.AccountId == deposit.BankAccountId);
+        if (deposit.JournalEntry?.Transactions is not { Count: > 0 } original)
+            return _localizer.Get<ValidationResource>("Validation_Deposit_ReversalPostingsMissing");
+
+        var bankLines = original.Where(t => t.AccountId == deposit.BankAccountId);
         foreach (var line in bankLines)
         {
             if (await _reconciliationRepo.IsTransactionInFinalisedAsync(line.Id, ct))

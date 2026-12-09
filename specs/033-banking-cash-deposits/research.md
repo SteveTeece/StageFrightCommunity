@@ -54,6 +54,7 @@ Each entry records one design choice the spec leaves open. The basis is four cod
 
 - **Decision:** the reversal runs in one transaction, in this order:
   1. Refuse if the deposit is already reversed.
+  1a. Refuse (`Validation_Deposit_ReversalPostingsMissing`) if the deposit's journal entry or its postings are missing, before any reconciliation line is touched (issue #408). Without this the GL write would fail with a generic balance error.
   2. Refuse if its bank `Transaction` is in a finalised reconciliation. This uses a new `IBankReconciliationRepository.IsTransactionInFinalisedAsync`.
   3. Remove any draft reconciliation line for that transaction with the existing `RemoveLineAsync`.
   4. Post the opposite lines on the original date. The closed-period guard runs inside `AddBalancedSetAsync`.

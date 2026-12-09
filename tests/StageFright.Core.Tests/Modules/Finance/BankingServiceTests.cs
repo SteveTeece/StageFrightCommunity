@@ -457,6 +457,24 @@ public class BankingServiceTests : TestBase
         await _depositRepo.DidNotReceiveWithAnyArgs().MarkReversedAsync(default, default, default, TestContext.Current.CancellationToken);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Should_RefuseReversalAndPostNothing_When_DepositPostingsMissing(bool journalEntryMissing)
+    {
+        var deposit = StubDeposit();
+        RemovePostings(deposit, journalEntryMissing);
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.ReverseDepositAsync(deposit.Id, Ct));
+
+        Assert.Equal(Text("Validation_Deposit_ReversalPostingsMissing"), ex.Message);
+        Assert.Empty(_posted);
+        await _reconciliationRepo.DidNotReceiveWithAnyArgs().IsTransactionInFinalisedAsync(default, TestContext.Current.CancellationToken);
+        await _reconciliationRepo.DidNotReceiveWithAnyArgs().RemoveLineAsync(default, default, TestContext.Current.CancellationToken);
+        await _journalRepo.DidNotReceiveWithAnyArgs().AddAsync(default!, TestContext.Current.CancellationToken);
+        await _depositRepo.DidNotReceiveWithAnyArgs().MarkReversedAsync(default, default, default, TestContext.Current.CancellationToken);
+    }
+
     [Fact]
     public async Task Should_RemoveDraftLine_When_BankLineClearedInDraftReconciliation()
     {
@@ -648,6 +666,20 @@ public class BankingServiceTests : TestBase
         Assert.Equal(Text("Validation_Deposit_ReversalBlockedByFinalisedReconciliation"), detail.CannotReverseReason);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Should_GiveMissingPostingsReason_When_DepositPostingsMissing(bool journalEntryMissing)
+    {
+        var deposit = StubDeposit();
+        RemovePostings(deposit, journalEntryMissing);
+
+        var detail = await _sut.GetDepositAsync(deposit.Id, Ct);
+
+        Assert.False(detail!.CanReverse);
+        Assert.Equal(Text("Validation_Deposit_ReversalPostingsMissing"), detail.CannotReverseReason);
+    }
+
     [Fact]
     public async Task Should_GiveClosedPeriodReason_When_DepositDateInClosedPeriod()
     {
@@ -789,6 +821,15 @@ public class BankingServiceTests : TestBase
         var deposit = MakeDeposit(DepositDate, reversed);
         _depositRepo.GetByIdAsync(deposit.Id, Arg.Any<CancellationToken>()).Returns(deposit);
         return deposit;
+    }
+
+    /// <summary>Simulates a deposit whose original postings did not load: no journal entry, or one with no lines.</summary>
+    private static void RemovePostings(BankDeposit deposit, bool journalEntryMissing)
+    {
+        if (journalEntryMissing)
+            deposit.JournalEntry = null;
+        else
+            deposit.JournalEntry!.Transactions = [];
     }
 
     private static JournalEntry MakeJournal(

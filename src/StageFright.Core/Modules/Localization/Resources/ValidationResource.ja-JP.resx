@@ -108,6 +108,7 @@
   <data name="Validation_Deposit_NotFound" xml:space="preserve"><value>その預入が見つかりませんでした。</value><comment>Deposit to reverse does not exist.</comment></data>
   <data name="Validation_Deposit_AlreadyReversed" xml:space="preserve"><value>この預入はすでに取り消されています。</value><comment>Deposit already reversed.</comment></data>
   <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve"><value>この預入は確定済みの銀行照合に含まれているため、取り消せません。</value><comment>Reversal refused: bank line in a finalised reconciliation.</comment></data>
+  <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve"><value>この預入の元の仕訳が見つからないため、取り消せません。</value><comment>Reversal refused: the deposit journal entry has no postings to reverse.</comment></data>
   <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve"><value>引出額は0より大きくする必要があります。</value><comment>Withdrawal amount not above zero.</comment></data>
   <data name="Validation_Withdrawal_BankAccountInvalid" xml:space="preserve"><value>小口現金以外の銀行勘定を選択してください。</value><comment>Withdrawal bank account is not a valid bank account.</comment></data>
   <data name="Validation_Withdrawal_PurposeTooLong" xml:space="preserve"><value>目的は200文字以内で入力してください。</value><comment>Withdrawal purpose over 200 characters.</comment></data>
