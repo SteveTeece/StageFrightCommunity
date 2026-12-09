@@ -126,7 +126,7 @@ public sealed class V4_AnnualFeeApplicationTests : IAsyncLifetime
         var active = await AddActiveMember("Eve");
 
         // Prior year fee should NOT block current year billing
-        await AddAnnualFeeForMemberInYear(active.Id, DateTime.UtcNow.Year - 1);
+        await AddAnnualFeeForMemberInYear(active.Id, DateTime.Today.Year - 1);
 
         var svc = BuildFeeService();
         var eligible = await svc.GetEligibleMembersAsync(TestContext.Current.CancellationToken);
@@ -152,7 +152,7 @@ public sealed class V4_AnnualFeeApplicationTests : IAsyncLifetime
         Assert.Equal(FeeType.Annual, fee!.FeeType);
         Assert.Equal(50m, fee.Amount);
         Assert.False(fee.PaidAtCreation);
-        Assert.Equal(DateTime.UtcNow.Year, fee.FeeDate.Year);
+        Assert.Equal(DateTime.Today.Year, fee.FeeDate.Year);
         Assert.Equal(1, fee.FeeDate.Month);
         Assert.Equal(1, fee.FeeDate.Day);
         Assert.Equal(12, fee.DueDate.Month);
@@ -278,7 +278,7 @@ public sealed class V4_AnnualFeeApplicationTests : IAsyncLifetime
 
     private async Task AddAnnualFeeForMember(Guid memberId, bool paidAtCreation)
     {
-        await AddAnnualFeeForMemberInYear(memberId, DateTime.UtcNow.Year, paidAtCreation);
+        await AddAnnualFeeForMemberInYear(memberId, DateTime.Today.Year, paidAtCreation);
     }
 
     private async Task AddAnnualFeeForMemberInYear(Guid memberId, int year, bool paidAtCreation = false)

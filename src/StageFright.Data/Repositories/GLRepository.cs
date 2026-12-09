@@ -201,7 +201,7 @@ public class GLRepository : IGLRepository
 
     public async Task<(decimal Current, decimal Days30, decimal Days60, decimal Days90Plus)> GetAgingBucketsAsync(CancellationToken ct = default)
     {
-        var today = DateTime.UtcNow.Date;
+        var today = DateTime.Today;
         var fees = await _db.Fees
             .Where(f => !f.PaidAtCreation)
             .Select(f => new { f.Amount, f.DueDate })

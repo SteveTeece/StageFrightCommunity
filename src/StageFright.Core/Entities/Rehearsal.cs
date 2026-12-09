@@ -9,7 +9,7 @@ public class Rehearsal
     /// <summary>Primary key (GUID).</summary>
     public Guid Id { get; set; }
 
-    /// <summary>Date of the rehearsal (UTC).</summary>
+    /// <summary>Local calendar date of the rehearsal; its attendance fees post on this date (see <see cref="Transaction.Date"/>).</summary>
     public DateTime Date { get; set; }
 
     /// <summary>Time of day the rehearsal begins.</summary>

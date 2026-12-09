@@ -43,7 +43,7 @@ public class BalanceSheetReportProvider : IReportProvider
     {
         get
         {
-            var (_, fyEnd) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+            var (_, fyEnd) = FinancialYearCalculator.GetRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
             return
             [
                 new ReportFilterDefinition { Key = "asAt", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_BalanceSheet_AsAtFilterLabel"), DefaultValue = $"{fyEnd:yyyy-MM-dd}" }
@@ -173,7 +173,7 @@ public class BalanceSheetReportProvider : IReportProvider
         var settings = await _settings.GetAsync(ct);
         var startMonth = settings?.FinancialYearStartMonth ?? FinancialYearCalculator.DefaultStartMonth;
         var startDay = settings?.FinancialYearStartDay ?? FinancialYearCalculator.DefaultStartDay;
-        var (_, fyEnd, isPartYear) = FinancialYearCalculator.GetRange(DateTime.UtcNow, startMonth, startDay, settings?.InceptionDate);
+        var (_, fyEnd, isPartYear) = FinancialYearCalculator.GetRange(DateTime.Today, startMonth, startDay, settings?.InceptionDate);
 
         var hasAsAt = DateTime.TryParse(filters.Get("asAt"), out var d);
         var asAt = hasAsAt

@@ -24,7 +24,7 @@ public sealed class V16_ChartOfAccountsBalanceTests : IAsyncLifetime
     private static readonly Guid VenueHireExpenseAccountId = Guid.NewGuid();
     private static readonly Guid EmptyAccountId = Guid.NewGuid();
 
-    private static readonly DateTime Today = DateTime.UtcNow.Date;
+    private static readonly DateTime Today = DateTime.Today;
 
     public async ValueTask InitializeAsync()
     {

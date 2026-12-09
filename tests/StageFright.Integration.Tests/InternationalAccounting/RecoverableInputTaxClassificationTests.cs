@@ -164,7 +164,7 @@ public sealed class RecoverableInputTaxClassificationTests : IAsyncLifetime
 
     private static DateTime InsideCurrentFy()
     {
-        var (from, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, 7, 1);
+        var (from, _) = FinancialYearCalculator.GetRange(DateTime.Today, 7, 1);
         return DateTime.SpecifyKind(from.AddDays(10), DateTimeKind.Utc);
     }
 

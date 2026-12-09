@@ -53,7 +53,7 @@ public class BankDepositsReportProvider : IReportProvider
             Title = ReportName,
             SubTitle = deposits.Count == 0
                 ? _localizer.Get<ReportsResource>("Reports_BankDeposits_SubTitleNone")
-                : _localizer.Get<ReportsResource>("Reports_BankDeposits_SubTitle", DateTime.UtcNow.ToString("d MMMM yyyy")),
+                : _localizer.Get<ReportsResource>("Reports_BankDeposits_SubTitle", DateTime.Today.ToString("d MMMM yyyy")),
             GeneratedAt = DateTime.UtcNow,
             Columns =
             [

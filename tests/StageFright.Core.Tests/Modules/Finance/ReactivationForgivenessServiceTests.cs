@@ -24,7 +24,7 @@ public class ReactivationForgivenessServiceTests : TestBase
     private static readonly Guid PriorFee2025Id = Guid.NewGuid();
     private static readonly Guid PriorFee2024Id = Guid.NewGuid();
     private static readonly Guid CurrentFeeId = Guid.NewGuid();
-    private static readonly int CurrentYear = DateTime.UtcNow.Year;
+    private static readonly int CurrentYear = DateTime.Today.Year;
 
     private readonly ReactivationForgivenessService _sut;
 
@@ -110,6 +110,17 @@ public class ReactivationForgivenessServiceTests : TestBase
             Arg.Is<IReadOnlyList<Transaction>>(lines =>
                 lines!.Any(t => t.DebitAmount == 50m && t.GLAccount == "6999") &&
                 lines!.Any(t => t.CreditAmount == 50m && t.GLAccount == "1200" && t.MemberId == MemberId)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Should_DateWriteOffOnLocalCalendarDay_When_ForgivenessApplied()
+    {
+        await _sut.ApplyForgivenessAsync(MemberId, new[] { PriorFee2025Id }, Ct);
+
+        // GL dates are local calendar dates, never a UTC timestamp (issue #410).
+        await _glRepo.Received(1).AddBalancedSetAsync(
+            Arg.Is<IReadOnlyList<Transaction>>(lines => lines!.All(t => t.Date == DateTime.Today)),
             Arg.Any<CancellationToken>());
     }
 

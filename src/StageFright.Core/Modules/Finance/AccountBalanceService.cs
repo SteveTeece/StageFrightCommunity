@@ -45,7 +45,7 @@ public class AccountBalanceService : IAccountBalanceService
     private async Task<IReadOnlyList<AccountBalance>> BuildBalancesAsync(
         IReadOnlyList<Account> accounts, CancellationToken ct)
     {
-        var asAt = DateTime.UtcNow;
+        var asAt = DateTime.Today.AddDays(1).AddTicks(-1); // end of the local calendar day (issue #410)
         var results = new List<AccountBalance>();
 
         foreach (var account in accounts.OrderBy(a => a.AccountNumber))

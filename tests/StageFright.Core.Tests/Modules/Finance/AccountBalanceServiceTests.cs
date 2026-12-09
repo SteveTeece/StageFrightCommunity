@@ -33,6 +33,19 @@ public class AccountBalanceServiceTests : TestBase
     }
 
     [Fact]
+    public async Task Should_ReadBalancesAtEndOfLocalToday_When_ActiveBalancesRequested()
+    {
+        _accountRepo.GetAllAsync(Arg.Any<CancellationToken>())
+            .Returns(new List<Account> { MakeAccount(BankAccountId, "Operating Account", AccountType.Asset, "1110") });
+
+        await _sut.GetActiveAccountBalancesAsync(Ct);
+
+        // GL dates are local calendar dates, so a posting dated today counts all day (issue #410).
+        await _glRepo.Received(1).GetAccountBalanceAsync(
+            BankAccountId, DateTime.Today.AddDays(1).AddTicks(-1), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task GetActiveAccountBalancesAsync_ReturnsRawNetDebit_ForDebitNormalAsset()
     {
         _accountRepo.GetAllAsync(Arg.Any<CancellationToken>())

@@ -2,7 +2,7 @@
 
 ## 1. Balance calculation source and method
 
-**Decision**: Compute each account's balance via `IGLRepository.GetAccountBalanceAsync(accountId, asAt, ct)`, called once per account (`asAt = DateTime.UtcNow`), inside a new `AccountBalanceService` in `StageFright.Core/Modules/Finance/`.
+**Decision**: Compute each account's balance via `IGLRepository.GetAccountBalanceAsync(accountId, asAt, ct)`, called once per account (`asAt` = the end of the local day, `DateTime.Today.AddDays(1).AddTicks(-1)`, since issue #410 — GL dates are local calendar dates), inside a new `AccountBalanceService` in `StageFright.Core/Modules/Finance/`.
 
 **Rationale**:
 - `GetAccountBalanceAsync` already exists (`src/StageFright.Data/Repositories/GLRepository.cs:91`) and returns exactly `Σdebits − Σcredits` for one account as of a point in time — the same inception-to-date figure already used by `BalanceSheetReportProvider` (`src/StageFright.Reports/Providers/BalanceSheetReportProvider.cs:117`). Reusing it guarantees FR-004 (agreement with existing reports) with zero new GL logic.

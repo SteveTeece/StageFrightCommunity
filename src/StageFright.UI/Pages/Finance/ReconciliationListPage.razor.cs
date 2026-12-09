@@ -132,7 +132,7 @@ public partial class ReconciliationListPage : ComponentBase
     private sealed class StartModel
     {
         [Required]
-        public DateTime StatementDate { get; set; } = DateTime.UtcNow.Date;
+        public DateTime StatementDate { get; set; } = DateTime.Today;
 
         [Required]
         public decimal StatementClosingBalance { get; set; }
