@@ -1,0 +1,393 @@
+name: Publish Beta Pre-Release
+
+# Manually triggered only. Builds RELEASE-configuration installers of the app for every
+# supported operating system and publishes them together as one new, versioned GitHub
+# pre-release, tagged v<version>-beta.<n>:
+#
+#   * Windows: an Inno Setup installer (.exe) for an unpackaged, self-contained x64 build —
+#     it carries the .NET runtime and Windows App SDK, so nothing else needs installing.
+#   * macOS:   an installer package (.pkg) for a universal (Apple Silicon + Intel) Mac
+#     Catalyst build, which installs the app into /Applications.
+#
+# Neither installer is code-signed (no Authenticode certificate or Apple Developer ID), so
+# Windows SmartScreen and macOS Gatekeeper warn on first run; the release notes tell testers
+# how to get past that. Unlike debug-pre-release.yml's rolling release, every run creates a
+# NEW release and refuses to run if the tag already exists, so published betas are never
+# replaced.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App version being tested, as major.minor.patch (e.g. 1.0.0)"
+        required: true
+        type: string
+      beta:
+        description: "Beta number for that version (e.g. 1 makes tag v1.0.0-beta.1)"
+        required: true
+        type: string
+      ref:
+        description: "Branch, tag or commit to build"
+        required: true
+        default: master
+        type: string
+
+permissions:
+  contents: read
+
+# Two runs at once could both pass the "tag is free" check and race to create the release.
+concurrency:
+  group: beta-pre-release
+  cancel-in-progress: false
+
+env:
+  APP_PROJECT: src/StageFright.App/StageFright.App.csproj
+  APP_PROJECT_DIR: src/StageFright.App
+  DOTNET_NOLOGO: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Check the inputs, refuse an existing tag, pin the commit every later job
+  # builds, and work out the version strings and asset names in one place.
+  # ---------------------------------------------------------------------------
+  validate:
+    name: Validate inputs
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      full_version: ${{ steps.meta.outputs.full_version }}
+      numeric_version: ${{ steps.meta.outputs.numeric_version }}
+      build_number: ${{ steps.meta.outputs.build_number }}
+      windows_asset: ${{ steps.meta.outputs.windows_asset }}
+      mac_asset: ${{ steps.meta.outputs.mac_asset }}
+
+    steps:
+      - name: Checkout requested ref
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      # Inputs reach the script through env, never ${{ }} inside the script, so a crafted
+      # input can't inject shell commands.
+      - name: Validate inputs and resolve release metadata
+        id: meta
+        env:
+          VERSION: ${{ inputs.version }}
+          BETA: ${{ inputs.beta }}
+          SOURCE_REF: ${{ inputs.ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+
+          # Mac Catalyst's CFBundleShortVersionString allows at most three numeric parts.
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be major.minor.patch, e.g. 1.0.0 (got '$VERSION')."
+            exit 1
+          fi
+          if [[ ! "$BETA" =~ ^[1-9][0-9]{0,3}$ ]]; then
+            echo "::error::beta must be a whole number from 1 to 9999 (got '$BETA')."
+            exit 1
+          fi
+
+          TAG="v${VERSION}-beta.${BETA}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Use the next beta number."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $TAG already exists. Use the next beta number."
+            exit 1
+          fi
+
+          FULL_VERSION="${VERSION}-beta.${BETA}"
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "short_sha=$(git rev-parse --short HEAD)"
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "full_version=$FULL_VERSION"
+            # Windows file versions are four numeric parts: 1.0.0-beta.3 -> 1.0.0.3.
+            echo "numeric_version=${VERSION}.${BETA}"
+            # CFBundleVersion must be numeric and should only ever go up between builds.
+            echo "build_number=$RUN_NUMBER"
+            echo "windows_asset=StageFrightCommunity-${FULL_VERSION}-windows-x64-setup.exe"
+            echo "mac_asset=StageFrightCommunity-${FULL_VERSION}-macos-universal.pkg"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Building $TAG from $SOURCE_REF at $(git rev-parse --short HEAD)."
+
+  # ---------------------------------------------------------------------------
+  # Full test suite in Release. It runs alongside the two builds, so it adds no
+  # wall-clock time, but the release is only published if it passes.
+  # ---------------------------------------------------------------------------
+  test:
+    name: Build & test (Release)
+    needs: validate
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout pinned commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui
+
+      - name: Restore dependencies
+        run: dotnet restore StageFrightCommunity.slnx -r win-x64
+
+      - name: Build solution
+        run: dotnet build StageFrightCommunity.slnx --no-restore --configuration Release
+
+      - name: Run every test project
+        shell: pwsh
+        run: |
+          $failed = @()
+          foreach ($project in Get-ChildItem tests -Recurse -Filter *.Tests.csproj) {
+            dotnet test $project.FullName --no-build --configuration Release
+            if ($LASTEXITCODE -ne 0) { $failed += $project.BaseName }
+          }
+          if ($failed) { throw "Failing test projects: $($failed -join ', ')" }
+
+  # ---------------------------------------------------------------------------
+  # Windows: unpackaged, self-contained Release publish, wrapped in an Inno
+  # Setup installer (installer/windows/StageFrightCommunity.iss).
+  # ---------------------------------------------------------------------------
+  build-windows:
+    name: Build installer (Windows x64)
+    needs: validate
+    runs-on: windows-latest
+    env:
+      TFM: net10.0-windows10.0.19041.0
+      RID: win-x64
+      VERSION: ${{ needs.validate.outputs.version }}
+      FULL_VERSION: ${{ needs.validate.outputs.full_version }}
+      NUMERIC_VERSION: ${{ needs.validate.outputs.numeric_version }}
+      BUILD_NUMBER: ${{ needs.validate.outputs.build_number }}
+      WINDOWS_ASSET: ${{ needs.validate.outputs.windows_asset }}
+
+    steps:
+      - name: Checkout pinned commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui
+
+      # WindowsPackageType=None: a plain folder app the installer copies, not an MSIX (an
+      #   MSIX would need its signing certificate trusted on every tester's machine first).
+      # --self-contained + WindowsAppSDKSelfContained=true: ship the .NET runtime and the
+      #   Windows App SDK inside the app, so testers install nothing else. --self-contained is
+      #   the CLI switch rather than -p:SelfContained=true because the switch isn't passed on
+      #   to the referenced class libraries.
+      # RuntimeIdentifierOverride: the WindowsAppSDK#3337 workaround already in the .csproj.
+      # Version: a global property, so it reaches StageFright.Core, whose informational
+      #   version is what Settings -> About and backup files show (ApplicationVersionInfo).
+      - name: Publish Release build
+        shell: pwsh
+        run: |
+          dotnet publish $env:APP_PROJECT `
+            -f $env:TFM `
+            -c Release `
+            --self-contained `
+            -p:RuntimeIdentifierOverride=$env:RID `
+            -p:WindowsPackageType=None `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:Version=$env:FULL_VERSION `
+            -p:ApplicationDisplayVersion=$env:VERSION `
+            -p:ApplicationVersion=$env:BUILD_NUMBER
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "Installing Inno Setup failed." }
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc." }
+          echo "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      - name: Build installer
+        id: installer
+        shell: pwsh
+        run: |
+          $publishDir = Resolve-Path "$env:APP_PROJECT_DIR/bin/Release/$env:TFM/$env:RID/publish"
+          if (-not (Test-Path (Join-Path $publishDir "StageFright.App.exe"))) {
+            throw "StageFright.App.exe was not found in $publishDir."
+          }
+          $outputDir = Join-Path $env:RUNNER_TEMP "installer"
+          $baseName = [IO.Path]::GetFileNameWithoutExtension($env:WINDOWS_ASSET)
+
+          & $env:ISCC `
+            "/DSourceDir=$publishDir" `
+            "/DOutputDir=$outputDir" `
+            "/DOutputBaseName=$baseName" `
+            "/DAppVersion=$env:FULL_VERSION" `
+            "/DAppNumericVersion=$env:NUMERIC_VERSION" `
+            "installer/windows/StageFrightCommunity.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
+
+          $setup = Join-Path $outputDir $env:WINDOWS_ASSET
+          if (-not (Test-Path $setup)) { throw "Installer $setup was not produced." }
+          echo "path=$setup" >> $env:GITHUB_OUTPUT
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: beta-windows
+          path: ${{ steps.installer.outputs.path }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # macOS: universal Mac Catalyst Release publish straight to an installer
+  # package (.pkg) that installs the app into /Applications.
+  # ---------------------------------------------------------------------------
+  build-mac:
+    name: Build installer (macOS universal)
+    needs: validate
+    runs-on: macos-latest
+    env:
+      TFM: net10.0-maccatalyst
+      VERSION: ${{ needs.validate.outputs.version }}
+      FULL_VERSION: ${{ needs.validate.outputs.full_version }}
+      BUILD_NUMBER: ${{ needs.validate.outputs.build_number }}
+      MAC_ASSET: ${{ needs.validate.outputs.mac_asset }}
+
+    steps:
+      - name: Checkout pinned commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui
+
+      # CreatePackage=true: emit a .pkg installer under bin/Release/<TFM>/publish/.
+      # EnablePackageSigning=false: there is no Apple Developer ID Installer certificate.
+      # PublishMacUniversal=true: the .csproj's opt-in to the plural RuntimeIdentifiers
+      #   (x64 + arm64). Release builds are already universal by default; this keeps them so
+      #   if that default changes (it does in .NET 11 for newer deployment targets).
+      # MtouchLink=None: no trimming. EF Core, Radzen, QuestPDF and CsvHelper rely on
+      #   reflection, and an untrimmed beta is worth the larger download.
+      # ValidateXcodeVersion=false: the Mac Catalyst workload demands one exact Xcode
+      #   major.minor while macos-latest's default Xcode drifts; see debug-pre-release.yml.
+      # Version: reaches StageFright.Core, so Settings -> About shows the beta version.
+      - name: Publish Release installer package
+        run: >
+          dotnet publish ${{ env.APP_PROJECT }}
+          -f ${{ env.TFM }}
+          -c Release
+          -p:CreatePackage=true
+          -p:EnablePackageSigning=false
+          -p:PublishMacUniversal=true
+          -p:MtouchLink=None
+          -p:ValidateXcodeVersion=false
+          -p:Version=${{ env.FULL_VERSION }}
+          -p:ApplicationDisplayVersion=${{ env.VERSION }}
+          -p:ApplicationVersion=${{ env.BUILD_NUMBER }}
+
+      - name: Locate and rename package
+        id: package
+        run: |
+          set -euo pipefail
+          PKG_PATH=$(find "${APP_PROJECT_DIR}/bin/Release/${TFM}" -path "*/publish/*" -name "*.pkg" -print -quit)
+          if [ -z "$PKG_PATH" ]; then
+            echo "No .pkg was produced by the publish step." >&2
+            exit 1
+          fi
+          cp "$PKG_PATH" "$RUNNER_TEMP/$MAC_ASSET"
+          echo "path=$RUNNER_TEMP/$MAC_ASSET" >> "$GITHUB_OUTPUT"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: beta-mac
+          path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Create the pre-release with both installers in a single call. It runs only
+  # when the tests and both builds pass, so a release is never half-populated
+  # (immutable releases also forbid adding assets after publication).
+  # ---------------------------------------------------------------------------
+  publish-release:
+    name: Publish beta pre-release
+    needs: [validate, test, build-windows, build-mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download installers
+        uses: actions/download-artifact@v5
+        with:
+          pattern: beta-*
+          merge-multiple: true
+          path: dist
+
+      - name: Create GitHub pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.validate.outputs.tag }}
+          FULL_VERSION: ${{ needs.validate.outputs.full_version }}
+          SHA: ${{ needs.validate.outputs.sha }}
+          SHORT_SHA: ${{ needs.validate.outputs.short_sha }}
+          SOURCE_REF: ${{ inputs.ref }}
+          WINDOWS_ASSET: ${{ needs.validate.outputs.windows_asset }}
+          MAC_ASSET: ${{ needs.validate.outputs.mac_asset }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+
+          cat > notes.md <<EOF
+          **Beta pre-release** of StageFright Community ${FULL_VERSION}, built from \`${SOURCE_REF}\` (commit ${SHORT_SHA}) by run #${RUN_NUMBER}.
+
+          This is a test version. Back up your data (Settings → Backup & Restore) before installing it over an earlier version.
+
+          | Platform | Installer | Requires |
+          | --- | --- | --- |
+          | Windows | \`${WINDOWS_ASSET}\` | Windows 10 version 2004 (build 19041) or later, 64-bit |
+          | macOS | \`${MAC_ASSET}\` | macOS 12 Monterey or later, Apple Silicon or Intel |
+
+          ### Windows
+          Run the installer. It installs for your account without needing admin rights, or for all users if you choose that on the first page. The installer isn't code-signed yet, so Windows SmartScreen may show "Windows protected your PC": choose **More info**, then **Run anyway**.
+
+          ### macOS
+          Open the package; it installs the app into Applications. The package isn't signed with an Apple Developer ID yet, so macOS blocks it the first time. Open **System Settings → Privacy & Security** and choose **Open Anyway** next to the message about the package (on macOS 14 or earlier you can instead Control-click the package and choose **Open**).
+
+          Uninstalling or upgrading the app keeps your data.
+          EOF
+
+          gh release create "$TAG" \
+            "dist/${WINDOWS_ASSET}" \
+            "dist/${MAC_ASSET}" \
+            --title "StageFright Community ${FULL_VERSION}" \
+            --notes-file notes.md \
+            --prerelease \
+            --target "$SHA"

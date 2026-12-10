@@ -23,6 +23,10 @@ The master branch will always contain the code for the most recent release. The 
 
 Make a fork of this repo and use that as your private scratch pad. When you are ready for a review and merge, create a pull request to dev.
 
+## Beta releases
+
+Beta versions are published on the [Releases](https://github.com/SteveTeece/StageFrightCommunity/releases) page as pre-releases tagged `v<version>-beta.<n>`, each with a Windows installer (`.exe`, 64-bit, Windows 10 version 2004 or later) and a macOS installer package (`.pkg`, Apple Silicon or Intel, macOS 12 or later). The installers aren't code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn the first time; each release's notes explain how to continue. They are built by the manually run *Publish Beta Pre-Release* workflow (`.github/workflows/beta-pre-release.yml`).
+
 ## Tools used
 * Claude Code -Sonnet 5 model (https://www.anthropic.com/claudecode)
 * Github Spec Kit (https://github.com/github/spec-kit)

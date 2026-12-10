@@ -31,14 +31,15 @@
     <!-- Works around WindowsAppSDK issue #3337 (https://github.com/microsoft/WindowsAppSDK/issues/3337) when
          publishing a packaged (MSIX) Windows build from the CLI. Inert for every normal build — it only takes
          effect when a caller explicitly passes -p:RuntimeIdentifierOverride=win-x64 (or win-x86), which is what
-         the CI debug pre-release workflow (.github/workflows/debug-pre-release.yml) does. See
+         the CI debug and beta pre-release workflows (.github/workflows/debug-pre-release.yml and
+         beta-pre-release.yml) do. See
          https://learn.microsoft.com/dotnet/maui/windows/deployment/publish-cli for the documented pattern. -->
     <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows' and '$(RuntimeIdentifierOverride)' != ''">
         <RuntimeIdentifier>$(RuntimeIdentifierOverride)</RuntimeIdentifier>
     </PropertyGroup>
 
-    <!-- Emits a universal (x64 + arm64) Mac Catalyst .app when the CI debug pre-release workflow
-         (.github/workflows/debug-pre-release.yml) passes -p:PublishMacUniversal=true. Inert otherwise:
+    <!-- Emits a universal (x64 + arm64) Mac Catalyst .app when the CI debug or beta pre-release workflow
+         (.github/workflows/debug-pre-release.yml, beta-pre-release.yml) passes -p:PublishMacUniversal=true. Inert otherwise:
          a plain Debug/local maccatalyst build stays fast and single-arch (maccatalyst-x64), and
          `dotnet run` is unaffected. This MUST be the plural <RuntimeIdentifiers>, set here in the
          project rather than on the command line: the singular RuntimeIdentifier rejects a ';'-list
