@@ -250,7 +250,7 @@ jobs:
           echo "path=$setup" >> $env:GITHUB_OUTPUT
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: beta-windows
           path: ${{ steps.installer.outputs.path }}
@@ -332,7 +332,7 @@ jobs:
         run: bash scripts/verify-mac-bundle.sh "$PKG_PATH"
 
       - name: Upload package artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: beta-mac
           path: ${{ steps.package.outputs.path }}
@@ -353,7 +353,7 @@ jobs:
 
     steps:
       - name: Download installers
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           pattern: beta-*
           merge-multiple: true

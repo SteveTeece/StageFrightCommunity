@@ -128,7 +128,7 @@ jobs:
           echo "path=$destPath" >> $env:GITHUB_OUTPUT
 
       - name: Upload MSIX artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: debug-msix
           path: ${{ steps.package.outputs.path }}
@@ -221,7 +221,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$RUNNER_TEMP/${DEBUG_MAC_ZIP_NAME}"
 
       - name: Upload .app artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: debug-mac
           path: ${{ runner.temp }}/${{ env.DEBUG_MAC_ZIP_NAME }}
@@ -248,13 +248,13 @@ jobs:
 
     steps:
       - name: Download MSIX artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: debug-msix
           path: dist
 
       - name: Download .app artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: debug-mac
           path: dist
