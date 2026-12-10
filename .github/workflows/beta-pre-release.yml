@@ -250,7 +250,7 @@ jobs:
           echo "path=$setup" >> $env:GITHUB_OUTPUT
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: beta-windows
           path: ${{ steps.installer.outputs.path }}
@@ -322,8 +322,17 @@ jobs:
           cp "$PKG_PATH" "$RUNNER_TEMP/$MAC_ASSET"
           echo "path=$RUNNER_TEMP/$MAC_ASSET" >> "$GITHUB_OUTPUT"
 
+      # The Mac bundler leaves out files it can't classify with at most a warning, and that
+      # once shipped a beta whose PDFs could not work. Fail here instead if QuestPDF's Lato
+      # font or its universal native libraries are not in the app (StageFright.App.csproj's
+      # _BundleQuestPdfForMacCatalyst target puts them there).
+      - name: Verify QuestPDF files in the package
+        env:
+          PKG_PATH: ${{ steps.package.outputs.path }}
+        run: bash scripts/verify-mac-bundle.sh "$PKG_PATH"
+
       - name: Upload package artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: beta-mac
           path: ${{ steps.package.outputs.path }}
@@ -344,7 +353,7 @@ jobs:
 
     steps:
       - name: Download installers
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           pattern: beta-*
           merge-multiple: true

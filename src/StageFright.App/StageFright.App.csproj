@@ -83,7 +83,52 @@
         </ItemGroup>
     </Target>
 
+    <!-- Mac Catalyst only: QuestPDF (used by StageFright.Reports for every PDF) needs two things the Mac app
+         bundle would otherwise lack. Neither gap fails the build, so the CI Mac jobs also run
+         scripts/verify-mac-bundle.sh against the finished app.
+
+         1. Its default Lato font. QuestPDF's build targets add LatoFont/*.ttf and OFL.txt as plain
+            CopyToOutputDirectory items. The Mac bundler only copies files it can classify, so it warned
+            "does not specify a 'PublishFolderType' metadata" and left them out. Tagging them "Assembly" puts
+            them in Contents/MonoBundle/LatoFont/: QuestPDF scans AppContext.BaseDirectory (Contents/MonoBundle
+            on Mac Catalyst) recursively for fonts. OFL.txt is the font's licence and travels with it.
+
+         2. Its native engine (libQuestPdfSkia.dylib, libqpdf.dylib). QuestPDF ships these only under
+            runtimes/osx-*, and the maccatalyst-* runtime identifiers don't fall back to osx-*, so the native
+            files never reached the bundle and nothing warned. Each RID-specific build adds the osx-* files of
+            its own architecture as DynamicLibrary items (Contents/MonoBundle); the universal build's merge step
+            lipos the two slices together. They depend only on system frameworks (CoreText, CoreGraphics,
+            libc++, libz). QuestPDF doesn't list Mac Catalyst as supported: its own "cannot run on Mac
+            Catalyst" error is only raised when the native library fails to load.
+
+         The hook runs just before the Mac SDK's _ComputePublishLocation sorts ResolvedFileToPublish into the
+         bundle. The universal outer build (RuntimeIdentifiers set) computes no publish list of its own. -->
+    <Target Name="_BundleQuestPdfForMacCatalyst"
+            BeforeTargets="_ComputePublishLocation"
+            DependsOnTargets="ComputeResolvedFilesToPublishList"
+            Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst' and '$(RuntimeIdentifiers)' == ''">
+        <PropertyGroup>
+            <_QuestPdfNativeDir>$(PkgQuestPDF)/runtimes/$(RuntimeIdentifier.Replace('maccatalyst', 'osx'))/native/</_QuestPdfNativeDir>
+        </PropertyGroup>
+        <Error Condition="!Exists('$(_QuestPdfNativeDir)libQuestPdfSkia.dylib') or !Exists('$(_QuestPdfNativeDir)libqpdf.dylib')"
+               Text="QuestPDF's native libraries were not found in '$(_QuestPdfNativeDir)' for $(RuntimeIdentifier). Without them every PDF fails on macOS. Check the QuestPDF package layout." />
+        <ItemGroup>
+            <ResolvedFileToPublish Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('LatoFont'))">
+                <PublishFolderType>Assembly</PublishFolderType>
+            </ResolvedFileToPublish>
+            <ResolvedFileToPublish Include="$(_QuestPdfNativeDir)libQuestPdfSkia.dylib;$(_QuestPdfNativeDir)libqpdf.dylib">
+                <RelativePath>%(Filename)%(Extension)</RelativePath>
+                <PublishFolderType>DynamicLibrary</PublishFolderType>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
+
     <ItemGroup>
+        <!-- Direct reference (StageFright.Reports already brings QuestPDF in) only so GeneratePathProperty
+             defines $(PkgQuestPDF), which _BundleQuestPdfForMacCatalyst needs to find the native files.
+             The version still comes from Directory.Packages.props. -->
+        <PackageReference Include="QuestPDF" GeneratePathProperty="true" />
         <PackageReference Include="Blazor.Bootstrap" />
         <PackageReference Include="CommunityToolkit.Maui" />
         <PackageReference Include="Microsoft.Maui.Controls" />
