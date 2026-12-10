@@ -213,6 +213,10 @@ jobs:
             echo "No .app bundle was produced by the publish step." >&2
             exit 1
           fi
+          # Fail rather than ship an app whose PDFs can't work: the Mac bundler leaves out
+          # QuestPDF's font and native libraries with at most a warning (see the
+          # _BundleQuestPdfForMacCatalyst target in StageFright.App.csproj).
+          bash scripts/verify-mac-bundle.sh "$APP_PATH"
           echo "Archiving $APP_PATH"
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$RUNNER_TEMP/${DEBUG_MAC_ZIP_NAME}"
 
