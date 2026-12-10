@@ -38,7 +38,7 @@ Save is disabled while the total is 0. The cash box updates the totals on every 
 
 ### 2.3 DepositDetailPage
 
-The header shows Date, Description (`DepositDetail.Description`, the deposit's journal description), Bank account, Status, Cash (`CashAmount`) and Total, then a grid of included items (Received, Payer, Reference, Amount) with its sum. The header and grid are the shared read-only `DepositDetailView` (`StageFright.UI/Shared/`), also used by the Bank Deposits report's deposit page (issue #399). When `DepositDetail.CanReverse` is true, a *Reverse deposit* button asks for confirmation inline: it is replaced by `Finance_Banking_ReverseConfirm` with *Yes, reverse it* (`Finance_Banking_ReverseConfirmButton`) and *Cancel*. Nothing is posted until the second click. On success the page shows `Finance_Banking_DepositReversed`, reloads, and shows the Reversed status with the reversal date (`Finance_Banking_ReversedOn`). When the deposit cannot be reversed (already reversed, cleared in a finalised reconciliation, or in a closed period), there is no button and `CannotReverseReason` is shown instead. A legacy deposit shows `Finance_Banking_LegacyDepositNote` and has no button. A refusal at confirm time shows its message and reloads the page; any other failure shows `Finance_Banking_ReverseError`. Every state starts with the shared `BackButton`, a *Back to Banking* link (`Finance_Banking_BackToBanking`) at the top of the page (issue #402).
+The header shows Date, Description (`DepositDetail.Description`, the deposit's journal description), Bank account, Status, Cash (`CashAmount`) and Total, then a grid of included items (Received, Payer, Reference, Amount) with its sum. The header and grid are the shared read-only `DepositDetailView` (`StageFright.UI/Shared/`), also used by the Bank Deposits report's deposit page (issue #399). When `DepositDetail.CanReverse` is true, a *Reverse deposit* button asks for confirmation inline: it is replaced by `Finance_Banking_ReverseConfirm` with *Yes, reverse it* (`Finance_Banking_ReverseConfirmButton`) and *Cancel*. Nothing is posted until the second click. On success the page shows `Finance_Banking_DepositReversed`, reloads, and shows the Reversed status with the reversal date (`Finance_Banking_ReversedOn`). When the deposit cannot be reversed (already reversed, original postings missing (issue #408), cleared in a finalised reconciliation, or in a closed period), there is no button and `CannotReverseReason` is shown instead. A legacy deposit shows `Finance_Banking_LegacyDepositNote` and has no button. A refusal at confirm time shows its message and reloads the page; any other failure shows `Finance_Banking_ReverseError`. Every state starts with the shared `BackButton`, a *Back to Banking* link (`Finance_Banking_BackToBanking`) at the top of the page (issue #402).
 
 ### 2.4 CashWithdrawalForm
 
@@ -66,7 +66,8 @@ public interface IBankingQueryService
     // min(Petty Cash balance at depositDate, current Petty Cash balance) — FR-010
     Task<decimal> GetCashAvailableAsync(DateTime depositDate, CancellationToken ct = default);
     Task<IReadOnlyList<BankingHistoryEntry>> GetHistoryAsync(CancellationToken ct = default);
-    // Key is the BankDeposit Id, or the JournalEntry Id for a legacy deposit; null when neither exists.
+    // Key is the BankDeposit Id, or a BankDeposit journal's JournalEntry Id: a deposit's own journal
+    // opens that deposit, an unlinked (legacy) one the legacy view; null otherwise. Looked up directly, never by scanning (#412).
     Task<BankDepositDetail?> GetDepositAsync(Guid id, CancellationToken ct = default);
 }
 
@@ -95,6 +96,8 @@ public interface IBankDepositRepository
     Task<BankDeposit> AddAsync(BankDeposit deposit, CancellationToken ct = default); // with Lines
     // Includes Lines → ReceivedItem (+payer navigations), BankAccount, JournalEntry.Transactions.
     Task<BankDeposit?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    // Same includes as GetByIdAsync; the deposit that posted the journal entry, or null (#412).
+    Task<BankDeposit?> GetByJournalEntryIdAsync(Guid journalEntryId, CancellationToken ct = default);
     Task<IReadOnlyList<BankDeposit>> GetAllAsync(CancellationToken ct = default);
     // Write-once; throws DataIntegrityException if already reversed.
     Task MarkReversedAsync(Guid id, Guid reversalJournalEntryId, DateTime reversedAt, CancellationToken ct = default);
@@ -179,7 +182,10 @@ Every neutral key ships translated into de-DE, en-US, es-ES, fr-FR, it-IT, ja-JP
 
 **ValidationResource**: + the keys listed in [data-model.md](../data-model.md) §7. − `Validation_BankDeposit_AmountPositive`, `Validation_BankDeposit_TargetMustBeBank`, `Validation_BankDeposit_TargetNotCashOnHand` and `Validation_Income_DepositAccountMustBeBank`. Sample values:
 - `Validation_Deposit_CashExceedsAvailable`: "The cash amount is more than the cash available ({CashAvailable})."
-- `Validation_Deposit_ReversalBlockedByFinalisedReconciliation`: "This deposit is part of a finalised bank reconciliation and cannot be reversed."
+- `Validation_Deposit_ReversalBlockedByFinalisedReconciliation`: "This deposit is part of a finalised bank reconciliation and cannot be reversed. To correct it, post a journal entry." (reworded, issue #411)
+- `Validation_Deposit_ReversalBlockedByClosedPeriod`: "This deposit is dated in a closed financial period and cannot be reversed. To correct it, post a journal entry." (issue #411)
+- `Validation_Deposit_DateInFuture` / `Validation_Withdrawal_DateInFuture`: "A deposit cannot be dated in the future." / "A withdrawal cannot be dated in the future." (issue #411)
+- `Validation_Deposit_ReversalPostingsMissing`: "This deposit's original postings could not be found, so it cannot be reversed." (issue #408)
 
 Before deleting any key, the implementer greps for remaining uses.
 
@@ -190,7 +196,9 @@ Before deleting any key, the implementer greps for remaining uses.
 | `ValidationException` | resolver, deposit, withdrawal, opening balance and journal services | Inline alert with the localized message. The form stays open. |
 | `EntityNotFoundException` | a missing account, item or deposit | Detail: the not-found message. Forms: an inline alert. |
 | `ValidationException` (`Validation_Deposit_ReversalBlockedByFinalisedReconciliation`) | reversal blocked by a finalised reconciliation | The inline confirmation closes, an alert shows the message, and the page reloads without the button. |
-| `ClosedPeriodException` | `ClosedPeriodGuard` through the GL | `Validation_ClosedPeriod_PostingRejected`, as on the other finance forms. |
+| `ValidationException` (`Validation_Deposit_ReversalPostingsMissing`) | the deposit's journal entry or its postings are missing (issue #408); refused before any reconciliation line is touched | Same as above. |
+| `ValidationException` (`Validation_Deposit_ReversalBlockedByClosedPeriod`) | reversal of a deposit dated in a closed period (issue #411); refused before any reconciliation line is touched | Same as above. |
+| `ClosedPeriodException` | `ClosedPeriodGuard` through the GL, for a deposit or withdrawal dated in a closed period | `Validation_ClosedPeriod_PostingRejected`, as on the other finance forms. |
 | `GLBalanceException` | the GL (a defensive check that should be unreachable) | A generic save-failed alert, logged. |
 | `DataIntegrityException` | `MarkReversedAsync` double stamp, which is a race | Treated as "already reversed": the page reloads. |
 | `DataAccessException` | repositories | A generic save-failed alert, logged. |

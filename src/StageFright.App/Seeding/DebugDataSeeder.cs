@@ -59,7 +59,7 @@ public class DebugDataSeeder : IDebugDataSeeder
     /// not occurred yet is on the calendar but never marked as held. The seeded term calendar
     /// only covers 2025–2026, so the seeder is meant to be run during (or after) that window.
     /// </summary>
-    private static readonly DateTime SeedCurrentDate = DateTime.UtcNow.Date;
+    private static readonly DateTime SeedCurrentDate = DateTime.Today;
 
     private readonly IMemberService _memberService;
     private readonly IMemberRepository _memberRepository;

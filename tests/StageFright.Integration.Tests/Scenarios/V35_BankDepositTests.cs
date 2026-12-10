@@ -121,6 +121,20 @@ public sealed class V35_BankDepositTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Should_RefuseAndPostNothing_When_DepositDatedAfterToday_Integration()
+    {
+        await ReceiveCashAsync(Day1, 50m);
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => Banking().RecordDepositAsync(
+            new RecordDepositRequest { Date = DateTime.Today.AddDays(1), BankAccountId = BankId, CashAmount = 50m },
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal("A deposit cannot be dated in the future.", ex.Message);
+        Assert.Equal(50m, await BalanceAsync(SystemAccounts.CashId));
+        Assert.Equal(0m, await BalanceAsync(BankId));
+    }
+
+    [Fact]
     public async Task Should_RefuseTellingCashAvailable_When_CashAboveBalanceOnDepositDate_Integration()
     {
         await ReceiveCashAsync(Day1, 50m);

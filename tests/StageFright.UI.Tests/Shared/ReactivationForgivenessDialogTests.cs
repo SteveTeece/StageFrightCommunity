@@ -23,7 +23,7 @@ public class ReactivationForgivenessDialogTests : LocalizedTestContext
     private static readonly Guid MemberId = Guid.NewGuid();
     private static readonly Guid PriorFeeId = Guid.NewGuid();
     private static readonly Guid CurrentFeeId = Guid.NewGuid();
-    private static readonly int CurrentYear = DateTime.UtcNow.Year;
+    private static readonly int CurrentYear = DateTime.Today.Year;
 
     public ReactivationForgivenessDialogTests()
     {

@@ -14,7 +14,11 @@ public class Transaction
     /// <summary>Primary key (GUID).</summary>
     public Guid Id { get; set; }
 
-    /// <summary>UTC date of the transaction (matches the source operation date).</summary>
+    /// <summary>
+    /// Local calendar date of the transaction (matches the source operation date): midnight, no
+    /// time of day, never a UTC timestamp. Read "as at" a date with the end of that local day
+    /// (<c>date.Date.AddDays(1).AddTicks(-1)</c>) and "today" with <see cref="DateTime.Today"/> (issue #410).
+    /// </summary>
     public DateTime Date { get; set; }
 
     /// <summary>FK to the chart-of-accounts entry this row is posted to.</summary>

@@ -100,8 +100,8 @@ The treasurer can list past deposits and withdrawals and open a deposit to see e
 2. **Given** a recorded deposit, **When** the user opens it, **Then** its cash amount and each included cheque are shown, and their sum equals the deposit total.
 3. **Given** a recorded deposit, **When** the user reverses it and confirms, **Then** the bank account, Undeposited Funds and Petty Cash return to their balances before that deposit, its cheques are offered for deposit again, and the deposit is shown as reversed.
 4. **Given** a deposit that was already reversed, **When** the user views it, **Then** no reverse action is offered.
-5. **Given** a deposit dated in a closed financial period, **When** the user tries to reverse it, **Then** the reversal is refused with the same message the app gives for other closed-period postings.
-6. **Given** a deposit whose bank line was cleared in a finalised bank reconciliation, **When** the user tries to reverse it, **Then** the reversal is refused and the user is told the deposit is part of a finalised reconciliation.
+5. **Given** a deposit dated in a closed financial period, **When** the user tries to reverse it, **Then** the reversal is refused and the user is told to correct the deposit with a journal entry instead *(issue #411)*.
+6. **Given** a deposit whose bank line was cleared in a finalised bank reconciliation, **When** the user tries to reverse it, **Then** the reversal is refused and the user is told the deposit is part of a finalised reconciliation and to correct it with a journal entry instead *(issue #411)*.
 7. **Given** a deposit whose bank line is cleared only in a draft reconciliation, **When** the user reverses it, **Then** the reversal succeeds and the line is no longer cleared in that draft.
 8. *(issue #399)* **Given** recorded deposits, **When** the user opens *Reports → Bank Deposits*, **Then** every deposit is listed newest first with its date, description, bank account, status and total, and withdrawals are not listed.
 9. *(issue #399)* **Given** the Bank Deposits report, **When** the user opens one deposit, **Then** a read-only view of the full deposit record is shown (no reverse action) and *Print* produces a PDF of its items, cash and total.
@@ -146,14 +146,14 @@ The treasurer can list past deposits and withdrawals and open a deposit to see e
 **Deposits**
 
 - **FR-009**: The user MUST be able to record a bank deposit made up of any selection of cheques awaiting deposit plus an optional cash amount, into one bank account other than Petty Cash, on a chosen date.
-- **FR-010**: A deposit MUST be refused when it includes no cheque and no cash amount, when its cash amount exceeds the cash available, when an included cheque is no longer awaiting deposit, or when its date is earlier than any included cheque's receipt date. The cash available is the lower of two figures: the Petty Cash balance on the deposit's date (counting everything posted on or before that date) and the current Petty Cash balance (counting every posting). The refusal message shows that figure.
+- **FR-010**: A deposit MUST be refused when it includes no cheque and no cash amount, when its cash amount exceeds the cash available, when an included cheque is no longer awaiting deposit, when its date is earlier than any included cheque's receipt date, or when it is dated after today (issue #411). The cash available is the lower of two figures: the Petty Cash balance on the deposit's date (counting everything posted on or before that date) and the current Petty Cash balance (counting every posting). The refusal message shows that figure.
 - **FR-011**: While a deposit is being prepared, the system MUST show its running total split into cash and cheques.
 - **FR-012**: Saving a deposit MUST, in one all-or-nothing posting, increase the bank account by the deposit total, decrease Undeposited Funds by the included cheques' total, decrease Petty Cash by the cash amount, and mark each included cheque as deposited. Total debits MUST equal total credits.
 - **FR-013**: In bank reconciliation, each deposit MUST appear on the bank account as a single line for its full total.
 
 **Cash withdrawals**
 
-- **FR-014**: The user MUST be able to record a cash withdrawal from a bank account other than Petty Cash into Petty Cash, with a date, a positive amount and an optional purpose. It is posted as one balanced pair: bank account down, Petty Cash up.
+- **FR-014**: The user MUST be able to record a cash withdrawal from a bank account other than Petty Cash into Petty Cash, with a date, a positive amount and an optional purpose. It is posted as one balanced pair: bank account down, Petty Cash up. A withdrawal dated after today MUST be refused (issue #411).
 
 **History and reversal**
 
@@ -161,7 +161,7 @@ The treasurer can list past deposits and withdrawals and open a deposit to see e
 - **FR-015a** *(issue #399)*: The Reports menu MUST offer a *Bank Deposits* report (Finance section) listing every deposit, including legacy deposits, newest first, with its date, description, bank account, status and total; its Print and Export CSV give the same list. Each listed deposit MUST open a read-only report page of the full deposit record (date, description, bank account, status, cash, each included item and the total) with a *Print* action that renders that deposit as a PDF. The page offers no reverse action; reversing stays on the Banking screen.
 - **FR-016**: The user MUST be able to reverse a recorded deposit after confirming. The reversal posts the exact opposite entries, dated on the original deposit's date, in one all-or-nothing posting, returns each included cheque to awaiting deposit, and marks the deposit as reversed. A deposit can be reversed only once. A reversal MUST be refused, with a message saying why, when the deposit's bank line has been cleared in a finalised bank reconciliation. When the line is cleared only in a draft reconciliation, the reversal is allowed and the line is removed from that draft.
 - **FR-017**: A withdrawal recorded by mistake MUST be correctable by recording its reverse: a deposit of that cash back into the same bank account. No separate withdrawal-reversal action is required.
-- **FR-018**: Deposits, withdrawals and reversals MUST respect the existing closed-financial-period rule and be refused when dated inside a closed period. Because a reversal takes the original deposit's date, a deposit dated in a closed period cannot be reversed.
+- **FR-018**: Deposits, withdrawals and reversals MUST respect the existing closed-financial-period rule and be refused when dated inside a closed period. Because a reversal takes the original deposit's date, a deposit dated in a closed period cannot be reversed. A posted deposit or withdrawal is never edited: a deposit that can no longer be reversed (closed period or finalised reconciliation), and any other correction to a past deposit or withdrawal, is made with a journal entry, and both reversal refusals say so (issue #411).
 
 **Integrity and compatibility**
 

@@ -83,5 +83,16 @@
                 </Content>
             </Tab>
         }
+        @* About is always the last tab, after any plugin-contributed tabs (issue #395). *@
+        <Tab Title="@L["Settings_Tab_About"]" OnClick="OnAboutClicked">
+            <Content>
+                <div class="pt-3">
+                    @if (AboutShown)
+                    {
+                        <AboutTab />
+                    }
+                </div>
+            </Content>
+        </Tab>
     </Tabs>
 </div>

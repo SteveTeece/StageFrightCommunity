@@ -167,7 +167,7 @@ public class BankingJournalTypesReportTests
 
     // --- Ledger ---
 
-    private static int Year => DateTime.UtcNow.Year;
+    private static int Year => DateTime.Today.Year;
 
     /// <summary>
     /// One balanced set per journal entry, in date order:

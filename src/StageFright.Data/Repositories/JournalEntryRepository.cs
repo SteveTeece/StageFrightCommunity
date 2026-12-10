@@ -31,9 +31,20 @@ public class JournalEntryRepository : IJournalEntryRepository
 
     public async Task<JournalEntry?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        return await _db.JournalEntries
-            .Include(j => j.Transactions)
-            .FirstOrDefaultAsync(j => j.Id == id, ct);
+        try
+        {
+            // Query filters are ignored so a line on an archived account still loads with its account.
+            return await _db.JournalEntries
+                .IgnoreQueryFilters()
+                .AsNoTracking()
+                .Include(j => j.Transactions)
+                    .ThenInclude(t => t.Account)
+                .FirstOrDefaultAsync(j => j.Id == id, ct);
+        }
+        catch (Exception ex) when (ex is not DataAccessException and not OperationCanceledException)
+        {
+            throw new DataAccessException(ex.Message, nameof(JournalEntry), nameof(GetByIdAsync), id, ex);
+        }
     }
 
     public async Task<bool> AnyOfTypeAsync(JournalEntryType type, CancellationToken ct = default)

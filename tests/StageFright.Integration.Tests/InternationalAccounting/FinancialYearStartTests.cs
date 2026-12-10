@@ -104,7 +104,7 @@ public sealed class FinancialYearStartTests : IAsyncLifetime
     public async Task Should_BoundIncomeStatementAndTrialBalance_OnTheConfiguredAnchorDay()
     {
         await SeedSettingsAsync(FyMonth, FyDay);
-        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
         var firstOfMonth = new DateTime(fyStart.Year, FyMonth, 1);
 
         var income = await new IncomeStatementReportProvider(Gl(), AccountRepo(), SettingsRepo(), RealLocalizer.Instance)
@@ -121,7 +121,7 @@ public sealed class FinancialYearStartTests : IAsyncLifetime
     public async Task Should_BoundBalanceSheetAsAt_TheConfiguredYearEndDay()
     {
         await SeedSettingsAsync(FyMonth, FyDay);
-        var (_, fyEnd) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (_, fyEnd) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
 
         var balance = await new BalanceSheetReportProvider(Gl(), AccountRepo(), SettingsRepo(), RealLocalizer.Instance)
             .GenerateAsync(new ReportFilterValues(), TestContext.Current.CancellationToken);
@@ -135,7 +135,7 @@ public sealed class FinancialYearStartTests : IAsyncLifetime
         await SeedSettingsAsync(FyMonth, FyDay, taxApplicable: true);
 
         // Replicate the provider's current-quarter maths so the assertion pins the (month, day) anchor.
-        var (fyFrom, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (fyFrom, _) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
         var monthsElapsed = ((DateTime.UtcNow.Year - fyFrom.Year) * 12) + DateTime.UtcNow.Month - fyFrom.Month;
         var expectedQuarterFrom = fyFrom.AddMonths((monthsElapsed / 3) * 3);
 
@@ -152,7 +152,7 @@ public sealed class FinancialYearStartTests : IAsyncLifetime
     public async Task Should_LeaveAnAustralianDatasetsRangesUnchanged_When_StartIsJulyFirst()
     {
         await SeedSettingsAsync(7, 1);
-        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, 7, 1);
+        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.Today, 7, 1);
 
         var income = await new IncomeStatementReportProvider(Gl(), AccountRepo(), SettingsRepo(), RealLocalizer.Instance)
             .GenerateAsync(new ReportFilterValues(), TestContext.Current.CancellationToken);

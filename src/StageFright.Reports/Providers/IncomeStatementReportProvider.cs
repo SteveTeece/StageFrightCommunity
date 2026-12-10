@@ -42,7 +42,7 @@ public class IncomeStatementReportProvider : IReportProvider
     {
         get
         {
-            var (from, to) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+            var (from, to) = FinancialYearCalculator.GetRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
             return
             [
                 new ReportFilterDefinition
@@ -180,11 +180,11 @@ public class IncomeStatementReportProvider : IReportProvider
         var period = filters.Get("period");
 
         if (string.Equals(period, "Last FY", StringComparison.OrdinalIgnoreCase))
-            return FinancialYearCalculator.GetPreviousRange(DateTime.UtcNow, startMonth, startDay, inceptionDate);
+            return FinancialYearCalculator.GetPreviousRange(DateTime.Today, startMonth, startDay, inceptionDate);
 
         if (string.Equals(period, "Custom", StringComparison.OrdinalIgnoreCase))
         {
-            var (fyFrom, fyTo) = FinancialYearCalculator.GetRange(DateTime.UtcNow, startMonth, startDay);
+            var (fyFrom, fyTo) = FinancialYearCalculator.GetRange(DateTime.Today, startMonth, startDay);
             var from = DateTime.TryParse(filters.Get("dateFrom"), out var df)
                 ? DateTime.SpecifyKind(df.Date, DateTimeKind.Utc)
                 : fyFrom;
@@ -195,7 +195,7 @@ public class IncomeStatementReportProvider : IReportProvider
         }
 
         // "This FY" (default / unrecognised value)
-        return FinancialYearCalculator.GetRange(DateTime.UtcNow, startMonth, startDay, inceptionDate);
+        return FinancialYearCalculator.GetRange(DateTime.Today, startMonth, startDay, inceptionDate);
     }
 
     private static string FormatCurrency(decimal amount) => MoneyFormatter.Format(amount);

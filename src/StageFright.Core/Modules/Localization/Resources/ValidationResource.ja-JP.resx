@@ -107,7 +107,8 @@
   <data name="Validation_Deposit_BankAccountInvalid" xml:space="preserve"><value>小口現金以外の銀行勘定を選択してください。</value><comment>Deposit bank account is not a valid bank account.</comment></data>
   <data name="Validation_Deposit_NotFound" xml:space="preserve"><value>その預入が見つかりませんでした。</value><comment>Deposit to reverse does not exist.</comment></data>
   <data name="Validation_Deposit_AlreadyReversed" xml:space="preserve"><value>この預入はすでに取り消されています。</value><comment>Deposit already reversed.</comment></data>
-  <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve"><value>この預入は確定済みの銀行照合に含まれているため、取り消せません。</value><comment>Reversal refused: bank line in a finalised reconciliation.</comment></data>
+  <data name="Validation_Deposit_ReversalBlockedByFinalisedReconciliation" xml:space="preserve"><value>この預入は確定済みの銀行照合に含まれているため、取り消せません。訂正するには、仕訳を入力してください。</value><comment>Reversal refused: bank line in a finalised reconciliation.</comment></data>
+  <data name="Validation_Deposit_ReversalPostingsMissing" xml:space="preserve"><value>この預入の元の仕訳が見つからないため、取り消せません。</value><comment>Reversal refused: the deposit journal entry has no postings to reverse.</comment></data>
   <data name="Validation_Withdrawal_AmountPositive" xml:space="preserve"><value>引出額は0より大きくする必要があります。</value><comment>Withdrawal amount not above zero.</comment></data>
   <data name="Validation_Withdrawal_BankAccountInvalid" xml:space="preserve"><value>小口現金以外の銀行勘定を選択してください。</value><comment>Withdrawal bank account is not a valid bank account.</comment></data>
   <data name="Validation_Withdrawal_PurposeTooLong" xml:space="preserve"><value>目的は200文字以内で入力してください。</value><comment>Withdrawal purpose over 200 characters.</comment></data>
@@ -119,4 +120,7 @@
   <data name="Validation_Attendance_AmountReceivedNegative" xml:space="preserve"><value>受領額をマイナスにすることはできません。</value><comment>Shown when the cash received for a rehearsal's attendance fees is negative.</comment></data>
   <data name="Validation_Attendance_DifferenceAccountRequired" xml:space="preserve"><value>支払うべき料金と受け取った現金の差額を計上する勘定科目を選択してください。</value><comment>Shown when the cash received differs from the attendance fees due and no account was chosen for the difference.</comment></data>
   <data name="Validation_Attendance_DifferenceAccountInvalid" xml:space="preserve"><value>差額は収益または費用の勘定科目に計上する必要があります。</value><comment>Shown when the account chosen for an attendance cash difference is not an income or expense account.</comment></data>
+  <data name="Validation_Deposit_DateInFuture" xml:space="preserve"><value>預入日を将来の日付にすることはできません。</value><comment>Deposit dated after today (issue #411).</comment></data>
+  <data name="Validation_Withdrawal_DateInFuture" xml:space="preserve"><value>引出日を将来の日付にすることはできません。</value><comment>Withdrawal dated after today (issue #411).</comment></data>
+  <data name="Validation_Deposit_ReversalBlockedByClosedPeriod" xml:space="preserve"><value>この預入は締め切られた会計期間の日付であるため、取り消せません。訂正するには、仕訳を入力してください。</value><comment>Reversal refused: the deposit is dated in a closed period; corrections are journal entries (issue #411).</comment></data>
 </root>

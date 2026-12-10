@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Maui.LifecycleEvents;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -55,6 +56,7 @@ public static class MauiProgram
         builder
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit()
+            .ConfigureLifecycleEvents(ConfigureWindowLifecycle)
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -131,6 +133,21 @@ public static class MauiProgram
             .WriteTo.Console()
             .WriteTo.File(logPath, rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7)
             .CreateLogger();
+    }
+
+    // The app starts maximised. On Windows the window is created at its centred
+    // 1024x768 restore size (App.CreateWindow) and maximised here, once MAUI has applied
+    // that size. Mac Catalyst has no maximise call, so App.CreateWindow sizes the window
+    // to the display instead; iOS and Android are always full screen.
+    private static void ConfigureWindowLifecycle(ILifecycleBuilder events)
+    {
+#if WINDOWS
+        events.AddWindows(windows => windows.OnWindowCreated(window =>
+        {
+            if (window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+                presenter.Maximize();
+        }));
+#endif
     }
 
     private static void ConfigureOpenTelemetry(IServiceCollection services)
@@ -289,6 +306,9 @@ public static class MauiProgram
         // Backup service (Phase 13)
         services.AddScoped<IBackupRepository, BackupRepository>();
         services.AddScoped<IBackupService, BackupService>();
+        // Settings → About → Erase all data: deletes and recreates the database.
+        services.AddScoped<IDatabaseResetRepository, DatabaseResetRepository>();
+        services.AddScoped<IDatabaseResetService, DatabaseResetService>();
         // Backup destination + recovery-copy seams (spec 030) — platform-backed, registered as
         // singletons like ILanguagePreferenceStore / IDeviceThemePreferenceProvider.
         services.AddSingleton<IRecoveryCopyStore, MauiRecoveryCopyStore>();

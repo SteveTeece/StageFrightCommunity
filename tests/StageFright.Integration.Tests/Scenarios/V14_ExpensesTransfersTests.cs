@@ -23,7 +23,7 @@ public sealed class V14_ExpensesTransfersTests : IAsyncLifetime
     private static readonly Guid SavingsAccountId = Guid.NewGuid();
     private static readonly Guid VenueHireAccountId = Guid.NewGuid();
 
-    private static readonly DateTime Today = DateTime.UtcNow.Date;
+    private static readonly DateTime Today = DateTime.Today;
 
     public async ValueTask InitializeAsync()
     {

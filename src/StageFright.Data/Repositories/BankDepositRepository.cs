@@ -32,22 +32,39 @@ public class BankDepositRepository : IBankDepositRepository
     {
         try
         {
-            // Query filters are ignored so a soft-deleted bank account, member or archived organisation
-            // still names the deposit's account and payers.
-            return await _db.BankDeposits
-                .IgnoreQueryFilters()
-                .AsNoTracking()
-                .Include(d => d.BankAccount)
-                .Include(d => d.JournalEntry!).ThenInclude(j => j.Transactions)
-                .Include(d => d.Lines).ThenInclude(l => l.ReceivedItem!).ThenInclude(i => i.Payment!).ThenInclude(p => p.Member)
-                .Include(d => d.Lines).ThenInclude(l => l.ReceivedItem!).ThenInclude(i => i.JournalEntry!).ThenInclude(j => j.ExternalOrganisation)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(d => d.Id == id, ct);
+            return await WithDetail().FirstOrDefaultAsync(d => d.Id == id, ct);
         }
         catch (Exception ex) when (ex is not DataAccessException and not OperationCanceledException)
         {
             throw new DataAccessException(ex.Message, nameof(BankDeposit), nameof(GetByIdAsync), id, ex);
         }
+    }
+
+    public async Task<BankDeposit?> GetByJournalEntryIdAsync(Guid journalEntryId, CancellationToken ct = default)
+    {
+        try
+        {
+            return await WithDetail().FirstOrDefaultAsync(d => d.JournalEntryId == journalEntryId, ct);
+        }
+        catch (Exception ex) when (ex is not DataAccessException and not OperationCanceledException)
+        {
+            throw new DataAccessException(ex.Message, nameof(BankDeposit), nameof(GetByJournalEntryIdAsync), journalEntryId, ex);
+        }
+    }
+
+    /// <summary>A deposit with its bank account, GL lines, and its lines' received items and payers.</summary>
+    private IQueryable<BankDeposit> WithDetail()
+    {
+        // Query filters are ignored so a soft-deleted bank account, member or archived organisation
+        // still names the deposit's account and payers.
+        return _db.BankDeposits
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Include(d => d.BankAccount)
+            .Include(d => d.JournalEntry!).ThenInclude(j => j.Transactions)
+            .Include(d => d.Lines).ThenInclude(l => l.ReceivedItem!).ThenInclude(i => i.Payment!).ThenInclude(p => p.Member)
+            .Include(d => d.Lines).ThenInclude(l => l.ReceivedItem!).ThenInclude(i => i.JournalEntry!).ThenInclude(j => j.ExternalOrganisation)
+            .AsSplitQuery();
     }
 
     public async Task<IReadOnlyList<BankDeposit>> GetAllAsync(CancellationToken ct = default)

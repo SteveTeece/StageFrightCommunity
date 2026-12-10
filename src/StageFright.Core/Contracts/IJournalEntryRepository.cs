@@ -12,7 +12,10 @@ public interface IJournalEntryRepository
     /// <summary>Inserts a journal entry header.</summary>
     Task<JournalEntry> AddAsync(JournalEntry entry, CancellationToken ct = default);
 
-    /// <summary>Returns the journal entry with its GL lines, or null when not found.</summary>
+    /// <summary>
+    /// Returns the journal entry with its GL lines and each line's Account loaded (archived accounts
+    /// included), or null when not found.
+    /// </summary>
     Task<JournalEntry?> GetByIdAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>

@@ -154,7 +154,7 @@ public class IncomeStatementReportProviderTests
     [Fact]
     public async Task GenerateAsync_ThisFy_UsesFinancialYearRange()
     {
-        var (from, to) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+        var (from, to) = FinancialYearCalculator.GetRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
 
         await _sut.GenerateAsync(PeriodFilters("This FY"), TestContext.Current.CancellationToken);
 
@@ -201,7 +201,7 @@ public class IncomeStatementReportProviderTests
         var incId = Guid.NewGuid();
         SetupAccounts(MakeAccount(incId, "Dues", AccountType.Income, "4000"));
 
-        var (from, to) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+        var (from, to) = FinancialYearCalculator.GetRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
         _gl.GetAccountMovementsAsync(from, to, Arg.Any<CancellationToken>())
             .Returns(Movements((incId, 0m, 300m)));
         _gl.GetAccountMovementsAsync(from.AddYears(-1), to.AddYears(-1), Arg.Any<CancellationToken>())

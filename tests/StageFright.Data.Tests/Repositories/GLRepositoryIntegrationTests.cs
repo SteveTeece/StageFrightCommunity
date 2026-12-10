@@ -405,6 +405,40 @@ public sealed class GLRepositoryIntegrationTests : IAsyncLifetime
 
     // --- Helpers ---
 
+    // --- End-of-day boundary (issue #410) ---
+
+    [Fact]
+    public async Task Should_IncludeWholeDayAndExcludeNextDay_When_BalanceReadAtEndOfLocalDay_Integration()
+    {
+        // GL dates are local calendar dates at midnight; "as at" a day is read at the end of that day.
+        var first = new DateTime(2026, 3, 1);
+        var second = first.AddDays(1);
+        await AddCashPairOnDateAsync(first, 10m);
+        await AddCashPairOnDateAsync(second, 20m);
+
+        var endOfFirst = first.AddDays(1).AddTicks(-1);
+        var endOfSecond = second.AddDays(1).AddTicks(-1);
+
+        Assert.Equal(0m, await _sut.GetAccountBalanceAsync(CashAccountId, first.AddTicks(-1), TestContext.Current.CancellationToken));
+        Assert.Equal(10m, await _sut.GetAccountBalanceAsync(CashAccountId, endOfFirst, TestContext.Current.CancellationToken));
+        Assert.Equal(30m, await _sut.GetAccountBalanceAsync(CashAccountId, endOfSecond, TestContext.Current.CancellationToken));
+    }
+
+    private async Task AddCashPairOnDateAsync(DateTime date, decimal amount)
+    {
+        await _sut.AddPairAsync(
+            new Transaction
+            {
+                Id = Guid.NewGuid(), Date = date, AccountId = CashAccountId,
+                DebitAmount = amount, CreditAmount = 0m, GLAccount = "1100", CreatedAt = DateTime.UtcNow
+            },
+            new Transaction
+            {
+                Id = Guid.NewGuid(), Date = date, AccountId = IncomeAccountId,
+                DebitAmount = 0m, CreditAmount = amount, GLAccount = "1000", CreatedAt = DateTime.UtcNow
+            });
+    }
+
     private async Task<Guid> SeedFeeAsync(Guid memberId, FeeType feeType, decimal amount)
     {
         var date = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);

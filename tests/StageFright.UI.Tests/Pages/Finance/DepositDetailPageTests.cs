@@ -16,7 +16,7 @@ namespace StageFright.UI.Tests.Pages.Finance;
 /// </summary>
 public class DepositDetailPageTests : LocalizedTestContext
 {
-    private const string FinalisedReason = "This deposit is part of a finalised bank reconciliation and cannot be reversed.";
+    private const string FinalisedReason = "This deposit is part of a finalised bank reconciliation and cannot be reversed. To correct it, post a journal entry.";
     private readonly IBankingService _banking = Substitute.For<IBankingService>();
     private static readonly Guid DepositId = Guid.NewGuid();
 

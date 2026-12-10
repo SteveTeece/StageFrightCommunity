@@ -14,8 +14,8 @@ The app-host capability is the MAUI composition root that boots the process, wir
 
 #### Scenario: application launches on any supported platform
 - **WHEN** the OS activates the app
-- **THEN** a single native window is created at a fixed 1024×768 startup size, centred on the device's main display (via `DeviceDisplay.MainDisplayInfo`, density-corrected, clamped so it never starts off-screen) — issue #383
-- **AND** when the window is larger than its content, `ShellLayout` centres the page horizontally and vertically in the main pane (`.shell-content-inner`, capped at `--sf-content-max-w`), while a page taller than the pane still scrolls from its top
+- **THEN** a single native window is created and starts maximised, not true full screen: it keeps its title bar and the taskbar/Dock stays visible. On Windows it is created at a 1024×768 size centred on the main display (via `DeviceDisplay.MainDisplayInfo`, density-corrected, clamped so it never starts off-screen — issue #383) and then maximised by `MauiProgram.ConfigureWindowLifecycle` (`OnWindowCreated` → `OverlappedPresenter.Maximize()`), so un-maximising restores that centred window. Mac Catalyst has no maximise call, so `App.CreateWindow` sizes the window to the whole main display and macOS keeps it clear of the menu bar and Dock. iOS and Android windows are always full screen
+- **AND** when the window is wider than its content, `ShellLayout` centres the page horizontally in the main pane (`.shell-content-inner`, capped at `--sf-content-max-w`) but keeps it top-aligned (issue #385), and a page taller than the pane scrolls from its top
 - **AND** that window's content is one `BlazorWebView` whose root component is the `StageFright.UI` app shell, started at `/dashboard`
 
 ### DI composition happens once, in a fixed dependency order, before any UI renders

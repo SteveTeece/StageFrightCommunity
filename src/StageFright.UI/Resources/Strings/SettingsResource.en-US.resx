@@ -231,4 +231,23 @@
   <data name="Settings_Restore_FailedNoChanges" xml:space="preserve"><value>Restore failed; no changes were made. {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Restore_Error" xml:space="preserve"><value>Restore failed: {Detail}</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Validation_EventTypeNameTooLong" xml:space="preserve"><value>Event type name must be 100 characters or fewer.</value><comment>Event types tab validation: name over 100 characters.</comment></data>
+  <data name="Settings_Tab_About" xml:space="preserve"><value>About</value><comment>Settings tab title — the About tab, always the last tab (issue #395).</comment></data>
+  <data name="Settings_About_Heading" xml:space="preserve"><value>About StageFright Community</value><comment>About tab heading. "StageFright Community" is the product name, kept as-is.</comment></data>
+  <data name="Settings_About_Description" xml:space="preserve"><value>Membership, attendance, and finance management for community performing arts groups.</value><comment>About tab — one-line description of the application.</comment></data>
+  <data name="Settings_About_VersionLabel" xml:space="preserve"><value>Version</value><comment>About tab — label for the running build's version.</comment></data>
+  <data name="Settings_About_BackupFormatLabel" xml:space="preserve"><value>Backup file format</value><comment>About tab — label for the backup (.sfbak) file format version this build writes.</comment></data>
+  <data name="Settings_About_RuntimeLabel" xml:space="preserve"><value>.NET runtime</value><comment>About tab — label for the .NET runtime version. ".NET" is a product name.</comment></data>
+  <data name="Settings_About_OperatingSystemLabel" xml:space="preserve"><value>Operating system</value><comment>About tab — label for the operating system description.</comment></data>
+  <data name="Settings_About_SourceCodeLabel" xml:space="preserve"><value>Source code</value><comment>About tab — label for the link to the project's source code.</comment></data>
+  <data name="Settings_About_Licence" xml:space="preserve"><value>Released under the Apache License, Version 2.0.</value><comment>About tab — licence statement. "Apache License" is the licence's name.</comment></data>
+  <data name="Settings_About_EraseHeading" xml:space="preserve"><value>Erase all data</value><comment>About tab — heading of the section that erases all data.</comment></data>
+  <data name="Settings_About_EraseDescription" xml:space="preserve"><value>Permanently deletes the whole database and starts the first-run setup again.</value><comment>About tab — explains the Erase all data button.</comment></data>
+  <data name="Settings_About_EraseButton" xml:space="preserve"><value>Erase all data…</value><comment>About tab — button that opens the erase-all-data confirmation dialog.</comment></data>
+  <data name="Settings_About_EraseDialogTitle" xml:space="preserve"><value>Erase all data?</value><comment>Erase-all-data confirmation dialog — title.</comment></data>
+  <data name="Settings_About_EraseDialogWarning" xml:space="preserve"><value>This will permanently delete ALL of your data: every member, rehearsal, event, AGM, financial record, setting, and audit-trail entry. This cannot be undone.</value><comment>Erase-all-data dialog — the main warning, shown in bold red.</comment></data>
+  <data name="Settings_About_EraseDialogBackupAdvice" xml:space="preserve"><value>If you might ever need this data again, cancel now and create a backup first in Settings → Backup &amp; Restore.</value><comment>Erase-all-data dialog — advice to back up first. "Settings → Backup &amp; Restore" names the Settings tab.</comment></data>
+  <data name="Settings_About_EraseDialogRestart" xml:space="preserve"><value>Once the data is erased, the app restarts and the first-run setup begins again.</value><comment>Erase-all-data dialog — what happens after erasing.</comment></data>
+  <data name="Settings_About_EraseConfirmButton" xml:space="preserve"><value>Yes, erase all data</value><comment>Erase-all-data dialog — the button that erases everything.</comment></data>
+  <data name="Settings_About_ErasingText" xml:space="preserve"><value>Erasing…</value><comment>Erase-all-data dialog — confirm button text while erasing.</comment></data>
+  <data name="Settings_About_EraseError" xml:space="preserve"><value>The data could not be erased: {Detail}</value><comment>Erase-all-data dialog — shown when erasing fails. {Detail} = error detail.</comment></data>
 </root>

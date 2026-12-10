@@ -49,7 +49,7 @@
   <data name="Setup_Tax_AnnualFeeTreatmentLabel" xml:space="preserve"><value>年会費の税務上の取り扱い</value><comment>Sales Tax tab — annual fee tax-code label.</comment></data>
   <data name="Setup_Tax_AttendanceFeeTreatmentLabel" xml:space="preserve"><value>出席料の税務上の取り扱い</value><comment>Sales Tax tab — attendance fee tax-code label.</comment></data>
   <data name="Setup_Tax_TaxExemptDefaultOption" xml:space="preserve"><value>非課税（既定）</value><comment>Tax-treatment select — the unset/default option.</comment></data>
-  <data name="Setup_SampleData_CheckboxLabel" xml:space="preserve"><value>サンプルデータを読み込む（会員、リハーサル、イベント、財務）</value><comment>Debug-only checkbox label — load sample data.</comment></data>
+  <data name="Setup_SampleData_CheckboxLabel" xml:space="preserve"><value>サンプルデータを読み込む（会員、外部団体、リハーサル、イベント、財務）</value><comment>Debug-only checkbox label — load sample data.</comment></data>
   <data name="Setup_Coa_Intro" xml:space="preserve"><value>勘定科目一覧に追加する新しい勘定をキューに登録します。これは任意です。勘定は後から「会計 ▸ 勘定科目一覧」でいつでも追加できます。ここに表示されるすべての勘定（あらかじめ用意されているシステム勘定を含む）は、セットアップ完了時に作成されます。</value><comment>Chart of Accounts tab intro paragraph.</comment></data>
   <data name="Setup_Coa_AddHeading" xml:space="preserve"><value>勘定科目を追加</value><comment>Chart of Accounts tab — add-account section heading.</comment></data>
   <data name="Setup_Coa_QueueAccountButton" xml:space="preserve"><value>勘定をキューに追加</value><comment>Submit button text for the add-account form in the setup wizard.</comment></data>

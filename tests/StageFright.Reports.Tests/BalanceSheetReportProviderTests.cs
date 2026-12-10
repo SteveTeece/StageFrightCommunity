@@ -47,7 +47,7 @@ public class BalanceSheetReportProviderTests
     [Fact]
     public void Filters_HasAsAtDate_DefaultingToFyEnd()
     {
-        var (_, fyEnd) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+        var (_, fyEnd) = FinancialYearCalculator.GetRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
         var filter = _sut.Filters.FirstOrDefault(f => f.Key == "asAt");
 
         Assert.NotNull(filter);

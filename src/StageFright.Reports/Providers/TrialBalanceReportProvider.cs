@@ -42,7 +42,7 @@ public class TrialBalanceReportProvider : IReportProvider
     {
         get
         {
-            var (from, to) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+            var (from, to) = FinancialYearCalculator.GetRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
             return
             [
                 new ReportFilterDefinition { Key = "dateFrom", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_From"), DefaultValue = $"{from:yyyy-MM-dd}" },
@@ -127,7 +127,7 @@ public class TrialBalanceReportProvider : IReportProvider
         var settings = await _settings.GetAsync(ct);
         var startMonth = settings?.FinancialYearStartMonth ?? FinancialYearCalculator.DefaultStartMonth;
         var startDay = settings?.FinancialYearStartDay ?? FinancialYearCalculator.DefaultStartDay;
-        var (fyFrom, fyTo, isPartYear) = FinancialYearCalculator.GetRange(DateTime.UtcNow, startMonth, startDay, settings?.InceptionDate);
+        var (fyFrom, fyTo, isPartYear) = FinancialYearCalculator.GetRange(DateTime.Today, startMonth, startDay, settings?.InceptionDate);
 
         var hasFrom = DateTime.TryParse(filters.Get("dateFrom"), out var df);
         var hasTo = DateTime.TryParse(filters.Get("dateTo"), out var dt);

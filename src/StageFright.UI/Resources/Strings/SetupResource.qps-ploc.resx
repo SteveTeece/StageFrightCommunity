@@ -49,7 +49,7 @@
   <data name="Setup_Tax_AnnualFeeTreatmentLabel" xml:space="preserve"><value>⟦Áññúál Féé Táx Tréátméñt—⟧</value><comment>Sales Tax tab — annual fee tax-code label.</comment></data>
   <data name="Setup_Tax_AttendanceFeeTreatmentLabel" xml:space="preserve"><value>⟦Áttéñdáñçé Féé Táx Tréátméñt—⟧</value><comment>Sales Tax tab — attendance fee tax-code label.</comment></data>
   <data name="Setup_Tax_TaxExemptDefaultOption" xml:space="preserve"><value>⟦Táx-éxémpt (défáúlt)—⟧</value><comment>Tax-treatment select — the unset/default option.</comment></data>
-  <data name="Setup_SampleData_CheckboxLabel" xml:space="preserve"><value>⟦Lóád sámplé dátá (mémbérs, réhéársáls, évéñts &amp; fíñáñçés)—⟧</value><comment>Debug-only checkbox label — load sample data.</comment></data>
+  <data name="Setup_SampleData_CheckboxLabel" xml:space="preserve"><value>⟦Lóád sámplé dátá (mémbérs, órgáñísátíóñs, réhéársáls, évéñts &amp; fíñáñçés)—⟧</value><comment>Debug-only checkbox label — load sample data.</comment></data>
   <data name="Setup_Coa_Intro" xml:space="preserve"><value>⟦Qúéúé áñý ñéw áççóúñts tó ádd tó ýóúr Çhárt óf Áççóúñts. Thís ís óptíóñál — ýóú çáñ álwáýs ádd áççóúñts látér fróm Fíñáñçé ▸ Çhárt óf Áççóúñts. Évérý áççóúñt lístéd héré — íñçlúdíñg thé sýstém áççóúñts álréádý séédéd fór ýóú — wíll éxíst óñçé sétúp fíñíshés.—⟧</value><comment>Chart of Accounts tab intro paragraph.</comment></data>
   <data name="Setup_Coa_AddHeading" xml:space="preserve"><value>⟦Ádd Áççóúñt—⟧</value><comment>Chart of Accounts tab — add-account section heading.</comment></data>
   <data name="Setup_Coa_QueueAccountButton" xml:space="preserve"><value>⟦Qúéúé Áççóúñt—⟧</value><comment>Submit button text for the add-account form in the setup wizard.</comment></data>

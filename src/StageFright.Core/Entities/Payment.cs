@@ -16,7 +16,7 @@ public class Payment
     /// <summary>FK to the member who made this payment.</summary>
     public Guid MemberId { get; set; }
 
-    /// <summary>UTC date the payment was received. Immutable.</summary>
+    /// <summary>Local calendar date the payment was received (see <see cref="Transaction.Date"/>). Immutable.</summary>
     public DateTime Date { get; set; }
 
     /// <summary>Amount paid. Immutable. Precision: decimal(18,2).</summary>

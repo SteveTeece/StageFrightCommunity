@@ -7,7 +7,9 @@ namespace StageFright.Core.Contracts;
 /// Application service for banking (spec 033): depositing received items and Petty Cash,
 /// withdrawing cash floats, reversing deposits, and the Banking history.
 /// Rule refusals throw <see cref="Exceptions.ValidationException"/> with translated text;
-/// a closed period throws <see cref="Exceptions.ClosedPeriodException"/>.
+/// a deposit or withdrawal dated in a closed period throws <see cref="Exceptions.ClosedPeriodException"/>.
+/// A deposit or withdrawal dated after today is refused (issue #411). A deposit that can no longer be
+/// reversed, and any withdrawal, is corrected with a journal entry.
 /// </summary>
 public interface IBankingService
 {
@@ -28,8 +30,9 @@ public interface IBankingService
 
     /// <summary>
     /// Posts the exact opposite of the deposit as a <c>BankDepositReversal</c> on the deposit's date, sets the
-    /// reversal link once, and returns its items to awaiting. Refused when already reversed, when its bank line
-    /// is in a finalised reconciliation, or in a closed period. A draft reconciliation line is removed.
+    /// reversal link once, and returns its items to awaiting. Refused (<see cref="Exceptions.ValidationException"/>)
+    /// when already reversed, when its bank line is in a finalised reconciliation, or when it is dated in a closed
+    /// period; the last two point the user to a journal entry instead. A draft reconciliation line is removed.
     /// </summary>
     Task ReverseDepositAsync(Guid bankDepositId, CancellationToken ct = default);
 

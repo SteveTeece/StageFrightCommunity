@@ -161,7 +161,7 @@
   <data name="Setup_Tax_AnnualFeeTreatmentLabel" xml:space="preserve"><value>Annual Fee Tax Treatment</value><comment>Sales Tax tab — annual fee tax-code label.</comment></data>
   <data name="Setup_Tax_AttendanceFeeTreatmentLabel" xml:space="preserve"><value>Attendance Fee Tax Treatment</value><comment>Sales Tax tab — attendance fee tax-code label.</comment></data>
   <data name="Setup_Tax_TaxExemptDefaultOption" xml:space="preserve"><value>Tax-exempt (default)</value><comment>Tax-treatment select — the unset/default option.</comment></data>
-  <data name="Setup_SampleData_CheckboxLabel" xml:space="preserve"><value>Load sample data (members, rehearsals, events &amp; finances)</value><comment>Debug-only checkbox label — load sample data.</comment></data>
+  <data name="Setup_SampleData_CheckboxLabel" xml:space="preserve"><value>Load sample data (members, organizations, rehearsals, events &amp; finances)</value><comment>Debug-only checkbox label — load sample data.</comment></data>
   <data name="Setup_Coa_Intro" xml:space="preserve"><value>Queue any new accounts to add to your Chart of Accounts. This is optional — you can always add accounts later from Finance ▸ Chart of Accounts. Every account listed here — including the system accounts already seeded for you — will exist once setup finishes.</value><comment>Chart of Accounts tab intro paragraph.</comment></data>
   <data name="Setup_Coa_AddHeading" xml:space="preserve"><value>Add Account</value><comment>Chart of Accounts tab — add-account section heading.</comment></data>
   <data name="Setup_Coa_QueueAccountButton" xml:space="preserve"><value>Queue Account</value><comment>Submit button text for the add-account form in the setup wizard.</comment></data>
