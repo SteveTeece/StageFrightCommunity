@@ -36,16 +36,33 @@ public class MacCatalystBundleTests
     public void Should_AddBothNativeLibrariesAsDynamicLibraries_When_QuestPdfBundleTargetRead()
     {
         var target = BundleTarget();
-        var nativeItem = PublishItems().Single(i => i.Attribute("Include") is not null);
-        var include = (string)nativeItem.Attribute("Include")!;
+        var nativeItems = PublishItems().Where(i => i.Attribute("Include") is not null).ToList();
         var nativeDir = target.Element("PropertyGroup")!.Element("_QuestPdfNativeDir")!.Value;
 
-        Assert.Contains("libQuestPdfSkia.dylib", include);
-        Assert.Contains("libqpdf.dylib", include);
-        Assert.Equal("DynamicLibrary", nativeItem.Element("PublishFolderType")?.Value);
-        Assert.Equal("%(Filename)%(Extension)", nativeItem.Element("RelativePath")?.Value);
+        Assert.Equal(2, nativeItems.Count);
+        foreach (var library in new[] { "libQuestPdfSkia.dylib", "libqpdf.dylib" })
+        {
+            var item = nativeItems.Single(i => (string)i.Attribute("Include")! == "$(_QuestPdfNativeDir)" + library);
+            Assert.Equal(library, item.Element("RelativePath")?.Value);
+            Assert.Equal("DynamicLibrary", item.Element("PublishFolderType")?.Value);
+        }
         Assert.Contains("$(PkgQuestPDF)/runtimes/", nativeDir);
         Assert.Contains("Replace('maccatalyst', 'osx')", nativeDir);
+    }
+
+    // Inside a target, an item whose metadata refers to its own item type's metadata (e.g.
+    // RelativePath = %(Filename)%(Extension)) batches over every existing ResolvedFileToPublish item, so
+    // each dylib was added hundreds of times and the Mac SDK's parallel install_name_tool runs failed
+    // the Release publish (beta pre-release run 48483313831).
+    [Fact]
+    public void Should_NotReferenceItemMetadata_When_NativeLibraryItemsAdded()
+    {
+        var nativeItems = PublishItems().Where(i => i.Attribute("Include") is not null);
+
+        foreach (var item in nativeItems)
+        {
+            Assert.DoesNotContain("%(", item.ToString());
+        }
     }
 
     [Fact]

@@ -102,7 +102,13 @@
             Catalyst" error is only raised when the native library fails to load.
 
          The hook runs just before the Mac SDK's _ComputePublishLocation sorts ResolvedFileToPublish into the
-         bundle. The universal outer build (RuntimeIdentifiers set) computes no publish list of its own. -->
+         bundle. The universal outer build (RuntimeIdentifiers set) computes no publish list of its own.
+
+         Each dylib is its own item with a literal RelativePath. Never write RelativePath as
+         %(Filename)%(Extension) here: inside a target, an item that refers to its own type's metadata batches
+         over every ResolvedFileToPublish item that already exists, so each dylib was added once per publish
+         file (hundreds of copies). The Mac SDK then ran install_name_tool on every copy at once, the runs
+         clobbered each other's .tmp file, and the Release publish failed. -->
     <Target Name="_BundleQuestPdfForMacCatalyst"
             BeforeTargets="_ComputePublishLocation"
             DependsOnTargets="ComputeResolvedFilesToPublishList"
@@ -116,8 +122,13 @@
             <ResolvedFileToPublish Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('LatoFont'))">
                 <PublishFolderType>Assembly</PublishFolderType>
             </ResolvedFileToPublish>
-            <ResolvedFileToPublish Include="$(_QuestPdfNativeDir)libQuestPdfSkia.dylib;$(_QuestPdfNativeDir)libqpdf.dylib">
-                <RelativePath>%(Filename)%(Extension)</RelativePath>
+            <ResolvedFileToPublish Include="$(_QuestPdfNativeDir)libQuestPdfSkia.dylib">
+                <RelativePath>libQuestPdfSkia.dylib</RelativePath>
+                <PublishFolderType>DynamicLibrary</PublishFolderType>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ResolvedFileToPublish>
+            <ResolvedFileToPublish Include="$(_QuestPdfNativeDir)libqpdf.dylib">
+                <RelativePath>libqpdf.dylib</RelativePath>
                 <PublishFolderType>DynamicLibrary</PublishFolderType>
                 <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
             </ResolvedFileToPublish>
