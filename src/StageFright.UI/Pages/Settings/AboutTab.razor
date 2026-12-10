@@ -1,0 +1,67 @@
+<div class="about-tab">
+    <h2 class="h5">@L["Settings_About_Heading"]</h2>
+    <p>@L["Settings_About_Description"]</p>
+
+    <dl class="row mb-2">
+        <dt class="col-sm-3">@L["Settings_About_VersionLabel"]</dt>
+        <dd class="col-sm-9" id="about-version">@Version</dd>
+
+        <dt class="col-sm-3">@L["Settings_About_BackupFormatLabel"]</dt>
+        <dd class="col-sm-9" id="about-backup-format">@BackupFormatVersion</dd>
+
+        <dt class="col-sm-3">@L["Settings_About_RuntimeLabel"]</dt>
+        <dd class="col-sm-9" id="about-runtime">@Runtime</dd>
+
+        <dt class="col-sm-3">@L["Settings_About_OperatingSystemLabel"]</dt>
+        <dd class="col-sm-9" id="about-os">@OsDescription</dd>
+
+        <dt class="col-sm-3">@L["Settings_About_SourceCodeLabel"]</dt>
+        <dd class="col-sm-9"><a id="about-source-link" href="@ProjectUrl" target="_blank" rel="noopener noreferrer">@ProjectUrl</a></dd>
+    </dl>
+
+    <p class="small text-muted mb-0" id="about-licence">@L["Settings_About_Licence"]</p>
+
+    <div class="border border-danger rounded p-2 mt-3" id="erase-all-data-section">
+        <h3 class="h6 text-danger">@L["Settings_About_EraseHeading"]</h3>
+        <p class="small mb-2">@L["Settings_About_EraseDescription"]</p>
+        <button type="button" class="btn btn-outline-danger btn-sm" id="erase-all-data" @onclick="OpenEraseDialog">
+            @L["Settings_About_EraseButton"]
+        </button>
+    </div>
+</div>
+
+@if (_showEraseDialog)
+{
+    <div class="modal-backdrop fade show" style="z-index: 1040;"></div>
+    <div class="modal show d-block" id="erase-all-data-dialog" tabindex="-1" role="alertdialog" aria-modal="true"
+         aria-labelledby="erase-all-data-title" aria-describedby="erase-all-data-warning" style="z-index: 1050;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content border-danger">
+                <div class="modal-header py-2 bg-danger text-white">
+                    <h5 class="modal-title" id="erase-all-data-title">@L["Settings_About_EraseDialogTitle"]</h5>
+                    <button type="button" class="btn-close btn-close-white" aria-label="@Shared["Shared_Action_Close"]"
+                            @onclick="CloseEraseDialog" disabled="@_erasing"></button>
+                </div>
+                <div class="modal-body py-2">
+                    <p class="fw-bold text-danger mb-2" id="erase-all-data-warning">@L["Settings_About_EraseDialogWarning"]</p>
+                    <p class="mb-2">@L["Settings_About_EraseDialogBackupAdvice"]</p>
+                    <p class="mb-0">@L["Settings_About_EraseDialogRestart"]</p>
+                    @if (_eraseError is not null)
+                    {
+                        <div class="alert alert-danger py-1 mt-2 mb-0 small" id="erase-all-data-error" role="alert">@_eraseError</div>
+                    }
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" id="erase-all-data-cancel"
+                            @onclick="CloseEraseDialog" disabled="@_erasing">
+                        @Shared["Shared_Action_Cancel"]
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" id="erase-all-data-confirm"
+                            @onclick="EraseAllDataAsync" disabled="@_erasing">
+                        @(_erasing ? L["Settings_About_ErasingText"] : L["Settings_About_EraseConfirmButton"])
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -65,6 +65,10 @@ public abstract class LocalizedTestContext : RadzenGridTestContext
         public void Set(string cultureCode)
         {
         }
+
+        public void Clear()
+        {
+        }
     }
 
     /// <summary>Stand-in for tests that do not register their own <see cref="ISystemAccountNameService"/> — renames nothing.</summary>

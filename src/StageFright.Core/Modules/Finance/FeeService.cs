@@ -47,7 +47,7 @@ public class FeeService : IFeeService
     public async Task<IReadOnlyList<Member>> GetEligibleMembersAsync(CancellationToken ct = default)
     {
         var activeMembers = await _memberRepo.GetByStatusAsync(MemberStatus.Active, ct);
-        var currentYear = DateTime.UtcNow.Year;
+        var currentYear = DateTime.Today.Year;
 
         var eligible = new List<Member>();
         foreach (var member in activeMembers)
@@ -75,9 +75,9 @@ public class FeeService : IFeeService
                 _localizer.Get<ValidationResource>("Validation_Fee_NoIncomeAccount"),
                 "Account", nameof(ApplyAnnualFeesAsync));
 
-        var currentYear = DateTime.UtcNow.Year;
-        var feeDate = new DateTime(currentYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var dueDate = new DateTime(currentYear, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+        var currentYear = DateTime.Today.Year;
+        var feeDate = new DateTime(currentYear, 1, 1);
+        var dueDate = new DateTime(currentYear, 12, 31);
         int count = 0;
 
         // Per-fee-type tax treatment, stamped on the Fee at accrual (drives forgiveness/tax reporting).

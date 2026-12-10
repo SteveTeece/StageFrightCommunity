@@ -88,7 +88,7 @@ public class FeeServiceTests : TestBase
     public async Task GetEligibleMembers_ExcludesMembers_WithExistingAnnualFeeThisYear()
     {
         // Member1 already has an annual fee this year
-        _feeRepo.AnnualFeeExistsAsync(ActiveMember1Id, DateTime.UtcNow.Year, Arg.Any<CancellationToken>())
+        _feeRepo.AnnualFeeExistsAsync(ActiveMember1Id, DateTime.Today.Year, Arg.Any<CancellationToken>())
             .Returns(true);
 
         var result = await _sut.GetEligibleMembersAsync(Ct);
@@ -144,7 +144,7 @@ public class FeeServiceTests : TestBase
             Arg.Is<Fee>(f =>
                 f!.FeeDate.Month == 1 &&
                 f.FeeDate.Day == 1 &&
-                f.FeeDate.Year == DateTime.UtcNow.Year),
+                f.FeeDate.Year == DateTime.Today.Year),
             Arg.Any<CancellationToken>());
     }
 
@@ -157,7 +157,7 @@ public class FeeServiceTests : TestBase
             Arg.Is<Fee>(f =>
                 f!.DueDate.Month == 12 &&
                 f.DueDate.Day == 31 &&
-                f.DueDate.Year == DateTime.UtcNow.Year),
+                f.DueDate.Year == DateTime.Today.Year),
             Arg.Any<CancellationToken>());
     }
 

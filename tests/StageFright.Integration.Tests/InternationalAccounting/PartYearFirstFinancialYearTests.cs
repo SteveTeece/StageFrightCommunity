@@ -80,7 +80,7 @@ public sealed class PartYearFirstFinancialYearTests : IAsyncLifetime
     [Fact]
     public async Task Should_BoundAndLabelTheFirstPeriodAsPartYear_When_InceptionFallsAfterTheAnchor()
     {
-        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
         var inception = fyStart.AddDays(20);   // within the current financial year, after the anchor
         await SeedSettingsAsync(inception);
 
@@ -102,7 +102,7 @@ public sealed class PartYearFirstFinancialYearTests : IAsyncLifetime
     public async Task Should_LabelTheTaxSummaryQuarterAsPartYear_When_InceptionFallsInsideTheCurrentQuarter()
     {
         // Replicate the provider's current-quarter maths so the inception date lands inside it.
-        var (fyFrom, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (fyFrom, _) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
         var monthsElapsed = ((DateTime.UtcNow.Year - fyFrom.Year) * 12) + DateTime.UtcNow.Month - fyFrom.Month;
         var quarterFrom = fyFrom.AddMonths((monthsElapsed / 3) * 3);
         var inception = quarterFrom.AddDays(15);
@@ -119,7 +119,7 @@ public sealed class PartYearFirstFinancialYearTests : IAsyncLifetime
     [Fact]
     public async Task Should_NotLabelAPartYear_When_InceptionIsOnTheAnchor()
     {
-        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
         await SeedSettingsAsync(fyStart);
 
         var income = await Income().GenerateAsync(new ReportFilterValues(), TestContext.Current.CancellationToken);
@@ -131,7 +131,7 @@ public sealed class PartYearFirstFinancialYearTests : IAsyncLifetime
     [Fact]
     public async Task Should_LeaveEveryReportUnchanged_When_ThereIsNoInceptionDate()
     {
-        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.UtcNow, FyMonth, FyDay);
+        var (fyStart, _) = FinancialYearCalculator.GetRange(DateTime.Today, FyMonth, FyDay);
         await SeedSettingsAsync(inceptionDate: null, taxApplicable: true);
 
         var income = await Income().GenerateAsync(new ReportFilterValues(), TestContext.Current.CancellationToken);

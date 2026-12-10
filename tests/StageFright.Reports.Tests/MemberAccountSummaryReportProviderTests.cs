@@ -24,7 +24,7 @@ public class MemberAccountSummaryReportProviderTests
     private readonly IMemberBalanceService _balances = Substitute.For<IMemberBalanceService>();
     private readonly MemberAccountSummaryReportProvider _sut;
 
-    private static readonly DateTime Today = DateTime.UtcNow.Date;
+    private static readonly DateTime Today = DateTime.Today;
 
     public MemberAccountSummaryReportProviderTests()
     {
@@ -434,8 +434,8 @@ public class MemberAccountSummaryReportProviderTests
     private static ReportFilterValues CurrentYearFilters()
     {
         var f = new ReportFilterValues();
-        f.Set("dateFrom", $"{DateTime.UtcNow.Year}-01-01");
-        f.Set("dateTo", $"{DateTime.UtcNow.Year}-12-31");
+        f.Set("dateFrom", $"{DateTime.Today.Year}-01-01");
+        f.Set("dateTo", $"{DateTime.Today.Year}-12-31");
         return f;
     }
 }

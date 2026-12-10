@@ -92,6 +92,90 @@ public class ThemeProviderTests : BunitContext
         Assert.Equal(expectedAttr, attr);
     }
 
+    // --- OS preference wins at startup (issue #406) ---
+
+    [Theory]
+    [InlineData(PlatformThemePreference.Light, Theme.Dark, "light")]
+    [InlineData(PlatformThemePreference.Dark, Theme.Light, "dark")]
+    public void Should_AdoptDevicePreference_When_SavedThemeDiffers(
+        PlatformThemePreference preference, Theme savedTheme, string expectedAttr)
+    {
+        _settingsService.GetAsync(Arg.Any<CancellationToken>())
+            .Returns(MakeSettings(savedTheme));
+        _deviceThemeProvider.GetPreference().Returns(preference);
+
+        var cut = Render<ThemeProvider>(p =>
+            p.AddChildContent("<span>Content</span>"));
+
+        Assert.Equal(expectedAttr, cut.Find("[data-bs-theme]").GetAttribute("data-bs-theme"));
+    }
+
+    [Theory]
+    [InlineData(Theme.Light, "light")]
+    [InlineData(Theme.Dark, "dark")]
+    public void Should_UseSavedTheme_When_DevicePreferenceUnspecified(Theme savedTheme, string expectedAttr)
+    {
+        _settingsService.GetAsync(Arg.Any<CancellationToken>())
+            .Returns(MakeSettings(savedTheme));
+        _deviceThemeProvider.GetPreference().Returns(PlatformThemePreference.Unspecified);
+
+        var cut = Render<ThemeProvider>(p =>
+            p.AddChildContent("<span>Content</span>"));
+
+        Assert.Equal(expectedAttr, cut.Find("[data-bs-theme]").GetAttribute("data-bs-theme"));
+    }
+
+    [Theory]
+    [InlineData(Theme.Light, "light")]
+    [InlineData(Theme.Dark, "dark")]
+    public void Should_UseSavedTheme_When_DevicePreferenceThrows(Theme savedTheme, string expectedAttr)
+    {
+        _settingsService.GetAsync(Arg.Any<CancellationToken>())
+            .Returns(MakeSettings(savedTheme));
+        _deviceThemeProvider.GetPreference()
+            .Returns(_ => throw new InvalidOperationException("No platform theme"));
+
+        var cut = Render<ThemeProvider>(p =>
+            p.AddChildContent("<span>Content</span>"));
+
+        Assert.Equal(expectedAttr, cut.Find("[data-bs-theme]").GetAttribute("data-bs-theme"));
+    }
+
+    [Fact]
+    public void Should_DefaultToDark_When_DevicePreferenceThrowsAndSettingsThrows()
+    {
+        _settingsService.GetAsync(Arg.Any<CancellationToken>())
+            .Returns<Settings?>(_ => throw new InvalidOperationException("DB unavailable"));
+        _deviceThemeProvider.GetPreference()
+            .Returns(_ => throw new InvalidOperationException("No platform theme"));
+
+        var cut = Render<ThemeProvider>(p =>
+            p.AddChildContent("<span>Content</span>"));
+
+        Assert.Equal(Theme.Dark, cut.Instance.CurrentTheme);
+    }
+
+    [Fact]
+    public async Task Should_SaveToggledTheme_When_StartedFromDevicePreference()
+    {
+        var settings = MakeSettings(Theme.Light);
+        _settingsService.GetAsync(Arg.Any<CancellationToken>())
+            .Returns(settings);
+        _settingsService.SaveAsync(Arg.Any<Settings>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        _deviceThemeProvider.GetPreference().Returns(PlatformThemePreference.Dark);
+
+        var cut = Render<ThemeProvider>(p =>
+            p.AddChildContent("<span>Content</span>"));
+
+        await cut.InvokeAsync(() => cut.Instance.ToggleAsync());
+
+        Assert.Equal(Theme.Light, cut.Instance.CurrentTheme);
+        await _settingsService.Received(1).SaveAsync(
+            Arg.Is<Settings>(s => s!.Theme == Theme.Light),
+            Arg.Any<CancellationToken>());
+    }
+
     // --- Toggle ---
 
     [Fact]

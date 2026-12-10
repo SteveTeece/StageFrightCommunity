@@ -39,7 +39,7 @@ public class ReactivationForgivenessService : IReactivationForgivenessService
         Guid memberId, CancellationToken ct = default)
     {
         var fees = await _feeRepo.GetByMemberAsync(memberId, ct);
-        var currentYear = DateTime.UtcNow.Year;
+        var currentYear = DateTime.Today.Year;
 
         return fees
             .Select(f => new ForgivenessItem
@@ -70,6 +70,7 @@ public class ReactivationForgivenessService : IReactivationForgivenessService
         await _unitOfWork.ExecuteInTransactionAsync(async innerCt =>
         {
             var now = DateTime.UtcNow;
+            var today = DateTime.Today; // GL dates are local calendar dates (issue #410)
 
             foreach (var feeId in selectedFeeIds)
             {
@@ -95,7 +96,7 @@ public class ReactivationForgivenessService : IReactivationForgivenessService
                     new()
                     {
                         Id = Guid.NewGuid(),
-                        Date = now,
+                        Date = today,
                         AccountId = SystemAccounts.BadDebtId,
                         DebitAmount = badDebtAmount,
                         CreditAmount = 0m,
@@ -109,7 +110,7 @@ public class ReactivationForgivenessService : IReactivationForgivenessService
                     new()
                     {
                         Id = Guid.NewGuid(),
-                        Date = now,
+                        Date = today,
                         AccountId = SystemAccounts.MemberReceivableId,
                         DebitAmount = 0m,
                         CreditAmount = fee.Amount,
@@ -127,7 +128,7 @@ public class ReactivationForgivenessService : IReactivationForgivenessService
                     lines.Add(new Transaction
                     {
                         Id = Guid.NewGuid(),
-                        Date = now,
+                        Date = today,
                         AccountId = SystemAccounts.TaxCollectedId,
                         DebitAmount = taxAdjustment,
                         CreditAmount = 0m,

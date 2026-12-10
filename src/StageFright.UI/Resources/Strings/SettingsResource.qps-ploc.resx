@@ -119,4 +119,23 @@
   <data name="Settings_Restore_FailedNoChanges" xml:space="preserve"><value>⟦Réstóré fáíléd; ñó çháñgés wéré mádé. {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Restore_Error" xml:space="preserve"><value>⟦Réstóré fáíléd: {Detail}—⟧</value><comment>{Detail} = error detail.</comment></data>
   <data name="Settings_Validation_EventTypeNameTooLong" xml:space="preserve"><value>⟦Évéñt týpé ñámé múst bé 100 çháráçtérs ór féwér.—⟧</value><comment>Event types tab validation: name over 100 characters.</comment></data>
+  <data name="Settings_Tab_About" xml:space="preserve"><value>⟦Ábóút—⟧</value><comment>Settings tab title — the About tab, always the last tab (issue #395).</comment></data>
+  <data name="Settings_About_Heading" xml:space="preserve"><value>⟦Ábóút StágéFríght Çómmúñítý—⟧</value><comment>About tab heading. "StageFright Community" is the product name, kept as-is.</comment></data>
+  <data name="Settings_About_Description" xml:space="preserve"><value>⟦Mémbérshíp, áttéñdáñçé áñd fíñáñçé máñágéméñt fór çómmúñítý pérfórmíñg árts gróúps.—⟧</value><comment>About tab — one-line description of the application.</comment></data>
+  <data name="Settings_About_VersionLabel" xml:space="preserve"><value>⟦Vérsíóñ—⟧</value><comment>About tab — label for the running build's version.</comment></data>
+  <data name="Settings_About_BackupFormatLabel" xml:space="preserve"><value>⟦Báçkúp fílé fórmát—⟧</value><comment>About tab — label for the backup (.sfbak) file format version this build writes.</comment></data>
+  <data name="Settings_About_RuntimeLabel" xml:space="preserve"><value>⟦.ÑÉT rúñtímé—⟧</value><comment>About tab — label for the .NET runtime version. ".NET" is a product name.</comment></data>
+  <data name="Settings_About_OperatingSystemLabel" xml:space="preserve"><value>⟦Ópérátíñg sýstém—⟧</value><comment>About tab — label for the operating system description.</comment></data>
+  <data name="Settings_About_SourceCodeLabel" xml:space="preserve"><value>⟦Sóúrçé çódé—⟧</value><comment>About tab — label for the link to the project's source code.</comment></data>
+  <data name="Settings_About_Licence" xml:space="preserve"><value>⟦Réléáséd úñdér thé Ápáçhé Líçéñsé, Vérsíóñ 2.0.—⟧</value><comment>About tab — licence statement. "Apache License" is the licence's name.</comment></data>
+  <data name="Settings_About_EraseHeading" xml:space="preserve"><value>⟦Érásé áll dátá—⟧</value><comment>About tab — heading of the section that erases all data.</comment></data>
+  <data name="Settings_About_EraseDescription" xml:space="preserve"><value>⟦Pérmáñéñtlý délétés thé whólé dátábásé áñd stárts thé fírst-rúñ sétúp ágáíñ.—⟧</value><comment>About tab — explains the Erase all data button.</comment></data>
+  <data name="Settings_About_EraseButton" xml:space="preserve"><value>⟦Érásé áll dátá…—⟧</value><comment>About tab — button that opens the erase-all-data confirmation dialog.</comment></data>
+  <data name="Settings_About_EraseDialogTitle" xml:space="preserve"><value>⟦Érásé áll dátá?—⟧</value><comment>Erase-all-data confirmation dialog — title.</comment></data>
+  <data name="Settings_About_EraseDialogWarning" xml:space="preserve"><value>⟦Thís wíll pérmáñéñtlý délété ÁLL óf ýóúr dátá: évérý mémbér, réhéársál, évéñt, ÁGM, fíñáñçíál réçórd, séttíñg áñd áúdít-tráíl éñtrý. Thís çáññót bé úñdóñé.—⟧</value><comment>Erase-all-data dialog — the main warning, shown in bold red.</comment></data>
+  <data name="Settings_About_EraseDialogBackupAdvice" xml:space="preserve"><value>⟦Íf ýóú míght évér ñééd thís dátá ágáíñ, çáñçél ñów áñd çréáté á báçkúp fírst íñ Séttíñgs → Báçkúp &amp; Réstóré.—⟧</value><comment>Erase-all-data dialog — advice to back up first. "Settings → Backup &amp; Restore" names the Settings tab.</comment></data>
+  <data name="Settings_About_EraseDialogRestart" xml:space="preserve"><value>⟦Óñçé thé dátá ís éráséd, thé ápp réstárts áñd thé fírst-rúñ sétúp bégíñs ágáíñ.—⟧</value><comment>Erase-all-data dialog — what happens after erasing.</comment></data>
+  <data name="Settings_About_EraseConfirmButton" xml:space="preserve"><value>⟦Ýés, érásé áll dátá—⟧</value><comment>Erase-all-data dialog — the button that erases everything.</comment></data>
+  <data name="Settings_About_ErasingText" xml:space="preserve"><value>⟦Érásíñg…—⟧</value><comment>Erase-all-data dialog — confirm button text while erasing.</comment></data>
+  <data name="Settings_About_EraseError" xml:space="preserve"><value>⟦Thé dátá çóúld ñót bé éráséd: {Detail}—⟧</value><comment>Erase-all-data dialog — shown when erasing fails. {Detail} = error detail.</comment></data>
 </root>

@@ -38,7 +38,7 @@ public class TaxSummaryReportProvider : IReportProvider
     {
         get
         {
-            var (from, to, _) = GetCurrentQuarterRange(DateTime.UtcNow, FinancialYearCalculator.DefaultStartMonth);
+            var (from, to, _) = GetCurrentQuarterRange(DateTime.Today, FinancialYearCalculator.DefaultStartMonth);
             return
             [
                 new ReportFilterDefinition { Key = "dateFrom", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_From"), DefaultValue = $"{from:yyyy-MM-dd}" },
@@ -70,7 +70,7 @@ public class TaxSummaryReportProvider : IReportProvider
 
         var startMonth = settings.FinancialYearStartMonth;
         var startDay = settings.FinancialYearStartDay;
-        var (qFrom, qTo, isPartYear) = GetCurrentQuarterRange(DateTime.UtcNow, startMonth, startDay, settings.InceptionDate);
+        var (qFrom, qTo, isPartYear) = GetCurrentQuarterRange(DateTime.Today, startMonth, startDay, settings.InceptionDate);
 
         var hasFrom = DateTime.TryParse(filters.Get("dateFrom"), out var df);
         var hasTo = DateTime.TryParse(filters.Get("dateTo"), out var dt);

@@ -38,6 +38,7 @@ StageFright.Core/Modules/Localization/Resources/
     ValidationResource.cs            ValidationResource.resx            ValidationResource.qps-ploc.resx
     EnumsResource.cs                 EnumsResource.resx                 EnumsResource.qps-ploc.resx    (shared enum display labels, FR-024)
     SystemAccountsResource.cs        SystemAccountsResource.resx        SystemAccountsResource.qps-ploc.resx    (built-in system account names, SystemAccount_Name_*, issue #394)
+    JournalDescriptionsResource.cs   JournalDescriptionsResource.resx   JournalDescriptionsResource.qps-ploc.resx    (default GL descriptions stored at posting time, JournalDescription_*, issue #409)
 StageFright.Reports/Resources/
     ReportsResource.cs               ReportsResource.resx               ReportsResource.qps-ploc.resx
 StageFright.UI/Resources/Strings/

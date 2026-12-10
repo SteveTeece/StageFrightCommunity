@@ -23,7 +23,7 @@ public sealed class V12_ReactivationForgivenessTests : IAsyncLifetime
     private static readonly Guid BadDebtAccountId = new("00000000-0000-0000-0000-000000000003");
     private static readonly Guid IncomeAccountId = Guid.NewGuid();
 
-    private static readonly int CurrentYear = DateTime.UtcNow.Year;
+    private static readonly int CurrentYear = DateTime.Today.Year;
 
     public async ValueTask InitializeAsync()
     {

@@ -71,7 +71,7 @@ public partial class RehearsalForm
     private sealed class RehearsalFormModel
     {
         [Required]
-        public DateTime Date { get; set; } = DateTime.UtcNow.Date;
+        public DateTime Date { get; set; } = DateTime.Today;
 
         public string? Notes { get; set; }
     }

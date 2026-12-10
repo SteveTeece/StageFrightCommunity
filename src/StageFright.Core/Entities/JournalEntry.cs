@@ -15,7 +15,7 @@ public class JournalEntry
     /// <summary>The workflow that produced this entry.</summary>
     public JournalEntryType Type { get; set; }
 
-    /// <summary>UTC date the entry is posted at (matches the date on its GL lines).</summary>
+    /// <summary>Local calendar date the entry is posted at (matches the date on its GL lines); see <see cref="Transaction.Date"/>.</summary>
     public DateTime Date { get; set; }
 
     /// <summary>Optional description shared by the entry's GL lines.</summary>

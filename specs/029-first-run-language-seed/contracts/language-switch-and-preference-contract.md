@@ -9,11 +9,13 @@ public interface ILanguagePreferenceStore
 {
     string? Get();
     void Set(string cultureCode);
+    void Clear();
 }
 ```
 
 - `Get()` returns the last-recorded BCP-47 culture code, or `null` if none was ever recorded or the underlying store could not be read.
 - `Set(cultureCode)` persists `cultureCode` as the new value. Idempotent; last write wins. Never throws — a write failure is caught inside the implementation and logged, not surfaced to the caller (matching `ISystemCultureProvider`/`IDeviceThemePreferenceProvider`'s existing never-throw contract).
+- `Clear()` forgets the recorded value, so `Get()` returns `null` and the next first run shows `/language-select` again. Never throws. Added for Settings → About → Erase all data.
 - Implementation: `MauiLanguagePreferenceStore` (`StageFright.App`), backed by `Microsoft.Maui.Storage.Preferences.Default`. Registered as a DI singleton.
 
 **Consumers**:
@@ -23,6 +25,7 @@ public interface ILanguagePreferenceStore
 | `GeneralSettingsTab.HandleSaveAsync` | After a successful save where the language changed | `Set(selectedCode)` |
 | `App.razor.cs` (`OnInitializedAsync`) | Every launch, before any navigation, only when setup is incomplete | `Get()` — routes to `/language-select` when null/blank, else `/setup` |
 | `LanguageProvider.ResolveStartupCultureAsync` | Every launch, ladder step 2 | `Get()` — used only when step 1 (explicit `Settings.LanguageCode`) yielded nothing |
+| `DatabaseResetService.EraseAllDataAsync` | Settings → About → Erase all data, after the database is recreated | `Clear()` — the reload starts the full first-run flow at `/language-select` |
 
 ## `CultureProvider.Switch(CultureInfo culture)` (`StageFright.UI.Layout`)
 

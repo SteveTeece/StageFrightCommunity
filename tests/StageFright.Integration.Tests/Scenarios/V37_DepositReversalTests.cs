@@ -154,17 +154,17 @@ public sealed class V37_DepositReversalTests : IAsyncLifetime
         (await _db.Settings.SingleAsync(TestContext.Current.CancellationToken)).ClosedThroughDate = Day2;
         await _db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        await Assert.ThrowsAsync<ClosedPeriodException>(() =>
+        var ex = await Assert.ThrowsAsync<ValidationException>(() =>
             Banking().ReverseDepositAsync(deposit.Id, TestContext.Current.CancellationToken));
 
+        const string message = "This deposit is dated in a closed financial period and cannot be reversed. To correct it, post a journal entry.";
+        Assert.Equal(message, ex.Message);
         Assert.Equal(160m, await BalanceAsync(BankId));
         Assert.Single(await AwaitingIdsAsync());
         var detail = await Banking().GetDepositAsync(deposit.Id, TestContext.Current.CancellationToken);
         Assert.False(detail!.CanReverse);
         Assert.False(detail.IsReversed);
-        Assert.Equal(
-            "This transaction is dated in a closed financial period and cannot be posted. Change the date to a period that is still open.",
-            detail.CannotReverseReason);
+        Assert.Equal(message, detail.CannotReverseReason);
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class V37_DepositReversalTests : IAsyncLifetime
         var ex = await Assert.ThrowsAsync<ValidationException>(() =>
             Banking().ReverseDepositAsync(deposit.Id, TestContext.Current.CancellationToken));
 
-        const string message = "This deposit is part of a finalised bank reconciliation and cannot be reversed.";
+        const string message = "This deposit is part of a finalised bank reconciliation and cannot be reversed. To correct it, post a journal entry.";
         Assert.Equal(message, ex.Message);
         Assert.Equal(160m, await BalanceAsync(BankId));
         var detail = await Banking().GetDepositAsync(deposit.Id, TestContext.Current.CancellationToken);

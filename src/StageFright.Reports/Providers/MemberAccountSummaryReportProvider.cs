@@ -37,8 +37,8 @@ public class MemberAccountSummaryReportProvider : IReportProvider
 
     public IReadOnlyList<ReportFilterDefinition> Filters =>
     [
-        new ReportFilterDefinition { Key = "dateFrom", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_From"), DefaultValue = $"{DateTime.UtcNow.Year}-01-01" },
-        new ReportFilterDefinition { Key = "dateTo", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_To"), DefaultValue = $"{DateTime.UtcNow.Year}-12-31" },
+        new ReportFilterDefinition { Key = "dateFrom", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_From"), DefaultValue = $"{DateTime.Today.Year}-01-01" },
+        new ReportFilterDefinition { Key = "dateTo", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_To"), DefaultValue = $"{DateTime.Today.Year}-12-31" },
         new ReportFilterDefinition { Key = "includeArchived", Type = ReportFilterType.Boolean, Label = _localizer.Get<ReportsResource>("Reports_MemberAccountSummary_IncludeArchivedFilterLabel"), DefaultValue = "false" }
     ];
 
@@ -55,7 +55,7 @@ public class MemberAccountSummaryReportProvider : IReportProvider
         }
         allMembers = allMembers.OrderBy(m => m.LastName).ThenBy(m => m.FirstName).ToList();
 
-        var today = DateTime.UtcNow.Date;
+        var today = DateTime.Today;
         var sections = new List<ReportSection>();
 
         foreach (var member in allMembers)
@@ -175,7 +175,7 @@ public class MemberAccountSummaryReportProvider : IReportProvider
 
     private static (DateTime From, DateTime To) ParseDateRange(ReportFilterValues filters)
     {
-        var year = DateTime.UtcNow.Year;
+        var year = DateTime.Today.Year;
         var from = DateTime.TryParse(filters.Get("dateFrom"), out var df)
             ? DateTime.SpecifyKind(df.Date, DateTimeKind.Utc)
             : new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);

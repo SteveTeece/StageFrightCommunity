@@ -10,6 +10,7 @@ namespace StageFright.Core.Tests.Localization;
 /// symbol placement follow <see cref="CultureInfo.CurrentCulture"/>. A zero-decimal currency
 /// (JPY) shows no fractional digits; the AUD default is byte-identical to the pre-028 output.
 /// </summary>
+[Collection("MoneyFormatterState")]
 public sealed class MoneyFormatterTests : IDisposable
 {
     private readonly CultureInfo _originalCulture = CultureInfo.CurrentCulture;

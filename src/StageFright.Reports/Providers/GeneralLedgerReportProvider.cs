@@ -36,8 +36,8 @@ public class GeneralLedgerReportProvider : IReportProvider
     public IReadOnlyList<ReportFilterDefinition> Filters =>
     [
         new ReportFilterDefinition { Key = "account", Type = ReportFilterType.Text, Label = _localizer.Get<ReportsResource>("Reports_Filter_AccountNumberOrName"), DefaultValue = "" },
-        new ReportFilterDefinition { Key = "dateFrom", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_From"), DefaultValue = $"{DateTime.UtcNow.Year}-01-01" },
-        new ReportFilterDefinition { Key = "dateTo", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_To"), DefaultValue = $"{DateTime.UtcNow.Year}-12-31" }
+        new ReportFilterDefinition { Key = "dateFrom", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_From"), DefaultValue = $"{DateTime.Today.Year}-01-01" },
+        new ReportFilterDefinition { Key = "dateTo", Type = ReportFilterType.Date, Label = _localizer.Get<ReportsResource>("Reports_Filter_To"), DefaultValue = $"{DateTime.Today.Year}-12-31" }
     ];
 
     public async Task<ReportData> GenerateAsync(ReportFilterValues filters, CancellationToken ct = default)
@@ -115,7 +115,7 @@ public class GeneralLedgerReportProvider : IReportProvider
 
     private static (DateTime From, DateTime To) ParseDateRange(ReportFilterValues filters)
     {
-        var year = DateTime.UtcNow.Year;
+        var year = DateTime.Today.Year;
         var from = DateTime.TryParse(filters.Get("dateFrom"), out var df)
             ? DateTime.SpecifyKind(df.Date, DateTimeKind.Utc)
             : new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);

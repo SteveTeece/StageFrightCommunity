@@ -17,6 +17,12 @@ public interface IBankDepositRepository
     /// </summary>
     Task<BankDeposit?> GetByIdAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>
+    /// Returns the deposit whose journal entry is <paramref name="journalEntryId"/>, loaded as
+    /// <see cref="GetByIdAsync"/> loads it; null when no deposit posted that journal entry.
+    /// </summary>
+    Task<BankDeposit?> GetByJournalEntryIdAsync(Guid journalEntryId, CancellationToken ct = default);
+
     /// <summary>Returns every deposit with its bank account, newest first, for the Banking history.</summary>
     Task<IReadOnlyList<BankDeposit>> GetAllAsync(CancellationToken ct = default);
 

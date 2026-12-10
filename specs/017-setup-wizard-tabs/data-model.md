@@ -41,7 +41,7 @@ Existing record, `src/StageFright.Core/Modules/Settings/SetupRequest.cs`. Adds t
 |---|---|---|---|
 | `QueuedAccounts` | `IReadOnlyList<QueuedAccountRequest>?` | `null` | Mirrors `CommitteeOfficeHolderTitles`'s existing optional-list shape. `QueuedAccountRequest` is a small new record: `(string Name, AccountType Type, bool IsBankAccount)`. |
 | `QueuedOpeningBalances` | `IReadOnlyList<OpeningBalanceEntry>?` | `null` | Reuses the **existing** `OpeningBalanceEntry` type (`StageFright.Core.Modules.Finance.OpeningBalanceEntry`) — no new type needed once account references are already resolved to real `AccountId`s by the caller. |
-| `OpeningBalanceAsAtDate` | `DateTime` | `DateTime.UtcNow.Date` | The date opening balances are recorded as at (see research.md's as-at-date decision). Ignored when `QueuedOpeningBalances` is empty. |
+| `OpeningBalanceAsAtDate` | `DateTime` | `DateTime.Today` (the local calendar date; GL dates are local, issue #410) | The date opening balances are recorded as at (see research.md's as-at-date decision). Ignored when `QueuedOpeningBalances` is empty. |
 
 ### SetupService.InitializeAsync (extended orchestration, no new persisted shape)
 Sequence after the existing Settings/event-type creation, before the existing committee-office-holder-title loop:
