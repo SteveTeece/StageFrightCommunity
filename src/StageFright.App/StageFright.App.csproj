@@ -115,7 +115,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <MauiImage Update="Resources\Images\stagefright-logo.svg">
+      <MauiImage Update="Resources\Images\logo.svg">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </MauiImage>
     </ItemGroup>
