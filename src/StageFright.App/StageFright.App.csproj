@@ -54,8 +54,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
-        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
         <MauiImage Include="Resources\Images\*" />
         <MauiFont Include="Resources\Fonts\*" />
         <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
@@ -74,14 +72,23 @@
          removes the two files from qualifier scanning only; it doesn't affect the actual output, since Blazor's own
          static-web-asset copy to wwwroot (a separate RazorSDK mechanism) is untouched and BlazorWebView keeps
          serving both files normally. -->
-    <Target Name="_ExcludeBlazorBootstrapAssetsFromPriLayout"
-            BeforeTargets="_GenerateProjectPriConfigurationFiles"
-            Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <Target Name="_ExcludeBlazorBootstrapAssetsFromPriLayout" BeforeTargets="_GenerateProjectPriConfigurationFiles" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
         <ItemGroup>
-            <_AppxLayoutAssetPackageFiles Include="@(PriOutputs);@(PackagingOutputs)"
-                Condition="'%(Filename)%(Extension)' == 'blazor.bootstrap.sortable-list.js' or '%(Filename)%(Extension)' == 'blazor.bootstrap.theme-switcher.js'" />
+            <_AppxLayoutAssetPackageFiles Include="@(PriOutputs);@(PackagingOutputs)" Condition="'%(Filename)%(Extension)' == 'blazor.bootstrap.sortable-list.js' or '%(Filename)%(Extension)' == 'blazor.bootstrap.theme-switcher.js'" />
         </ItemGroup>
     </Target>
+    <ItemGroup>
+      <None Remove="Resources\AppIcon\appicon.svg" />
+      <None Remove="Resources\Splash\splash.svg" />
+    </ItemGroup>
+    <ItemGroup>
+      <MauiIcon Include="Resources\AppIcon\appicon.svg">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </MauiIcon>
+    </ItemGroup>
+    <ItemGroup>
+      <MauiImage Include="Resources\Splash\splash.svg" />
+    </ItemGroup>
 
     <!-- Mac Catalyst only: QuestPDF (used by StageFright.Reports for every PDF) needs two things the Mac app
          bundle would otherwise lack. Neither gap fails the build, so the CI Mac jobs also run
@@ -161,6 +168,12 @@
         <ProjectReference Include="..\StageFright.UI\StageFright.UI.csproj" />
         <ProjectReference Include="..\StageFright.Plugins.Contracts\StageFright.Plugins.Contracts.csproj" />
         <ProjectReference Include="..\StageFright.Reports\StageFright.Reports.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <MauiImage Update="Resources\Images\logo.svg">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </MauiImage>
     </ItemGroup>
 
 </Project>
