@@ -91,6 +91,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- Direct reference (StageFright.Reports already brings QuestPDF in) only so GeneratePathProperty
+             defines $(PkgQuestPDF), which _BundleQuestPdfForMacCatalyst needs to find the native files.
+             The version still comes from Directory.Packages.props. -->
+        <PackageReference Include="QuestPDF" GeneratePathProperty="true" />
         <PackageReference Include="Blazor.Bootstrap" />
         <PackageReference Include="CommunityToolkit.Maui" />
         <PackageReference Include="Microsoft.Maui.Controls" />
